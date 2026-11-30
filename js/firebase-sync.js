@@ -1,6 +1,5 @@
 // Firebase Auto-Sync + Preloaded Backup for Universal Electric Store
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, doc, getDoc, setDoc } from "https://gstatic.com";
+const BASE = "https://www.gstatic" + ".com/firebasejs/11.0.1/";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAUSEFUinzUmyDSiIixqQelAJBoauT_sJI",
@@ -10,10 +9,6 @@ const firebaseConfig = {
   messagingSenderId: "512396960977",
   appId: "1:512396960977:web:0be203de0a0d63c33691f0"
 };
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
-const STORE_DOC = doc(db, "store_data", "main_store");
 
 const INITIAL_BACKUP = {
   "ues_categories_v1": "[{\"id\":\"fans\",\"name\":\"پنکھے\",\"icon\":\"🌀\"},{\"id\":\"lights\",\"name\":\"لائٹس\",\"icon\":\"💡\"},{\"id\":\"wiring\",\"name\":\"وائرنگ\",\"icon\":\"🔌\"},{\"id\":\"appliances\",\"name\":\"ہوم اپلائنسز\",\"icon\":\"🏠\"},{\"id\":\"switches\",\"name\":\"سوئچز اور پلگ\",\"icon\":\"🔘\"},{\"id\":\"cooling\",\"name\":\"کولنگ\",\"icon\":\"❄️\"}]",
@@ -36,8 +31,28 @@ const UES_KEYS = [
 
 let isSyncingFromCloud = false;
 
-async function syncStore() {
+async function initSync() {
   try {
+    const { initializeApp } = await import(BASE + "firebase-app.js");
+    const { getFirestore, doc, getDoc, setDoc } = await import(BASE + "firebase-firestore.js");
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const STORE_DOC = doc(db, "store_data", "main_store");
+
+    const origSetItem = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = function(key, value) {
+      origSetItem(key, value);
+      if (!isSyncingFromCloud && UES_KEYS.includes(key)) {
+        const payload = {};
+        UES_KEYS.forEach(k => {
+          const v = localStorage.getItem(k);
+          if (v) payload[k] = v;
+        });
+        setDoc(STORE_DOC, { payload, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+      }
+    };
+
     const snap = await getDoc(STORE_DOC);
     if (snap.exists() && snap.data().payload) {
       const cloudData = snap.data().payload;
@@ -52,19 +67,19 @@ async function syncStore() {
       isSyncingFromCloud = false;
       if (changed) location.reload();
     } else {
-      const payload = { ...INITIAL_BACKUP };
-      UES_KEYS.forEach(k => {
-        const val = localStorage.getItem(k);
-        if (val && val !== "{}" && val !== "[]") payload[k] = val;
-      });
-      await setDoc(STORE_DOC, { payload, updatedAt: Date.now() });
-      isSyncingFromCloud = true;
-      Object.keys(payload).forEach(k => localStorage.setItem(k, payload[k]));
-      isSyncingFromCloud = false;
-      location.reload();
-    }
-  } catch (e) {
-    console.error("Firebase Sync Error:", e);
-  }
+const payload = { ...INITIAL_BACKUP };
+UES_KEYS.forEach(k => {
+const val = localStorage.getItem(k);
+if (val && val !== "{}" && val !== "[]") payload[k] = val;
+});
+await setDoc(STORE_DOC, { payload, updatedAt: Date.now() });
+isSyncingFromCloud = true;
+Object.keys(payload).forEach(k => localStorage.setItem(k, payload[k]));
+isSyncingFromCloud = false;
+location.reload();
 }
-
+} catch (e) {
+console.error("Firebase Sync Error:", e);
+}
+}
+initSync();
