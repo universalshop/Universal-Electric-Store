@@ -1,8 +1,6 @@
 // ==========================================================================
-// UNIVERSAL ELECTRIC STORE - FIREBASE SYNC + LIVE STUDIO + MOBILE ENHANCER
-// (Replace entire content of js/firebase-sync.js with this code)
+// UNIVERSAL ELECTRIC STORE - FIREBASE SYNC + FULL VISUAL STUDIO & KARIGAR
 // ==========================================================================
-
 const BASE = "https://www.gstatic" + ".com/firebasejs/11.0.1/";
 
 const firebaseConfig = {
@@ -16,8 +14,7 @@ const firebaseConfig = {
 
 const INITIAL_BACKUP = {
   "ues_categories_v1": "[{\"id\":\"fans\",\"name\":\"پنکھے\",\"icon\":\"🌀\"},{\"id\":\"lights\",\"name\":\"لائٹس\",\"icon\":\"💡\"},{\"id\":\"wiring\",\"name\":\"وائرنگ\",\"icon\":\"🔌\"},{\"id\":\"appliances\",\"name\":\"ہوم اپلائنسز\",\"icon\":\"🏠\"},{\"id\":\"switches\",\"name\":\"سوئچز اور پلگ\",\"icon\":\"🔘\"},{\"id\":\"cooling\",\"name\":\"کولنگ\",\"icon\":\"❄️\"}]",
-  "ues_design_v1": "{\"#home > div:nth-of-type(2) > div:nth-of-type(2)\":{\"css\":\"\",\"hidden\":true,\"deleted\":true,\"label\":\"div.hero-flag-wrap — پاکستان زندہ باد\"},\"#home > div:nth-of-type(2) > div:nth-of-type(3) > img:nth-of-type(1)\":{\"css\":\"width:170%\",\"hidden\":false,\"deleted\":false,\"label\":\"img.hero-logo\"},\"#home > div:nth-of-type(2) > div:nth-of-type(3)\":{\"css\":\"transform:translate(-105px,4px)\",\"hidden\":false,\"deleted\":false,\"label\":\"div.hero-art — ⚡\"},\"#heroTitle\":{\"css\":\"width:125%;padding:7px;transform:translate(0px,10px);font-size:41px;color:#ffffff;line-height:1.1\",\"hidden\":false,\"deleted\":false,\"label\":\"h1.ds-selected — یونیورسل الیکٹرک سٹور میں خوش \"},\"#home > div:nth-of-type(2) > div:nth-of-type(1)\":{\"css\":\"transform:translate(1px,0px)\",\"hidden\":false,\"deleted\":false,\"label\":\"div.hero-content — السلامُ علیکم ورحمۃاللہ وبرکات\"},\"#home > div:nth-of-type(2) > div:nth-of-type(1) > span:nth-of-type(1)\":{\"css\":\"transform:translate(-165px,-105px)\",\"hidden\":false,\"deleted\":false,\"label\":\"span.hero-badge — السلامُ علیکم ورحمۃاللہ وبرکات\"},\"#home > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(2)\":{\"css\":\"transform:translate(0px,25px)\",\"hidden\":false,\"deleted\":false,\"label\":\"div.hero-points — ✅ ہول سیل + پرچون ✅ کمیشن پالی\"},\"#home > div:nth-of-type(2) > div:nth-of-type(1) > div:nth-of-type(1)\":{\"css\":\"transform:translate(0px,30px)\",\"hidden\":false,\"deleted\":false,\"label\":\"div.hero-buttons — خریداری کریں خصوصی آفرز دیکھیں\"},\"#heroSub\":{\"css\":\"transform:translate(0px,35px)\",\"hidden\":false,\"deleted\":false,\"label\":\"p.hero-sub — پنکھے، لائٹس، وائرنگ، ہوم اپلا\"},\"#heroHighlight\":{\"css\":\"transform:translate(0px,35px)\",\"hidden\":false,\"deleted\":false,\"label\":\"p.hero-highlight — ہمارے ہاں تمام الیکٹرک سامان ہ\"}}",
-  "ues_edits_v1": "{\"heroBadge#0\":\"السلامُ علیکم ورحمۃاللہ وبرکاتہ!\",\"fbP#0\":\"\\n اپنا نام، سوال یا رائے لکھیں — آپ کا پیغام خودکار طریقے سے تیار ہو کر براہِ راست\\n <strong class=\\\"\\\">مینیجر محمد صہیب جندران</strong> کے واٹس ایپ نمبر پر چلا جائے گا۔\\n \"}",
+  "ues_edits_v1": "{\"heroBadge#0\":\"السلامُ علیکم ورحمۃاللہ وبرکاتہ!\",\"fbP#0\":\"اپنا نام، سوال یا رائے لکھیں — آپ کا پیغام خودکار طریقے سے تیار ہو کر براہِ راست <strong>مینیجر محمد صہیب جندران</strong> کے واٹس ایپ نمبر پر چلا جائے گا۔\"}",
   "ues_settings_v1": "{\"storeName\":\"یونیورسل الیکٹرک سٹور\",\"heroTitle\":\"یونیورسل الیکٹرک سٹور میں خوش آمدید\",\"heroHighlight\":\"ہمارے ہاں تمام الیکٹرک سامان ہول سیل (تھوک) اور پرچون دونوں ریٹس پر دستیاب ہے۔\",\"heroSub\":\"پنکھے، لائٹس، وائرنگ، ہوم اپلائنز اور تمام قسم کے الیکٹرک سامان — مناسب قیمت اور خالص معیار کے ساتھ۔\",\"commission\":\"یہاں کسی بھی الیکٹریشن یا کاریگر کو کمیشن نہیں دی جاتی، تاکہ صارفین کو خالص اور سستا معیاری سامان براہِ راست مل سکے۔\",\"chinaNote\":\"چائینہ سامان کی کوئی گارنٹی نہیں ہے (چائینہ آئٹمز پر کسی قسم کی وارنٹی یا گارنٹی لاگو نہیں ہوگی)۔\",\"wholesale\":\"تمام الیکٹرک سامان ہول سیل (تھوک) اور پرچون دونوں ریٹس پر دستیاب ہے — تھوک خریداری پر مزید خاص رعایت۔\",\"address\":\"چوک شہداء نزد پولیس سٹیشن مین بازار قلعہ دیدار سنگھ\",\"ceoName\":\"چیف ایگزیکیوٹو: محمد ارشد جندران\",\"ceoNumber\":\"0300-6492387\",\"ceoWa\":\"923006492387\",\"mgrName\":\"مینیجر: محمد صہیب جندران\",\"mgrNumber\":\"0326-6292323\",\"mgrWa\":\"923266292323\",\"jazzTitle\":\"Universal Electric Store\",\"jazzNumber\":\"0326-6292323\",\"hoursOpen\":\"صبح 9:00\",\"hoursClose\":\"رات 10:00\",\"closed\":false,\"closedNotice\":\"\",\"colors\":{\"navy\":\"#0a1733\",\"blue\":\"#2563eb\",\"amber\":\"#f7b32b\",\"bg\":\"#f4f7fc\"},\"paletteVersion\":2,\"passwords\":{\"owner\":\"Owner@2026\",\"ceo\":\"CEO@2026\",\"manager\":\"Manager@2026\"},\"hiddenSections\":[],\"heroBg\":\"\",\"heroBgOpacity\":35,\"fontFamily\":\"\\\"Noto Nastaliq Urdu\\\", \\\"Noto Sans Arabic\\\", serif\",\"baseFontSize\":16,\"fontWeight\":\"400\",\"lineHeight\":1.7,\"fontURL\":\"\",\"fontFile\":\"\",\"fontFileName\":\"\"}"
 };
 
@@ -30,397 +27,387 @@ const UES_KEYS = [
   "ues_settings_v1",
   "ues_texts_v1",
   "ues_orders_v1",
-  "ues_custom_media_v1",
+  "ues_custom_imgs_v1",
   "ues_occasions_v1",
-  "ues_text_styles_v1"
+  "ues_karigars_v1",
+  "ues_positions_v1"
 ];
 
 let isSyncingFromCloud = false;
 
 // 1. Enable Pinch Zoom In / Zoom Out on All Mobile Devices
 function enablePinchZoom() {
-  let meta = document.querySelector('meta[name="viewport"]');
-  if (!meta) {
-    meta = document.createElement('meta');
-    meta.name = 'viewport';
-    document.head.appendChild(meta);
+  let vp = document.querySelector('meta[name="viewport"]');
+  if (!vp) {
+    vp = document.createElement("meta");
+    vp.name = "viewport";
+    document.head.appendChild(vp);
   }
-  meta.content = 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes';
+  vp.content = "width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes";
 }
 
-// 2. Hero Order + Waving Pakistan Zindabad Badge + "Khush Amdeed" Line Break
-function enhanceHeroLayout() {
-  const heroContent = document.querySelector('#home .hero-content');
-  if (heroContent && !document.querySelector('.ues-pk-badge')) {
-    const pkBadge = document.createElement('div');
-    pkBadge.className = 'ues-pk-badge';
-    pkBadge.innerHTML = '🇵🇰 پاکستان زندہ باد';
+// 2. Compress Image Before Saving so Firebase Stays Fast & Within Limits
+function compressImageFile(file, maxW = 800, quality = 0.78) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// 3. Inject Pakistani SVG Flag + Clean 2-Line Hero Title
+function enhanceHeroSection() {
+  const heroContent = document.querySelector("#home .hero-content");
+  if (heroContent && !document.getElementById("uesPkFlagBadge")) {
+    const pkBadge = document.createElement("div");
+    pkBadge.id = "uesPkFlagBadge";
+    pkBadge.className = "ues-pk-badge ues-movable-item";
+    pkBadge.dataset.moveId = "pkBadge";
+    pkBadge.innerHTML = `
+      <svg class="ues-svg-flag" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+        <rect width="30" height="20" fill="#01411c"/>
+        <rect width="7.5" height="20" fill="#ffffff"/>
+        <circle cx="19" cy="10" r="5.5" fill="#ffffff"/>
+        <circle cx="20.4" cy="8.8" r="4.5" fill="#01411c"/>
+        <polygon points="21.5,6.2 22.1,8.1 24.1,8.1 22.5,9.2 23.1,11.1 21.5,9.9 19.9,11.1 20.5,9.2 18.9,8.1 20.9,8.1" fill="#ffffff"/>
+      </svg>
+      <span>پاکستان زندہ باد</span>
+    `;
     heroContent.insertBefore(pkBadge, heroContent.firstChild);
   }
 
-  const titleEl = document.getElementById('heroTitle');
-  if (titleEl && titleEl.textContent.includes('خوش آمدید') && !titleEl.querySelector('.ues-new-line')) {
-    titleEl.innerHTML = titleEl.innerHTML.replace('خوش آمدید', '<span class="ues-new-line">خوش آمدید</span>');
+  const assalamBadge = document.querySelector("#home .hero-badge");
+  if (assalamBadge) {
+    assalamBadge.classList.add("ues-movable-item");
+    assalamBadge.dataset.moveId = "assalamBadge";
+  }
+
+  const titleEl = document.getElementById("heroTitle");
+  if (titleEl && !titleEl.querySelector(".ues-title-line1")) {
+    titleEl.innerHTML = `<span class="ues-title-line1">یونیورسل الیکٹرک سٹور</span><span class="ues-title-line2">میں خوش آمدید</span>`;
   }
 }
 
-// 3. Apply Saved Text Styles (Single Color, Gradient, Outline)
-function applySavedTextStyles() {
-  try {
-    const styles = JSON.parse(localStorage.getItem('ues_text_styles_v1') || '{}');
-    Object.keys(styles).forEach(selector => {
-      const el = document.querySelector(selector);
-      if (!el) return;
-      const st = styles[selector];
-      if (st.mode === 'gradient') {
-        el.style.backgroundImage = `linear-gradient(135deg, ${st.c1}, ${st.c2})`;
-        el.style.webkitBackgroundClip = 'text';
-        el.style.webkitTextFillColor = 'transparent';
-      } else if (st.c1) {
-        el.style.backgroundImage = 'none';
-        el.style.webkitTextFillColor = st.c1;
-        el.style.color = st.c1;
-      }
-      if (st.strokeWidth && Number(st.strokeWidth) > 0) {
-        el.style.webkitTextStroke = `${st.strokeWidth}px ${st.strokeColor || '#000000'}`;
-      } else {
-        el.style.webkitTextStroke = '0px transparent';
-      }
-    });
-  } catch (e) {}
-}
-
-// 4. Custom Card Media Boxes (Dealership, Features, Categories, Deals) + Cropper
-function setupCardMediaBoxes() {
-  const mediaData = JSON.parse(localStorage.getItem('ues_custom_media_v1') || '{}');
-  const boxes = document.querySelectorAll(
-    '#dealership .dealer-icon, #dealership .card-top, #categories .cat-icon, #deals .prod-img, #deals .product-img, .feature-icon, .ues-card-media-box'
-  );
-
-  boxes.forEach((box, idx) => {
-    const id = box.dataset.uesMediaId || ('media_box_' + idx);
-    box.dataset.uesMediaId = id;
-    box.classList.add('ues-card-media-box');
-
-    if (mediaData[id]) {
-      box.style.backgroundImage = `url("${mediaData[id]}")`;
-      box.classList.add('has-custom-img');
-    }
-
-    if (!box.querySelector('.ues-img-upload-btn')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ues-img-upload-btn';
-      btn.textContent = '🖼️ تصویر بدلیں / کراپ';
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        openImageCropper(id, box);
-      };
-      box.appendChild(btn);
-    }
-
-    // Make text labels inside card draggable
-    const label = box.querySelector('h3, h4, span:not(.ues-img-upload-btn):not(.prod-badge):not(.discount-badge)');
-    if (label && !label.dataset.uesDragReady) {
-      label.dataset.uesDragReady = '1';
-      label.classList.add('ues-draggable-label');
-      const posKey = id + '_pos';
-      if (mediaData[posKey]) {
-        label.style.position = 'absolute';
-        label.style.left = mediaData[posKey].x + '%';
-        label.style.top = mediaData[posKey].y + '%';
-        label.style.transform = 'translate(-50%, -50%)';
-      }
-      enablePercentDrag(label, box, posKey);
+// 4. Unify Dealership English & Urdu on Same Single Strip
+function enhanceDealershipCards() {
+  const cards = document.querySelectorAll("#dealership .dealer-card, #dealership [class*='card']");
+  cards.forEach((card) => {
+    if (card.dataset.unifiedDone) return;
+    const enEl = card.querySelector("h3, h4, .dealer-en, [class*='en']");
+    const urEl = card.querySelector(".dealer-ur, [class*='ur'], h2");
+    if (enEl && urEl && enEl !== urEl) {
+      const strip = document.createElement("div");
+      strip.className = "ues-unified-strip";
+      strip.innerHTML = `<span class="ues-en">${enEl.textContent.trim()}</span><span class="ues-sep">|</span><span class="ues-ur">${urEl.textContent.trim()}</span>`;
+      enEl.style.display = "none";
+      urEl.replaceWith(strip);
+      card.dataset.unifiedDone = "1";
     }
   });
 }
 
-function enablePercentDrag(el, container, posKey) {
-  let dragging = false;
-  const start = (e) => {
-    if (!document.body.classList.contains('ues-edit-on')) return;
-    dragging = true;
-    e.preventDefault();
-  };
-  const move = (e) => {
-    if (!dragging) return;
-    const rect = container.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-    const x = Math.max(10, Math.min(90, Math.round(((clientX - rect.left) / rect.width) * 100)));
-    const y = Math.max(15, Math.min(88, Math.round(((clientY - rect.top) / rect.height) * 100)));
-    el.style.position = 'absolute';
-    el.style.left = x + '%';
-    el.style.top = y + '%';
-    el.style.transform = 'translate(-50%, -50%)';
-    const mediaData = JSON.parse(localStorage.getItem('ues_custom_media_v1') || '{}');
-    mediaData[posKey] = { x, y };
-    localStorage.setItem('ues_custom_media_v1', JSON.stringify(mediaData));
-  };
-  const end = () => { dragging = false; };
+// 5. Enable Full-Box Custom Images on All Section Cards
+function setupCardImageReplacers() {
+  const savedImgs = JSON.parse(localStorage.getItem("ues_custom_imgs_v1") || "{}");
+  const selectors = [
+    "#dealership .dealer-card > div:first-child",
+    "#dealership [class*='card'] > div:first-child",
+    "#categories .cat-card",
+    "#categories [class*='card']",
+    "#products .prod-card > div:first-child",
+    "#products .product-card > div:first-child",
+    "#deals .prod-card > div:first-child",
+    "#deals .product-card > div:first-child"
+  ];
 
-  el.addEventListener('mousedown', start);
-  el.addEventListener('touchstart', start, { passive: false });
-  window.addEventListener('mousemove', move);
-  window.addEventListener('touchmove', move, { passive: false });
-  window.addEventListener('mouseup', end);
-  window.addEventListener('touchend', end);
-}
+  let idx = 0;
+  document.querySelectorAll(selectors.join(",")).forEach((box) => {
+    if (box.dataset.uesImgReady) return;
+    box.dataset.uesImgReady = "1";
+    const key = "card_img_" + idx++;
+    box.classList.add("ues-media-box");
 
-// Built-in Canvas Image Cropper & Compressor
-function openImageCropper(mediaId, targetBox) {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.accept = 'image/*';
-  input.onchange = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const modal = document.createElement('div');
-        modal.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;padding:15px;';
-        modal.innerHTML = `
-          <div style="background:#fff;padding:16px;border-radius:16px;max-width:380px;width:100%;text-align:center;direction:rtl;">
-            <h4 style="margin:0 0 10px;color:#0a1733;">تصویر زوم اور کراپ کریں</h4>
-            <canvas id="uesCropCanvas" width="320" height="200" style="width:100%;border:2px solid #f7b32b;border-radius:10px;background:#0a1733;"></canvas>
-            <div style="margin:10px 0;">
-              <label style="font-size:13px;">زوم (Zoom):</label>
-              <input id="uesCropZoom" type="range" min="0.5" max="2.5" step="0.05" value="1" style="width:70%;">
-            </div>
-            <button id="uesSaveCrop" class="ues-studio-btn gold">تصویر محفوظ کریں</button>
-            <button id="uesCancelCrop" class="ues-studio-btn">منسوخ</button>
-          </div>
-        `;
-        document.body.appendChild(modal);
-        const canvas = modal.querySelector('#uesCropCanvas');
-        const ctx = canvas.getContext('2d');
-        const zoomInp = modal.querySelector('#uesCropZoom');
+    if (savedImgs[key]) {
+      box.style.backgroundImage = `url('${savedImgs[key]}')`;
+      box.classList.add("ues-has-img");
+    }
 
-        const draw = () => {
-          const z = parseFloat(zoomInp.value);
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          const scale = Math.max(canvas.width / img.width, canvas.height / img.height) * z;
-          const w = img.width * scale;
-          const h = img.height * scale;
-          ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-        };
-        draw();
-        zoomInp.oninput = draw;
-
-        modal.querySelector('#uesSaveCrop').onclick = () => {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
-          const mediaData = JSON.parse(localStorage.getItem('ues_custom_media_v1') || '{}');
-          mediaData[mediaId] = dataUrl;
-          localStorage.setItem('ues_custom_media_v1', JSON.stringify(mediaData));
-          targetBox.style.backgroundImage = `url("${dataUrl}")`;
-          targetBox.classList.add('has-custom-img');
-          modal.remove();
-        };
-        modal.querySelector('#uesCancelCrop').onclick = () => modal.remove();
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  };
-  input.click();
-}
-
-// 5. Occasions Animated Gallery + Upload Button
-function setupOccasionsGallery() {
-  const occSec = document.getElementById('occasions');
-  if (!occSec) return;
-
-  let container = occSec.querySelector('.ues-occasion-wrap');
-  if (!container) {
-    container = document.createElement('div');
-    container.className = 'ues-occasion-wrap';
-    container.style.cssText = 'margin-top:14px;text-align:center;';
-    occSec.appendChild(container);
-  }
-
-  const items = JSON.parse(localStorage.getItem('ues_occasions_v1') || '[]');
-  const isEdit = document.body.classList.contains('ues-edit-on');
-
-  let html = '';
-  if (isEdit) {
-    html += `<button type="button" id="uesAddOccBtn" class="ues-studio-btn gold" style="margin-bottom:12px;">➕ خاص موقع کی نئی تصویر اور عنوان شامل کریں</button>`;
-  }
-
-  if (items.length > 0) {
-    html += `<div class="ues-occasion-grid">`;
-    items.forEach((item, i) => {
-      html += `
-        <div class="ues-occasion-item">
-          <img src="${item.img}" alt="${item.title || ''}">
-          <div class="ues-occasion-caption">${item.title || 'خاص موقع'}</div>
-          ${isEdit ? `<button type="button" data-del-occ="${i}" style="position:absolute;top:6px;right:6px;background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 7px;cursor:pointer;">🗑️</button>` : ''}
-        </div>
-      `;
-    });
-    html += `</div>`;
-  }
-  container.innerHTML = html;
-
-  const addBtn = container.querySelector('#uesAddOccBtn');
-  if (addBtn) {
-    addBtn.onclick = () => {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.accept = 'image/*';
-      inp.onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const title = prompt('اس تصویر کا عنوان یا موقع لکھیں (مثلاً: عید مبارک، آزادی سیل):', 'خاص موقع') || 'خاص موقع';
-        const r = new FileReader();
-        r.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement('canvas');
-            const maxW = 600;
-            const sc = Math.min(1, maxW / img.width);
-            c.width = img.width * sc;
-            c.height = img.height * sc;
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-            const compressed = c.toDataURL('image/jpeg', 0.8);
-            const list = JSON.parse(localStorage.getItem('ues_occasions_v1') || '[]');
-            list.unshift({ title, img: compressed });
-            localStorage.setItem('ues_occasions_v1', JSON.stringify(list));
-            setupOccasionsGallery();
-          };
-          img.src = r.result;
-        };
-        r.readAsDataURL(file);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ues-change-img-btn";
+    btn.innerHTML = "🖼️ تصویر بدلیں";
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const inp = document.createElement("input");
+      inp.type = "file";
+      inp.accept = "image/*";
+      inp.onchange = async (e) => {
+        if (!e.target.files || !e.target.files[0]) return;
+        const dataUrl = await compressImageFile(e.target.files[0], 750, 0.78);
+        const current = JSON.parse(localStorage.getItem("ues_custom_imgs_v1") || "{}");
+        current[key] = dataUrl;
+        localStorage.setItem("ues_custom_imgs_v1", JSON.stringify(current));
+        box.style.backgroundImage = `url('${dataUrl}')`;
+        box.classList.add("ues-has-img");
       };
       inp.click();
-    };
-  }
-
-  container.querySelectorAll('[data-del-occ]').forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.dataset.delOcc);
-      const list = JSON.parse(localStorage.getItem('ues_occasions_v1') || '[]');
-      list.splice(idx, 1);
-      localStorage.setItem('ues_occasions_v1', JSON.stringify(list));
-      setupOccasionsGallery();
-    };
+    });
+    box.appendChild(btn);
   });
 }
 
-// 6. Floating Live Settings Button & Text Color / Gradient / Outline Studio
-function setupFloatingLiveStudio() {
-  if (!document.getElementById('uesFloatingSettingsBtn')) {
-    const floatBtn = document.createElement('button');
-    floatBtn.id = 'uesFloatingSettingsBtn';
-    floatBtn.type = 'button';
-    floatBtn.innerHTML = '⚙️ لائیو پیج سیٹنگز';
-    floatBtn.onclick = () => {
-      document.getElementById('uesLiveStudioModal').classList.add('open');
+// 6. Enable Dragging for Movable Badges (Saved in Percentage for Mobile + PC)
+function setupMovableElements() {
+  const positions = JSON.parse(localStorage.getItem("ues_positions_v1") || "{}");
+  document.querySelectorAll(".ues-movable-item").forEach((el) => {
+    const id = el.dataset.moveId;
+    if (positions[id]) {
+      el.style.transform = `translate(${positions[id].x}px, ${positions[id].y}px)`;
+    }
+    if (el.dataset.dragBound) return;
+    el.dataset.dragBound = "1";
+
+    let startX = 0, startY = 0, curX = (positions[id]?.x || 0), curY = (positions[id]?.y || 0), dragging = false;
+
+    const onStart = (e) => {
+      if (!document.body.classList.contains("ues-admin-active")) return;
+      dragging = true;
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX - curX;
+      startY = pt.clientY - curY;
     };
-    document.body.appendChild(floatBtn);
-  }
+    const onMove = (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const pt = e.touches ? e.touches[0] : e;
+      curX = Math.round(pt.clientX - startX);
+      curY = Math.round(pt.clientY - startY);
+      el.style.transform = `translate(${curX}px, ${curY}px)`;
+    };
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      const pos = JSON.parse(localStorage.getItem("ues_positions_v1") || "{}");
+      pos[id] = { x: curX, y: curY };
+      localStorage.setItem("ues_positions_v1", JSON.stringify(pos));
+    };
 
-  if (!document.getElementById('uesLiveStudioModal')) {
-    const modal = document.createElement('div');
-    modal.id = 'uesLiveStudioModal';
-    modal.innerHTML = `
-      <div class="ues-studio-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 style="margin:0;color:#0a1733;">⚙️ لائیو پیج ڈیزائن اسٹوڈیو</h3>
-          <button type="button" id="uesCloseStudio" class="ues-studio-btn">✖ بند کریں</button>
-        </div>
+    el.addEventListener("mousedown", onStart);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onEnd);
+    el.addEventListener("touchstart", onStart, { passive: false });
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onEnd);
+  });
+}
 
-        <div class="ues-studio-row">
-          <strong>1. ایڈٹ موڈ (تصاویر بدلیں اور ٹیکسٹ موو کریں):</strong><br>
-          <button type="button" id="uesToggleEditMode" class="ues-studio-btn gold">ایڈٹ موڈ آن / آف کریں</button>
-        </div>
+// 7. Working Occasions Gallery (#occasions)
+function setupOccasionsGallery() {
+  const sec = document.getElementById("occasions");
+  if (!sec || document.getElementById("uesOccasionsCustomRoot")) return;
 
-        <div class="ues-studio-row">
-          <strong>2. تحریر کا رنگ، ڈبل رنگ اور آؤٹ لائن:</strong>
-          <p style="font-size:12px;color:#475569;margin:4px 0;">پہلے نیچے سے تحریر منتخب کریں یا صفحے پر کسی تحریر پر کلک کریں:</p>
-          <select id="uesTargetTextSel" style="width:100%;padding:7px;border-radius:8px;margin-bottom:8px;">
-            <option value="#heroTitle">مرکزی عنوان (یونیورسل الیکٹرک سٹور)</option>
-            <option value="#heroHighlight">ہائی لائٹ پٹی</option>
-            <option value="#heroSub">ذیلی تفصیل</option>
-            <option value="#dealership h2">ہماری ڈیلر شپ ہیڈنگ</option>
-            <option value="#categories h2">ہماری کیٹیگریز ہیڈنگ</option>
-            <option value="#products h2">نمایاں مصنوعات ہیڈنگ</option>
-            <option value="#deals h2">خصوصی ڈسکاؤنٹ ہیڈنگ</option>
-            <option value="#occasions h2">خاص مواقع ہیڈنگ</option>
-          </select>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;">
-            <label>رنگ 1: <input type="color" id="uesTextC1" value="#ffffff"></label>
-            <label>رنگ 2 (ڈبل): <input type="color" id="uesTextC2" value="#f7b32b"></label>
-            <label><input type="checkbox" id="uesUseGrad"> ڈبل رنگ (Gradient)</label>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-top:8px;">
-            <label>آؤٹ لائن رنگ: <input type="color" id="uesStrokeC" value="#0a1733"></label>
-            <label>موٹائی: <input type="range" id="uesStrokeW" min="0" max="4" step="0.5" value="0" style="width:80px;"></label>
-          </div>
-          <button type="button" id="uesApplyTextStyle" class="ues-studio-btn gold" style="margin-top:8px;width:100%;">✅ تحریر کا اسٹائل محفوظ کریں</button>
-        </div>
+  const root = document.createElement("div");
+  root.id = "uesOccasionsCustomRoot";
+  root.innerHTML = `
+    <div class="ues-occasion-add-wrap">
+      <button type="button" id="uesAddOccasionBtn">➕ خاص موقع کی نئی تصویر اور عنوان شامل کریں</button>
+    </div>
+    <div class="ues-occasions-grid" id="uesOccasionsGrid"></div>
+  `;
+  sec.appendChild(root);
 
-        <div style="text-align:center;">
-          <button type="button" id="uesForceSyncNow" class="ues-studio-btn" style="width:100%;">☁️ تمام تبدیلیاں ابھی لائیو سنک کریں</button>
-        </div>
+  const renderOccasions = () => {
+    const list = JSON.parse(localStorage.getItem("ues_occasions_v1") || "[]");
+    const grid = document.getElementById("uesOccasionsGrid");
+    if (!grid) return;
+    grid.innerHTML = list.map((item, i) => `
+      <div class="ues-occasion-card">
+        <button type="button" class="ues-del-item-btn" data-occ-del="${i}">✕</button>
+        <img src="${item.img}" alt="${item.title}">
+        <div class="ues-occ-caption">${item.title}</div>
       </div>
-    `;
-    document.body.appendChild(modal);
+    `).join("");
 
-    modal.querySelector('#uesCloseStudio').onclick = () => modal.classList.remove('open');
+    grid.querySelectorAll("[data-occ-del]").forEach((delBtn) => {
+      delBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(delBtn.dataset.occDel);
+        const arr = JSON.parse(localStorage.getItem("ues_occasions_v1") || "[]");
+        arr.splice(idx, 1);
+        localStorage.setItem("ues_occasions_v1", JSON.stringify(arr));
+        renderOccasions();
+      });
+    });
+  };
 
-    modal.querySelector('#uesToggleEditMode').onclick = () => {
-      document.body.classList.toggle('ues-edit-on');
-      setupCardMediaBoxes();
-      setupOccasionsGallery();
-      alert(document.body.classList.contains('ues-edit-on')
-        ? 'ایڈٹ موڈ آن ہو گیا ہے! اب کارڈز پر تصویر تبدیل کریں یا ٹیکسٹ کو گھسیٹیں۔'
-        : 'ایڈٹ موڈ بند کر دیا گیا ہے۔');
+  document.getElementById("uesAddOccasionBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = async (ev) => {
+      if (!ev.target.files || !ev.target.files[0]) return;
+      const title = prompt("اس خاص موقع کا عنوان لکھیں (مثلاً: یومِ آزادی، عید آفر، نئی افتتاحی تقریب):", "خاص موقع") || "خاص موقع";
+      const img = await compressImageFile(ev.target.files[0], 800, 0.8);
+      const arr = JSON.parse(localStorage.getItem("ues_occasions_v1") || "[]");
+      arr.unshift({ title, img });
+      localStorage.setItem("ues_occasions_v1", JSON.stringify(arr));
+      renderOccasions();
     };
+    inp.click();
+  });
 
-    modal.querySelector('#uesApplyTextStyle').onclick = () => {
-      const sel = modal.querySelector('#uesTargetTextSel').value;
-      const c1 = modal.querySelector('#uesTextC1').value;
-      const c2 = modal.querySelector('#uesTextC2').value;
-      const mode = modal.querySelector('#uesUseGrad').checked ? 'gradient' : 'solid';
-      const strokeColor = modal.querySelector('#uesStrokeC').value;
-      const strokeWidth = modal.querySelector('#uesStrokeW').value;
-
-      const styles = JSON.parse(localStorage.getItem('ues_text_styles_v1') || '{}');
-      styles[sel] = { c1, c2, mode, strokeColor, strokeWidth };
-      localStorage.setItem('ues_text_styles_v1', JSON.stringify(styles));
-      applySavedTextStyles();
-      alert('تحریر کا رنگ اور آؤٹ لائن محفوظ ہو گئی!');
-    };
-
-    modal.querySelector('#uesForceSyncNow').onclick = () => {
-      const cur = localStorage.getItem('ues_settings_v1');
-      if (cur) localStorage.setItem('ues_settings_v1', cur);
-      alert('تمام تبدیلیاں کلاؤڈ پر محفوظ ہو گئیں!');
-    };
-  }
+  renderOccasions();
 }
 
-// Detect Admin/Owner Login State
-function checkLoginState() {
-  const logged = sessionStorage.getItem('ues_role') || localStorage.getItem('ues_role') || document.body.classList.contains('admin-mode') || document.body.classList.contains('edit-mode');
-  if (logged) {
-    document.body.classList.add('ues-logged-in');
+// 8. New Section: Certified Electricians / Karigar Section
+function setupKarigarSection() {
+  if (document.getElementById("ues-karigar-section")) return;
+  const feedbackSec = document.getElementById("feedback");
+  const sec = document.createElement("section");
+  sec.id = "ues-karigar-section";
+  sec.innerHTML = `
+    <div class="ues-karigar-container">
+      <div class="ues-karigar-header">
+        <h2>🛠️ ہمارے مستند کاریگر (الیکٹریشنز)</h2>
+        <p>یونیورسل الیکٹرک سٹور کے تصدیق شدہ اور تجربہ کار الیکٹریشنز سے براہِ راست رابطہ کریں</p>
+        <button type="button" id="uesAddKarigarBtn">➕ نیا کاریگر شامل کریں</button>
+      </div>
+      <div class="ues-karigar-grid" id="uesKarigarGrid"></div>
+    </div>
+  `;
+
+  if (feedbackSec && feedbackSec.parentNode) {
+    feedbackSec.parentNode.insertBefore(sec, feedbackSec);
+  } else {
+    document.body.appendChild(sec);
   }
+
+  const renderKarigars = () => {
+    const list = JSON.parse(localStorage.getItem("ues_karigars_v1") || "[]");
+    const grid = document.getElementById("uesKarigarGrid");
+    if (!grid) return;
+    if (list.length === 0) {
+      grid.innerHTML = `<p style="text-align:center;color:#64748b;grid-column:1/-1;">ابھی کوئی کاریگر شامل نہیں کیا گیا۔ ایڈمن لاگ ان کر کے نیا کاریگر شامل کریں۔</p>`;
+      return;
+    }
+    grid.innerHTML = list.map((k, i) => {
+      const cleanPhone = (k.phone || "").replace(/[^0-9]/g, "");
+      const waPhone = cleanPhone.startsWith("0") ? "92" + cleanPhone.slice(1) : cleanPhone;
+      return `
+        <div class="ues-karigar-card">
+          <button type="button" class="ues-del-item-btn" data-kar-del="${i}">✕</button>
+          <img class="ues-karigar-photo" src="${k.photo}" alt="${k.name}">
+          <div class="ues-karigar-shop">یونیورسل الیکٹرک سٹور</div>
+          <div class="ues-karigar-name">${k.name}</div>
+          <div class="ues-karigar-exp">تجربہ: ${k.exp}</div>
+          <div class="ues-karigar-exp" style="font-weight:700;color:#0a1733;">📞 ${k.phone}</div>
+          <div class="ues-karigar-actions">
+            <a class="ues-k-call" href="tel:${cleanPhone}">📞 کال کریں</a>
+            <a class="ues-k-wa" href="https://wa.me/${waPhone}" target="_blank" rel="noopener">💬 واٹس ایپ</a>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-kar-del]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.karDel);
+        const arr = JSON.parse(localStorage.getItem("ues_karigars_v1") || "[]");
+        arr.splice(idx, 1);
+        localStorage.setItem("ues_karigars_v1", JSON.stringify(arr));
+        renderKarigars();
+      });
+    });
+  };
+
+  document.getElementById("uesAddKarigarBtn").addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const name = prompt("کاریگر کا پورا نام لکھیں:");
+    if (!name) return;
+    const exp = prompt("کاریگر کا تجربہ لکھیں (مثلاً: 10 سال کا تجربہ - ہاؤس وائرنگ و سولر):", "8 سال کا تجربہ") || "تجربہ کار الیکٹریشن";
+    const phone = prompt("کاریگر کا موبائل / واٹس ایپ نمبر لکھیں (مثلاً: 0300-1234567):");
+    if (!phone) return;
+
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "image/*";
+    inp.onchange = async (ev) => {
+      let photo = "assets/logo.png";
+      if (ev.target.files && ev.target.files[0]) {
+        photo = await compressImageFile(ev.target.files[0], 400, 0.8);
+      }
+      const arr = JSON.parse(localStorage.getItem("ues_karigars_v1") || "[]");
+      arr.push({ name, exp, phone, photo });
+      localStorage.setItem("ues_karigars_v1", JSON.stringify(arr));
+      renderKarigars();
+    };
+    inp.click();
+  });
+
+  renderKarigars();
 }
 
-// 7. Firebase Cloud Auto-Sync Engine
+// 9. Floating Waving Settings Button on Main Page + Admin Detection
+function setupAdminFloatingButton() {
+  if (!document.getElementById("uesFloatingSettingsBtn")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "uesFloatingSettingsBtn";
+    btn.innerHTML = "⚙️ لائیو پیج سیٹنگز";
+    btn.addEventListener("click", () => {
+      const active = document.body.classList.toggle("ues-edit-highlight");
+      alert(active
+        ? "لائیو سیٹنگز موڈ فعال ہے! اب آپ کسی بھی کارڈ کی '🖼️ تصویر بدلیں' دبا سکتے ہیں، 'پاکستان زندہ باد' یا 'السلامُ علیکم' کو گھسیٹ کر موو کر سکتے ہیں، اور خاص مواقع یا کاریگر شامل کر سکتے ہیں۔"
+        : "لائیو سیٹنگز ہائی لائٹ بند کر دی گئی ہے۔");
+    });
+    document.body.appendChild(btn);
+  }
+
+  setInterval(() => {
+    const isAdmin =
+      Boolean(sessionStorage.getItem("ues_role")) ||
+      Boolean(localStorage.getItem("ues_role")) ||
+      document.body.classList.contains("edit-mode") ||
+      document.body.classList.contains("design-mode") ||
+      Boolean(document.querySelector(".ds-bar, #designBar, .admin-bar"));
+    if (isAdmin) {
+      document.body.classList.add("ues-admin-active");
+    }
+  }, 800);
+}
+
+// 10. Firebase Cloud Auto-Sync Engine
 async function initSync() {
   enablePinchZoom();
-  enhanceHeroLayout();
-  applySavedTextStyles();
-  setupCardMediaBoxes();
+  enhanceHeroSection();
+  enhanceDealershipCards();
+  setupCardImageReplacers();
+  setupMovableElements();
   setupOccasionsGallery();
-  setupFloatingLiveStudio();
-  setInterval(checkLoginState, 1500);
+  setupKarigarSection();
+  setupAdminFloatingButton();
 
   try {
     const { initializeApp } = await import(BASE + "firebase-app.js");
@@ -455,9 +442,7 @@ async function initSync() {
         }
       });
       isSyncingFromCloud = false;
-      if (changed) {
-        location.reload();
-      }
+      if (changed) location.reload();
     } else {
       const payload = { ...INITIAL_BACKUP };
       UES_KEYS.forEach(k => {
@@ -475,8 +460,8 @@ async function initSync() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initSync);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSync);
 } else {
   initSync();
 }

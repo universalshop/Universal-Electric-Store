@@ -3606,3 +3606,451 @@ body.ues-edit-on .ues-draggable-label {
     height: 145px !important;
   }
 }
+/* ==========================================================================
+   UNIVERSAL ELECTRIC STORE - COMPLETE MOBILE & DESKTOP RESPONSIVE CSS
+   ========================================================================== */
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+/* 1. Pakistani SVG Flag + Zindabad Badge & Movable Hero Badges */
+.ues-pk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #01411c 0%, #0a5c2b 100%);
+  color: #ffffff;
+  border: 1.5px solid #f7b32b;
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  position: relative;
+  z-index: 15;
+}
+.ues-svg-flag {
+  width: 26px;
+  height: 18px;
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  animation: uesFlagWave 2.2s ease-in-out infinite;
+  transform-origin: left center;
+  flex-shrink: 0;
+}
+@keyframes uesFlagWave {
+  0%, 100% { transform: perspective(120px) rotateY(0deg) skewY(0deg); }
+  50% { transform: perspective(120px) rotateY(-14deg) skewY(2deg); }
+}
+
+/* 2. Hero Title: Line 1 "یونیورسل الیکٹرک سٹور", Line 2 "میں خوش آمدید" */
+#heroTitle {
+  position: relative !important;
+  z-index: 10 !important;
+  margin-top: 8px !important;
+  text-align: center !important;
+}
+.ues-title-line1 {
+  display: block;
+  width: 100%;
+  line-height: 1.5;
+}
+.ues-title-line2 {
+  display: block;
+  width: 100%;
+  line-height: 1.5;
+  color: #f7b32b;
+}
+
+/* 3. Dealership Section: English & Urdu on Same Single Strip + Full Box Image */
+#dealership .dealer-card,
+#dealership [class*="card"] {
+  overflow: hidden !important;
+  position: relative !important;
+}
+.ues-unified-strip {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  background: #0a1733 !important;
+  color: #ffffff !important;
+  padding: 10px 12px !important;
+  width: 100% !important;
+  text-align: center !important;
+  border-top: 2px solid #f7b32b !important;
+  border-bottom: 2px solid #f7b32b !important;
+}
+.ues-unified-strip .ues-en {
+  color: #f7b32b !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+}
+.ues-unified-strip .ues-sep {
+  color: rgba(255,255,255,0.5) !important;
+}
+.ues-unified-strip .ues-ur {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+}
+
+/* 4. Remove Discount Badges & Old Cut Prices from Featured Products (#products) */
+#products .prod-badge,
+#products .discount-badge,
+#products .sale-badge,
+#products .badge-off,
+#products [class*="badge"],
+#products [class*="discount"],
+#products [class*="off"],
+#products del,
+#products s,
+#products .old-price,
+#products [class*="old-price"],
+#products [class*="strike"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+/* 5. Deals Section (#deals): Fix Discount Badge at Top Corner Without White Bar */
+#deals .prod-card,
+#deals .product-card,
+#deals [class*="card"] {
+  padding-top: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+#deals .prod-badge,
+#deals .discount-badge,
+#deals .sale-badge,
+#deals .badge-off,
+#deals [class*="badge"],
+#deals [class*="discount"],
+#deals [class*="off"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+  z-index: 12 !important;
+  border-radius: 20px !important;
+}
+
+/* 6. Custom Full-Box Image Replacement for All Cards */
+.ues-media-box {
+  position: relative !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  min-height: 130px !important;
+  overflow: hidden !important;
+}
+.ues-media-box.ues-has-img > *:not(.ues-change-img-btn):not(.ues-keep-visible) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.ues-change-img-btn {
+  display: none;
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 9999 !important;
+  background: rgba(10, 23, 51, 0.92) !important;
+  color: #ffffff !important;
+  border: 1.5px solid #f7b32b !important;
+  border-radius: 8px !important;
+  padding: 5px 10px !important;
+  font-size: 12px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4) !important;
+  pointer-events: auto !important;
+}
+body.ues-admin-active .ues-change-img-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+/* 7. Movable Elements in Edit Mode */
+body.ues-admin-active .ues-movable-item {
+  cursor: move !important;
+  outline: 2px dashed #f7b32b !important;
+  touch-action: none !important;
+  user-select: none !important;
+}
+
+/* 8. Occasions Gallery & Working Add Button */
+#occasions .ues-occasion-add-wrap {
+  text-align: center;
+  margin: 16px auto;
+  position: relative;
+  z-index: 9999 !important;
+}
+#uesAddOccasionBtn {
+  background: linear-gradient(135deg, #f7b32b, #e09600) !important;
+  color: #0a1733 !important;
+  font-weight: 700 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  padding: 12px 22px !important;
+  font-size: 15px !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 14px rgba(247, 179, 43, 0.4) !important;
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 9999 !important;
+}
+.ues-occasions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.ues-occasion-card {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(10, 23, 51, 0.12);
+  border: 1.5px solid #e2e8f0;
+  position: relative;
+  animation: uesFadeUp 0.5s ease;
+}
+.ues-occasion-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+.ues-occasion-card .ues-occ-caption {
+  padding: 10px 12px;
+  text-align: center;
+  font-weight: 700;
+  color: #0a1733;
+  font-size: 15px;
+  background: #f8fafc;
+}
+.ues-del-item-btn {
+  display: none;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #dc2626;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  cursor: pointer;
+  z-index: 9999;
+}
+body.ues-admin-active .ues-del-item-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 9. New Section: Certified Electricians / Karigar Section */
+#ues-karigar-section {
+  padding: 40px 16px;
+  background: linear-gradient(180deg, #f4f7fc 0%, #e8eef9 100%);
+  border-top: 2px solid #cbd5e1;
+}
+.ues-karigar-container {
+  max-width: 1140px;
+  margin: 0 auto;
+}
+.ues-karigar-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.ues-karigar-header h2 {
+  color: #0a1733;
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.ues-karigar-header p {
+  color: #475569;
+  font-size: 15px;
+}
+#uesAddKarigarBtn {
+  display: none;
+  margin: 12px auto 0;
+  background: #0a1733;
+  color: #f7b32b;
+  border: 2px solid #f7b32b;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+body.ues-admin-active #uesAddKarigarBtn {
+  display: inline-block;
+}
+.ues-karigar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.ues-karigar-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgba(10, 23, 51, 0.1);
+  border: 1.5px solid #e2e8f0;
+  text-align: center;
+  position: relative;
+  padding-bottom: 16px;
+}
+.ues-karigar-photo {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 18px auto 10px;
+  border: 3px solid #f7b32b;
+  display: block;
+  background: #e2e8f0;
+}
+.ues-karigar-shop {
+  display: inline-block;
+  background: #0a1733;
+  color: #f7b32b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+}
+.ues-karigar-name {
+  font-size: 19px;
+  font-weight: 700;
+  color: #0a1733;
+  margin: 4px 12px;
+}
+.ues-karigar-exp {
+  font-size: 14px;
+  color: #334155;
+  margin: 4px 12px 12px;
+}
+.ues-karigar-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.ues-karigar-actions a {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #fff;
+}
+.ues-k-call { background: #2563eb; }
+.ues-k-wa { background: #16a34a; }
+
+/* 10. Floating Waving Settings Button on Main Page */
+#uesFloatingSettingsBtn {
+  display: none;
+  position: fixed;
+  bottom: 80px;
+  right: 16px;
+  z-index: 99999;
+  background: linear-gradient(135deg, #0a1733, #2563eb);
+  color: #f7b32b;
+  border: 2px solid #f7b32b;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  animation: uesFloatWave 2.5s ease-in-out infinite;
+}
+body.ues-admin-active #uesFloatingSettingsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@keyframes uesFloatWave {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes uesFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   MOBILE & TABLET RESPONSIVE ADJUSTMENTS (MAX-WIDTH: 768PX)
+   ========================================================================== */
+@media (max-width: 768px) {
+  #home .hero-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    padding-top: 14px !important;
+    transform: none !important;
+    width: 100% !important;
+  }
+  #home .hero-badge {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    transform: none !important;
+    margin: 6px auto 10px !important;
+    display: inline-block !important;
+  }
+  #heroTitle {
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 23px !important;
+    line-height: 1.65 !important;
+    transform: none !important;
+    margin: 4px auto 10px !important;
+    padding: 0 8px !important;
+  }
+  #home .hero-points,
+  #home .hero-buttons,
+  #heroSub,
+  #heroHighlight {
+    transform: none !important;
+    width: 100% !important;
+  }
+  #home .hero-art {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 230px !important;
+    margin: 18px auto 0 !important;
+  }
+  #home .hero-art img.hero-logo {
+    width: 100% !important;
+    max-width: 210px !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+  #categories h2 {
+    width: auto !important;
+    zoom: 100% !important;
+  }
+}
