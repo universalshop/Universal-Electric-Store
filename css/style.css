@@ -4054,3 +4054,421 @@ body.ues-admin-active #uesFloatingSettingsBtn {
     zoom: 100% !important;
   }
 }
+/* ==========================================================================
+   Universal Electric Store - Complete Mobile & Desktop Responsive Styles
+   Add this block at the VERY END of your existing css/style.css file
+   ========================================================================== */
+
+/* 1. Waving Pakistan Zindabad Flag Badge */
+@keyframes uesFlagWave {
+  0%   { transform: rotate(0deg) skewY(0deg); }
+  25%  { transform: rotate(2deg) skewY(-1.5deg); }
+  50%  { transform: rotate(0deg) skewY(0deg); }
+  75%  { transform: rotate(-2deg) skewY(1.5deg); }
+  100% { transform: rotate(0deg) skewY(0deg); }
+}
+
+.ues-pk-flag-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #01411c 0%, #065f2c 100%);
+  color: #ffffff;
+  border: 1.5px solid #f7b32b;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  margin: 0 auto 12px auto;
+  width: fit-content;
+}
+
+.ues-pk-flag-svg {
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  transform-origin: left center;
+  animation: uesFlagWave 2.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* 2. Hero Two-Line Title Structure */
+.ues-hero-line1 {
+  display: block;
+  font-weight: 800;
+  color: #ffffff;
+}
+.ues-hero-line2 {
+  display: block;
+  font-weight: 700;
+  color: #f7b32b;
+  margin-top: 6px;
+}
+
+/* 3. Strict Privacy: Hide Admin/Edit Controls from Customers */
+.ues-admin-only {
+  display: none !important;
+}
+body.ues-is-admin .ues-admin-only {
+  display: inline-flex !important;
+}
+body.ues-is-admin .ues-admin-only-block {
+  display: block !important;
+}
+
+/* 4. Remove Discount Badge & Old Price ONLY in Featured Products (#products) */
+#products .prod-badge,
+#products .discount-badge,
+#products .sale-badge,
+#products .badge-off,
+#products [class*="badge"],
+#products [class*="discount"],
+#products [class*="off"],
+#products del,
+#products s,
+#products .old-price,
+#products .price-old,
+#products [class*="old-price"],
+#products [class*="compare"] {
+  display: none !important;
+}
+
+/* 5. Fix Discount Badge Position in Deals Section (#deals) Without White Strip */
+#deals .prod-card,
+#deals .product-card {
+  padding-top: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+#deals .prod-card > *:first-child,
+#deals .product-card > *:first-child {
+  padding-top: 34px !important;
+  position: relative !important;
+}
+#deals .prod-badge,
+#deals .discount-badge,
+#deals .sale-badge,
+#deals .badge-off,
+#deals [class*="badge"],
+#deals [class*="discount"],
+#deals [class*="off"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+  z-index: 5 !important;
+}
+
+/* 6. Dealership Cards: Single-Bar Bilingual Title & Full-Box Custom Image */
+.ues-card-media-box {
+  position: relative !important;
+  overflow: hidden !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+.ues-card-media-box.has-custom-img > *:not(.ues-draggable-label):not(.ues-img-upload-btn):not(.ues-unified-bar) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.ues-unified-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(10, 23, 51, 0.92);
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  border-top: 2px solid #f7b32b;
+  width: 100%;
+  text-align: center;
+  z-index: 4;
+}
+.ues-unified-bar .en-part {
+  color: #f7b32b;
+  direction: ltr;
+}
+
+.ues-img-upload-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 25;
+  background: rgba(10, 23, 51, 0.9);
+  color: #ffffff;
+  border: 1.5px solid #f7b32b;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  align-items: center;
+  gap: 4px;
+}
+
+body.ues-is-admin .ues-draggable-label {
+  cursor: move !important;
+  outline: 1.5px dashed #f7b32b !important;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 2px 8px;
+  border-radius: 6px;
+  user-select: none;
+  touch-action: none;
+}
+
+/* 7. Certified Electricians (Karigar) Section - 5 Cards */
+#ues-electricians-section {
+  padding: 50px 16px;
+  background: #f4f7fc;
+  border-top: 1px solid #e2e8f0;
+}
+.ues-elec-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+.ues-elec-title {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0a1733;
+  margin-bottom: 8px;
+}
+.ues-elec-sub {
+  font-size: 15px;
+  color: #475569;
+  margin-bottom: 28px;
+}
+.ues-elec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  text-align: right;
+}
+.ues-elec-card {
+  background: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(10, 23, 51, 0.08);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease;
+}
+.ues-elec-card:hover {
+  transform: translateY(-4px);
+}
+.ues-elec-photo-wrap {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(135deg, #0a1733 0%, #1e3a8a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ues-elec-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ues-elec-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #cbd5e1;
+  font-size: 13px;
+  gap: 6px;
+}
+.ues-elec-placeholder span.icon {
+  font-size: 46px;
+}
+.ues-elec-shop-tag {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(10, 23, 51, 0.88);
+  color: #f7b32b;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #f7b32b;
+}
+.ues-elec-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.ues-elec-name {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0a1733;
+  margin: 0;
+}
+.ues-elec-meta {
+  font-size: 13.5px;
+  color: #334155;
+  line-height: 1.6;
+}
+.ues-elec-meta strong {
+  color: #0a1733;
+}
+.ues-elec-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.ues-elec-btn {
+  flex: 1;
+  text-align: center;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.ues-elec-btn.call {
+  background: #0a1733;
+  color: #ffffff;
+}
+.ues-elec-btn.wa {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+/* 8. Floating Live Settings Button (Admin Only) */
+@keyframes uesFloatBtn {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+#ues-floating-settings-btn {
+  position: fixed;
+  bottom: 82px;
+  left: 16px;
+  z-index: 9999;
+  background: linear-gradient(135deg, #0a1733 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border: 2px solid #f7b32b;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(10, 23, 51, 0.35);
+  animation: uesFloatBtn 2.8s ease-in-out infinite;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 9. Strict Mobile Screen Fixes (Overrides Desktop Translate/Width Bugs) */
+@media (max-width: 768px) {
+  #home .hero-content {
+    transform: none !important;
+    width: 100% !important;
+    padding: 16px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  /* Prevent Pakistan Zindabad & Assalam-o-Alaikum Overlap */
+  #home .hero-flag-wrap {
+    display: none !important;
+  }
+
+  .ues-pk-flag-badge {
+    position: relative !important;
+    transform: none !important;
+    margin: 0 auto 10px auto !important;
+    z-index: 3 !important;
+  }
+
+  #home .hero-badge {
+    position: relative !important;
+    transform: none !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    margin: 0 auto 14px auto !important;
+    width: auto !important;
+    max-width: 95% !important;
+    display: inline-block !important;
+    z-index: 2 !important;
+  }
+
+  /* Two-Line Hero Title: Line 1 = Universal Electric Store, Line 2 = Mein Khush Amdeed */
+  #heroTitle {
+    position: relative !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 4px auto 12px auto !important;
+    padding: 4px !important;
+    line-height: 1.65 !important;
+    text-align: center !important;
+  }
+  .ues-hero-line1 {
+    font-size: 24px !important;
+    line-height: 1.55 !important;
+  }
+  .ues-hero-line2 {
+    font-size: 22px !important;
+    line-height: 1.55 !important;
+    margin-top: 4px !important;
+  }
+
+  #heroHighlight,
+  #heroSub,
+  #home .hero-buttons,
+  #home .hero-points {
+    position: relative !important;
+    transform: none !important;
+    width: 100% !important;
+    margin-top: 10px !important;
+  }
+
+  #home .hero-art {
+    position: relative !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 220px !important;
+    margin: 20px auto 0 auto !important;
+  }
+
+  #home .hero-art img.hero-logo {
+    width: 100% !important;
+    max-width: 200px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    display: block !important;
+  }
+
+  #categories h2,
+  #dealership h2,
+  #products h2,
+  #deals h2,
+  #occasions h2,
+  #feedback h2 {
+    width: auto !important;
+    zoom: 100% !important;
+    transform: none !important;
+  }
+}
