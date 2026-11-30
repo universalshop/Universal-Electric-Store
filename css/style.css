@@ -2787,3 +2787,55 @@ body.ord-drag-active * { cursor: grabbing !important; }
   }
   html.js [data-reveal] { opacity: 1; transform: none; }
 }
+/* Mobile Responsive Fix for Logo, Title & Discount Badges */
+@media (max-width: 768px) {
+  #heroTitle {
+    width: 100% !important;
+    font-size: 25px !important;
+    line-height: 1.7 !important;
+    transform: none !important;
+    padding: 5px !important;
+  }
+  #home .hero-content,
+  #home .hero-badge,
+  #home .hero-points,
+  #home .hero-buttons,
+  #heroSub,
+  #heroHighlight {
+    transform: none !important;
+    width: 100% !important;
+  }
+  #home .hero-art {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 240px !important;
+    margin: 20px auto 0 !important;
+  }
+  #home .hero-art img.hero-logo {
+    width: 100% !important;
+    max-width: 220px !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+  #categories h2 {
+    width: auto !important;
+    zoom: 100% !important;
+  }
+  /* پروڈکٹ کارڈ میں رعایت والے بیج اور ایموجی کا فاصلہ */
+  .prod-card, .product-card {
+    padding-top: 38px !important;
+    position: relative !important;
+  }
+  .prod-badge, .discount-badge, .sale-badge, .badge-off {
+    top: 8px !important;
+    right: 8px !important;
+    font-size: 11px !important;
+    padding: 3px 8px !important;
+    z-index: 2 !important;
+  }
+  .prod-img, .prod-icon, .product-img, .product-emoji {
+    margin-top: 12px !important;
+    display: block !important;
+  }
+}
