@@ -2942,3 +2942,290 @@ body.admin-mode .ues-draggable-label,
   user-select: none;
   touch-action: none;
 }
+/* ==========================================================================
+   UNIVERSAL ELECTRIC STORE - COMPLETE MOBILE + DESKTOP ENHANCEMENTS (CSS)
+   ========================================================================== */
+
+/* 1. Waving Pakistan Flag + Pakistan Zindabad Badge */
+.ues-pk-flag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(1, 65, 28, 0.92);
+  border: 1.5px solid #ffffff;
+  color: #ffffff;
+  padding: 5px 14px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  margin: 0 8px;
+  vertical-align: middle;
+  z-index: 15;
+}
+.ues-pk-flag-wave {
+  display: inline-block;
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  transform-origin: left center;
+  animation: uesFlagWave 1.8s ease-in-out infinite;
+}
+@keyframes uesFlagWave {
+  0%, 100% { transform: perspective(120px) rotateY(0deg) skewY(0deg); }
+  25% { transform: perspective(120px) rotateY(14deg) skewY(-3deg); }
+  50% { transform: perspective(120px) rotateY(-8deg) skewY(2deg); }
+  75% { transform: perspective(120px) rotateY(10deg) skewY(-2deg); }
+}
+
+/* 2. Discount Badge Position & Removal from Featured Products (#products) */
+#products .prod-badge,
+#products .discount-badge,
+#products .sale-badge,
+#products .badge-off,
+#products [class*="badge"],
+#products [class*="discount"],
+#products [class*="off"] {
+  display: none !important;
+}
+
+#deals .prod-card,
+#deals .product-card {
+  position: relative !important;
+  overflow: hidden !important;
+}
+#deals .prod-badge,
+#deals .discount-badge,
+#deals .sale-badge,
+#deals .badge-off,
+#deals [class*="badge"],
+#deals [class*="discount"],
+#deals [class*="off"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  left: auto !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  padding: 3px 9px !important;
+  border-radius: 20px !important;
+  z-index: 10 !important;
+}
+
+/* Wholesale Banner in #deals: Separate Strip + SALE Badge on Top */
+#deals .wholesale-banner,
+#deals > div > div:nth-child(2) {
+  position: relative !important;
+  padding-top: 18px !important;
+}
+
+/* 3. Editable / Croppable / Replaceable Image Boxes (Dealership, Identity, Categories, Deals) */
+.ues-editable-box {
+  position: relative !important;
+  overflow: hidden !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+.ues-editable-box.has-ues-bg > *:not(.ues-draggable-item):not(.ues-box-controls):not(.ues-pk-flag-badge):not([class*="badge"]):not([class*="discount"]) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.ues-box-controls {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+body.edit-mode .ues-box-controls,
+body.design-mode .ues-box-controls,
+body.admin-mode .ues-box-controls,
+.ues-edit-active .ues-box-controls {
+  display: flex !important;
+}
+.ues-ctrl-btn {
+  background: rgba(10, 23, 51, 0.92);
+  color: #ffffff;
+  border: 1.5px solid #f7b32b;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.ues-ctrl-btn:hover {
+  background: #2563eb;
+}
+
+/* 4. Draggable Elements (Assalam-o-Alaikum Badge & Card Labels) */
+body.edit-mode .ues-draggable-item,
+body.design-mode .ues-draggable-item,
+body.admin-mode .ues-draggable-item,
+.ues-edit-active .ues-draggable-item {
+  cursor: move !important;
+  outline: 1.5px dashed #f7b32b !important;
+  user-select: none !important;
+  touch-action: none !important;
+  z-index: 25 !important;
+}
+
+/* 5. Special Occasions Animated Gallery Cards (#occasions) */
+.ues-occasion-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.ues-occasion-card {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(247, 179, 43, 0.65);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  aspect-ratio: 4 / 3;
+  animation: uesOccasionFloat 4s ease-in-out infinite;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.ues-occasion-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 14px 32px rgba(247, 179, 43, 0.35);
+}
+.ues-occasion-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ues-occasion-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(10, 23, 51, 0.9));
+  color: #fff;
+  padding: 12px 10px 8px;
+  font-size: 13px;
+  text-align: center;
+}
+@keyframes uesOccasionFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+/* 6. Image Cropper Modal (Mobile + Desktop Compatible) */
+#uesCropModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 12, 28, 0.88);
+  z-index: 99999;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#uesCropModal.open {
+  display: flex;
+}
+.ues-crop-dialog {
+  background: #0f2147;
+  border: 2px solid #f7b32b;
+  border-radius: 16px;
+  padding: 18px;
+  width: 100%;
+  max-width: 420px;
+  color: #fff;
+  text-align: center;
+}
+.ues-crop-preview-wrap {
+  width: 100%;
+  height: 220px;
+  background: #060e20;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+  margin: 12px 0;
+  border: 1px dashed #60a5fa;
+  touch-action: none;
+}
+#uesCropImg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(1);
+  max-width: none;
+  cursor: grab;
+  user-select: none;
+}
+.ues-crop-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ues-crop-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* 7. Mobile Responsive Rules (Screens <= 768px) */
+@media (max-width: 768px) {
+  #heroTitle {
+    width: 100% !important;
+    max-width: 315px !important;
+    margin: 8px auto !important;
+    font-size: 22px !important;
+    line-height: 1.75 !important;
+    transform: none !important;
+    padding: 5px !important;
+  }
+  #home .hero-content,
+  #home .hero-points,
+  #home .hero-buttons,
+  #heroSub,
+  #heroHighlight {
+    transform: none !important;
+    width: 100% !important;
+  }
+  .ues-pk-flag-badge {
+    margin-top: 8px !important;
+    font-size: 12px !important;
+    padding: 4px 10px !important;
+  }
+  #home .hero-art {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 230px !important;
+    margin: 18px auto 0 !important;
+  }
+  #home .hero-art img.hero-logo {
+    width: 100% !important;
+    max-width: 210px !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+  #categories h2 {
+    width: auto !important;
+    zoom: 100% !important;
+  }
+  #deals .prod-card,
+  #deals .product-card {
+    padding-top: 0 !important;
+  }
+  #deals .prod-card > *:first-child,
+  #deals .product-card > *:first-child {
+    padding-top: 32px !important;
+  }
+  .ues-occasion-gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+}
