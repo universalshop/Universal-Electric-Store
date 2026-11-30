@@ -3229,3 +3229,380 @@ body.admin-mode .ues-draggable-item,
     gap: 10px;
   }
 }
+/* ==========================================================================
+   UNIVERSAL ELECTRIC STORE - ENHANCED MOBILE, DESKTOP & THEME UPGRADE
+   (Add at the very bottom of css/style.css)
+   ========================================================================== */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+/* 1. Waving Pakistan Zindabad Badge */
+@keyframes uesWaveFlag {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(2deg) scale(1.03); }
+}
+
+.ues-pk-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #01411c 0%, #0b6623 65%, #148034 100%);
+  color: #ffffff;
+  border: 1.5px solid #f7b32b;
+  padding: 6px 16px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 auto 12px auto;
+  box-shadow: 0 4px 14px rgba(1, 65, 28, 0.35);
+  animation: uesWaveFlag 2.6s ease-in-out infinite;
+}
+
+/* 2. Floating Live Settings Button on Main Page */
+@keyframes uesFloatPulse {
+  0%, 100% { transform: translateY(0px); box-shadow: 0 6px 20px rgba(247, 179, 43, 0.45); }
+  50% { transform: translateY(-5px); box-shadow: 0 12px 26px rgba(247, 179, 43, 0.7); }
+}
+
+#uesFloatingSettingsBtn {
+  position: fixed;
+  bottom: 82px;
+  left: 16px;
+  z-index: 99990;
+  background: linear-gradient(135deg, #0a1733 0%, #1e3a8a 100%);
+  color: #f7b32b;
+  border: 2px solid #f7b32b;
+  border-radius: 50px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  animation: uesFloatPulse 2.4s ease-in-out infinite;
+}
+
+body.ues-logged-in #uesFloatingSettingsBtn {
+  display: inline-flex !important;
+}
+
+/* 3. Live Settings Studio Panel */
+#uesLiveStudioModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(10, 23, 51, 0.78);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+#uesLiveStudioModal.open {
+  display: flex;
+}
+
+.ues-studio-box {
+  background: #ffffff;
+  color: #0a1733;
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 18px;
+  border: 2px solid #f7b32b;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+  direction: rtl;
+  text-align: right;
+}
+
+.ues-studio-row {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ues-studio-btn {
+  background: #0a1733;
+  color: #fff;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.ues-studio-btn.gold {
+  background: #f7b32b;
+  color: #0a1733;
+  font-weight: 700;
+  border-color: #d97706;
+}
+
+/* 4. Custom Card Full-Box Image & Cropper Trigger */
+.ues-card-media-box {
+  position: relative !important;
+  overflow: hidden !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.ues-card-media-box.has-custom-img > *:not(.ues-draggable-label):not(.ues-img-upload-btn):not(.prod-badge):not(.discount-badge):not(.sale-badge):not(.badge-off) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.ues-img-upload-btn {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  background: rgba(10, 23, 51, 0.9);
+  color: #f7b32b;
+  border: 1.5px solid #f7b32b;
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+body.ues-edit-on .ues-img-upload-btn {
+  display: inline-block !important;
+}
+
+body.ues-edit-on .ues-draggable-label {
+  cursor: move !important;
+  outline: 1.5px dashed #f7b32b !important;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 8px;
+  border-radius: 6px;
+  touch-action: none;
+}
+
+/* 5. Hide Discount Badges & Old Price in Featured Products (#products) */
+#products .prod-badge,
+#products .discount-badge,
+#products .sale-badge,
+#products .badge-off,
+#products [class*="badge"],
+#products [class*="discount"],
+#products del,
+#products s,
+#products .old-price {
+  display: none !important;
+}
+
+/* 6. Fix Discount Badge Position in Deals (#deals) Without White Gap */
+#deals .prod-card,
+#deals .product-card {
+  padding-top: 0 !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+#deals .prod-card > *:first-child,
+#deals .product-card > *:first-child {
+  padding-top: 34px !important;
+  position: relative !important;
+}
+
+#deals .prod-badge,
+#deals .discount-badge,
+#deals .sale-badge,
+#deals .badge-off,
+#deals [class*="badge"],
+#deals [class*="discount"],
+#deals [class*="off"] {
+  position: absolute !important;
+  top: 8px !important;
+  right: 8px !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  padding: 3px 8px !important;
+  z-index: 15 !important;
+  border-radius: 6px !important;
+}
+
+/* 7. Occasions Animated Gallery */
+@keyframes uesGalleryFade {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.ues-occasion-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.ues-occasion-item {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(10, 23, 51, 0.08);
+  animation: uesGalleryFade 0.5s ease both;
+  position: relative;
+}
+
+.ues-occasion-item img {
+  width: 100%;
+  height: 185px;
+  object-fit: cover;
+  display: block;
+}
+
+.ues-occasion-caption {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a1733;
+  text-align: center;
+  background: #f8fafc;
+}
+
+/* 8. Enhanced Mobile & Tablet Responsive Overrides */
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  #home .hero-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    transform: none !important;
+    width: 100% !important;
+    padding: 10px 12px !important;
+  }
+
+  .ues-pk-badge {
+    order: 1 !important;
+    margin-bottom: 10px !important;
+    font-size: 13px !important;
+  }
+
+  #home .hero-badge {
+    order: 2 !important;
+    transform: none !important;
+    margin: 0 auto 10px auto !important;
+    font-size: 13px !important;
+  }
+
+  #heroTitle {
+    order: 3 !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    margin: 0 auto 10px auto !important;
+    font-size: 22px !important;
+    line-height: 1.8 !important;
+    transform: none !important;
+    padding: 4px !important;
+    word-spacing: 2px !important;
+  }
+
+  #heroTitle .ues-new-line {
+    display: block !important;
+    margin-top: 2px !important;
+  }
+
+  #heroHighlight {
+    order: 4 !important;
+    transform: none !important;
+    width: 100% !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    margin-bottom: 10px !important;
+  }
+
+  #heroSub {
+    order: 5 !important;
+    transform: none !important;
+    width: 100% !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+    margin-bottom: 14px !important;
+  }
+
+  #home .hero-buttons {
+    order: 6 !important;
+    transform: none !important;
+    width: 100% !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  #home .hero-points {
+    order: 7 !important;
+    transform: none !important;
+    width: 100% !important;
+    margin-top: 14px !important;
+  }
+
+  #home .hero-art {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 230px !important;
+    margin: 18px auto 0 auto !important;
+  }
+
+  #home .hero-art img.hero-logo {
+    width: 100% !important;
+    max-width: 210px !important;
+    height: auto !important;
+    display: block !important;
+    margin: 0 auto !important;
+  }
+
+  #categories h2,
+  #dealership h2,
+  #products h2,
+  #deals h2,
+  #occasions h2,
+  #feedback h2 {
+    width: auto !important;
+    zoom: 100% !important;
+    transform: none !important;
+    font-size: 21px !important;
+    line-height: 1.6 !important;
+  }
+
+  /* Unified Dealership Cards on Mobile */
+  #dealership .dealer-card,
+  #dealership .card {
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+
+  /* Footer & Contact Polish on Mobile */
+  footer .footer-grid,
+  footer > div > div {
+    text-align: center !important;
+  }
+
+  .ues-occasion-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .ues-occasion-item img {
+    height: 145px !important;
+  }
+}
