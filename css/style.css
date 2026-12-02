@@ -2943,80 +2943,134 @@ body.admin-mode .ues-draggable-label,
   touch-action: none;
 }
 /* =========================================================
-   UNIVERSAL ELECTRIC STORE - COMPLETE MOBILE & DESKTOP CSS
-   Add this to the very end of css/style.css
+   UNIVERSAL ELECTRIC STORE - COMPLETE MOBILE & DESKTOP FIX
+   Remove previous custom CSS additions at the bottom of
+   css/style.css and paste this entire block at the end.
    ========================================================= */
 
-/* 1. Fonts: Jameel Noori Nastaleeq (Urdu) & EB Garamond (English) */
-body {
-  font-family: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', serif !important;
-  line-height: 1.95 !important;
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap');
+
+/* 1. Fonts & Line Spacing */
+html[lang="ur"] body,
+html[lang="ur"] * {
+  font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif !important;
+  line-height: 2.0 !important;
 }
-body.ues-lang-en,
-body.ues-lang-en * {
-  font-family: 'EB Garamond', Georgia, serif !important;
+
+html[lang="en"] body,
+html[lang="en"] * {
+  font-family: "EB Garamond", Georgia, serif !important;
   line-height: 1.55 !important;
 }
 
-/* 2. Hero Section: Left Animated WebM Logo + Sky Blue Language Button + 2-Line Title */
+/* 2. Remove Duplicate Logos Everywhere */
+header img:not(.jazz-logo),
+nav img:not(.jazz-logo),
+.navbar .brand img,
+.brand-logo-wrap img,
+#home .hero-art img.hero-logo {
+  display: none !important;
+}
+
+/* 3. Hero Section Layout: Left Animated Video + Sky Blue Language Button */
 #home .hero-grid,
 #home > div:nth-of-type(2) {
   display: flex !important;
   flex-direction: row-reverse !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 24px !important;
+  gap: 28px !important;
 }
+
 #home .hero-art {
+  position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   transform: none !important;
+  width: auto !important;
+  max-width: 300px !important;
 }
+
 #uesLangToggleBtn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px !important;
+  gap: 7px !important;
   background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
   color: #ffffff !important;
   border: 2px solid #bae6fd !important;
   border-radius: 50px !important;
-  padding: 7px 20px !important;
+  padding: 6px 20px !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   cursor: pointer !important;
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.45) !important;
-  margin-bottom: 12px !important;
-  z-index: 20 !important;
+  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.5) !important;
+  margin-bottom: 14px !important;
+  z-index: 25 !important;
+  font-family: "EB Garamond", "Noto Nastaliq Urdu", sans-serif !important;
+  line-height: 1.4 !important;
 }
-.ues-hero-video-logo {
-  width: 280px !important;
-  height: 280px !important;
-  object-fit: contain !important;
-  border-radius: 20px !important;
+
+#uesHeroVideoBox {
+  width: 260px !important;
+  height: 260px !important;
+  border-radius: 22px !important;
+  overflow: hidden !important;
+  border: 2.5px solid rgba(247, 179, 43, 0.65) !important;
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45) !important;
+  background: #071126 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#uesHeroVideoBox video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
   display: block !important;
 }
+
+/* Keep Assalam-o-Alaikum badge style identical in Urdu & English */
+#home .hero-badge,
+[data-ed="heroBadge"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: rgba(247, 179, 43, 0.16) !important;
+  border: 1.5px solid rgba(247, 179, 43, 0.55) !important;
+  color: #fde68a !important;
+  padding: 6px 18px !important;
+  border-radius: 50px !important;
+  transform: none !important;
+}
+
+/* Two-Line Hero Title */
 #heroTitle {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
   transform: none !important;
   width: 100% !important;
 }
-.ues-title-line1 {
+
+#heroTitle .ues-title-l1 {
   display: block !important;
-  font-size: 38px !important;
-  font-weight: 700 !important;
+  font-size: 36px !important;
+  font-weight: 800 !important;
   color: #ffffff !important;
 }
-.ues-title-line2 {
+
+#heroTitle .ues-title-l2 {
   display: block !important;
-  font-size: 32px !important;
-  font-weight: 600 !important;
+  font-size: 28px !important;
+  font-weight: 700 !important;
   color: #f7b32b !important;
-  margin-top: 4px !important;
 }
+
 #home .hero-content,
-#home .hero-badge,
 #home .hero-points,
 #home .hero-buttons,
 #heroSub,
@@ -3025,26 +3079,61 @@ body.ues-lang-en * {
   position: relative !important;
 }
 
-/* 3. Cleanup Featured Products & Deals Badges */
+/* 4. Dealership & Categories: Clean SVG Icons, No English Sub-Labels */
+.ues-svg-icon-wrap {
+  width: 56px !important;
+  height: 56px !important;
+  margin: 0 auto 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(37, 99, 235, 0.12) !important;
+  border-radius: 16px !important;
+  color: #f7b32b !important;
+}
+
+.ues-svg-icon-wrap svg {
+  width: 32px !important;
+  height: 32px !important;
+}
+
+/* 5. Featured Products (#products): Remove Discount Badges & Old Prices */
 #products .prod-badge,
 #products .discount-badge,
 #products .sale-badge,
 #products .badge-off,
+#products [class*="badge"],
+#products [class*="discount"],
+#products [class*="off"],
 #products del,
 #products s,
-#products .old-price {
+#products .old-price,
+#products .price-old,
+#products [class*="old"] {
   display: none !important;
 }
+
+/* 6. Special Discounts & Offers (#deals): Top Corner Badge Fix */
+#deals .wholesale-tag,
+#deals .deal-tag,
+#deals .sec-badge,
+#deals [class*="tag"] {
+  display: none !important;
+}
+
 #deals .prod-card,
 #deals .product-card {
   padding-top: 0 !important;
   position: relative !important;
   overflow: hidden !important;
 }
+
 #deals .prod-card > *:first-child,
 #deals .product-card > *:first-child {
   padding-top: 34px !important;
+  position: relative !important;
 }
+
 #deals .prod-badge,
 #deals .discount-badge,
 #deals .sale-badge,
@@ -3054,73 +3143,62 @@ body.ues-lang-en * {
   right: 8px !important;
   margin: 0 !important;
   font-size: 11px !important;
-  padding: 3px 8px !important;
-  z-index: 5 !important;
+  padding: 3px 9px !important;
+  z-index: 6 !important;
 }
 
-/* 4. Developer Credit Bar with Blinking WhatsApp Icon (Mobile & Desktop) */
+/* 7. Developer Credit Strip with Blinking WhatsApp Icon (Hidden Phone Number) */
+@keyframes uesWaBlinkPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.75);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.13);
+    box-shadow: 0 0 14px 4px rgba(37, 211, 102, 0.55);
+    opacity: 0.78;
+  }
+}
+
 #uesDevCreditBar {
   display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 12px !important;
-  background: #060f24 !important;
-  color: #e2e8f0 !important;
+  gap: 10px !important;
   padding: 14px 16px !important;
-  margin-top: 20px !important;
+  margin-top: 16px !important;
+  background: rgba(7, 17, 38, 0.92) !important;
   border-top: 1px solid rgba(247, 179, 43, 0.35) !important;
+  color: #e2e8f0 !important;
   font-size: 14px !important;
-  direction: ltr !important;
+  text-align: center !important;
+  width: 100% !important;
 }
-.ues-dev-wa-blink {
+
+#uesDevCreditBar .ues-dev-name {
+  color: #f7b32b !important;
+  font-weight: 700 !important;
+  font-family: "EB Garamond", serif !important;
+  font-size: 16px !important;
+  letter-spacing: 0.3px !important;
+}
+
+#uesDevWaIconBtn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: 36px !important;
+  height: 36px !important;
   border-radius: 50% !important;
   background: #25d366 !important;
-  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.75) !important;
-  animation: uesWaPulse 1.6s infinite ease-in-out !important;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  animation: uesWaBlinkPulse 1.4s infinite ease-in-out !important;
+  cursor: pointer !important;
+  border: 2px solid #ffffff !important;
 }
-@keyframes uesWaPulse {
-  0% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.75);
-  }
-  70% {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 12px rgba(37, 211, 102, 0);
-  }
-  100% {
-    transform: scale(0.95);
-    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
-  }
-}
-
-/* 5. Mobile Screen Compatibility */
-@media (max-width: 768px) {
-  #home .hero-grid,
-  #home > div:nth-of-type(2) {
-    flex-direction: column !important;
-    text-align: center !important;
-  }
-  #home .hero-art {
-    order: -1 !important;
-    width: 100% !important;
-  }
-  .ues-hero-video-logo {
-    width: 200px !important;
-    height: 200px !important;
-  }
-  .ues-title-line1 {
-    font-size: 26px !important;
-  }
-  .ues-title-line2 {
-    font-size: 22px !important;
-  }
-}
-
 
 #uesDevWaIconBtn svg {
   width: 20px !important;
