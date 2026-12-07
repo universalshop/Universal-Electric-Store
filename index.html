@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <script>document.documentElement.classList.add("js");</script>
+  <title>یونیورسل الیکٹرک سٹور</title>
+  <meta name="description" content="یونیورسل الیکٹرک سٹور - تمام الیکٹرک سامان ہول سیل اور پرچون۔ چوک شہداء نزد پولیس سٹیشن مین بازار قلعہ دیدار سنگھ">
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpeg">
+  <link rel="apple-touch-icon" href="assets/logo.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Noto+Sans+Arabic:wght@400;600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===================== ہنگامی تصویر (ویبسائٹ کھلنے سے پہلے) ===================== -->
+  <div class="emergency-overlay" id="emergencyOverlay" hidden aria-modal="true" role="dialog">
+    <button type="button" class="emergency-close" id="emergencyClose" aria-label="بند کریں">✕</button>
+    <div class="emergency-frame">
+      <img id="emergencyImg" src="" alt="اہم اطلاع">
+    </div>
+  </div>
+
+  <!-- ===================== 1. نیویگیشن بار (Header) ===================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#home" class="brand">
+        <img src="assets/logo.jpeg" alt="یونیورسل الیکٹرک سٹور لوگو" class="brand-logo" id="brandLogo">
+        <span class="brand-text">
+          <strong class="brand-name">یونیورسل الیکٹرک سٹور</strong>
+          <small class="brand-tag" data-ed="brandTag">الیکٹرک سامان کا مکمل مرکز</small>
+        </span>
+      </a>
+
+      <div class="header-search">
+        <input type="search" id="searchInput" placeholder="پروڈکٹ تلاش کریں..." aria-label="تلاش">
+        <button type="button" id="searchBtn" aria-label="تلاش کریں">🔍</button>
+      </div>
+
+      <div class="header-actions">
+        <div class="visitors-badge" id="visitorsBadge" title="ایک وقت میں سائٹ دیکھ رہے لوگ" aria-label="اون لائن وزیٹرز">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span class="vis-count" id="visCount">1</span>
+        </div>
+        <button type="button" class="icon-btn settings-btn" id="settingsBtn" hidden title="سیٹنگز">⚙️</button>
+        <button type="button" class="icon-btn cart-btn" id="cartBtn" aria-label="کارٹ">
+          🛒
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button type="button" class="btn btn-login" id="loginBtn">لاگ ان</button>
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="مینو">☰</button>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="mainNav" aria-label="مرکزی مینو">
+      <div class="container nav-links">
+        <a href="#home" data-ed="nav1">ہوم</a>
+        <a href="#dealership" data-ed="nav9">نمائندگی</a>
+        <a href="#policies" data-ed="nav2">خصوصیات</a>
+        <a href="#categories" data-ed="nav3">زمرہ جات</a>
+        <a href="#products" data-ed="nav4">نمایاں مصنوعات</a>
+        <a href="#deals" data-ed="nav5">خصوصی رعایت</a>
+        <a href="#electricians" data-ed="nav10">کاریگر</a>
+        <a href="#occasions" data-ed="nav8">مواقع</a>
+        <a href="#feedback" data-ed="nav6">سوالات اور آراء</a>
+        <a href="#about" data-ed="nav7">ہمارے بارے میں</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ============ بند ہونے کی اطلاع (اوپر کی پٹی) ============ -->
+  <div class="closed-banner" id="closedBanner" hidden>
+    📢 <span id="closedBannerText">دکان بند ہے</span>
+  </div>
+
+  <main>
+    <!-- ===================== 2. ہیرو سیکشن (Hero Banner) ===================== -->
+    <section class="hero" id="home">
+      <div class="hero-bg-layer" id="heroBgLayer" hidden></div>
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <span class="hero-badge" data-ed="heroBadge">خوش آمدید!</span>
+          <h1 id="heroTitle" data-ed="heroTitle"><span class="ues-title-l1">یونیورسل الیکٹرک سٹور</span><span class="ues-title-l2">میں خوش آمدید</span></h1>
+          <p class="hero-highlight" id="heroHighlight" data-ed="heroHighlight">
+            ہمارے ہاں تمام برقی سامان <strong>تھوک اور پرچون</strong> دونوں پر دستیاب ہے۔
+          </p>
+          <p class="hero-sub" id="heroSub" data-ed="heroSub">
+            پنکھے، روشنی، تار کشی، گھریلو آلات اور تمام قسم کے برقی سامان — مناسب قیمت اور خالص معیار کے ساتھ۔
+          </p>
+          <div class="hero-buttons">
+            <a href="#products" class="btn btn-primary btn-lg" data-ed="heroBtn1">خریداری کریں</a>
+            <a href="#deals" class="btn btn-outline btn-lg" data-ed="heroBtn2">خصوصی پیشکشیں دیکھیں</a>
+          </div>
+          <div class="hero-points" data-ed="heroPoints">
+            <span>✅ تھوک + پرچون</span>
+            <span>✅ کمیشن پالیسی</span>
+            <span>✅ مناسب قیمیں</span>
+          </div>
+        </div>
+
+        <!-- ہیرو: بائیں طرف لائیو گھڑی (دو لائیں) + اہم ہدایات کا پلس اینیمیشن باکس -->
+        <div class="hero-side" data-reveal>
+          <div class="hero-clock" id="heroClock" aria-live="off">
+            <div class="hero-clock-time" id="heroClockTime">
+              <span class="hc-icon" id="hcIcon" aria-hidden="true"></span>
+              <span id="liveClock">--:-- --</span>
+            </div>
+            <div class="hero-clock-date" id="heroClockDate">—</div>
+            <div class="hero-clock-hours" id="heroHours" hidden>🕐 —</div>
+          </div>
+
+          <div class="hero-notice" id="heroNotice" hidden>
+            <div class="hn-head">📢 <b data-ed="heroNoticeTitle">اہم ہدایات</b></div>
+            <div class="hn-body" id="heroNoticeBody"></div>
+          </div>
+
+          <!-- ہنگامی تصویر کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
+          <div class="hero-emergency-ctrl" id="heroEmergencyCtrl" hidden>
+            <div class="hec-head">🚨 ہنگامی تصویر (ویبسائٹ کھلنے سے پہلے)</div>
+            <p class="hec-sub">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر دکھے گی۔</p>
+            <div class="hec-row">
+              <label class="hec-toggle">
+                <input type="checkbox" id="emergencyEnabled">
+                <span>آن / آف</span>
+              </label>
+              <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn">🖼️ تصویر منتخب کریں</button>
+            </div>
+            <input type="file" id="emergencyFile" accept="image/*" hidden>
+            <div class="hec-preview" id="emergencyPreview"></div>
+            <div class="hec-actions">
+              <button type="button" class="btn btn-small btn-primary" id="emergencySaveBtn">✅ محفوظ کریں (لائیو)</button>
+              <button type="button" class="btn btn-small btn-outline" id="emergencyRemoveBtn">ہٹائیں</button>
+            </div>
+            <p class="form-note" id="emergencyNote"></p>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <button type="button" id="uesLangToggleBtn" class="ues-lang-btn" aria-label="زبان تبدیل کریں">🌐 English</button>
+          <div class="hero-bulb">⚡</div>
+          <video class="hero-logo-video" id="heroLogoVideo" src="assets/hero-logo.webm" poster="assets/logo.jpeg"
+                 autoplay muted loop playsinline preload="metadata"
+                 aria-label="یونیورسل الیکٹرک سٹور انیمیٹڈ لوگو"></video>
+        </div>
+      </div>
+
+      <!-- ہماری خاص پہچان / چائینہ سامان / ہول سیل اور پرچون (ہیرو کے نیچے) -->
+      <div class="container hero-policies" id="policies">
+        <div class="policy-grid" data-ordtype="policies">
+          <div class="policy-box policy-commission" data-ordkey="policy-commission">
+            <button type="button" class="ues-img-edit-btn pol-img-btn" data-imgtarget="policy" data-imgid="polI1" hidden title="آئیکن کی تصویر بدلیں (SVG / WebP)">🖼️</button>
+            <div class="policy-icon" data-ed="polI1">🤝</div>
+            <h3 data-ed="polH1">ہماری خاص پہچان</h3>
+            <p id="commissionText" data-ed="commission">
+              یہاں کسی بھی الیکٹریشن یا کاریگر کو <strong>کمیشن نہیں</strong> دی جاتی، تاکہ صارفین کو خالص اور
+              سستا معیاری سامان براہِ راست مل سکے۔
+            </p>
+          </div>
+
+          <div class="policy-box policy-china" data-ordkey="policy-china">
+            <button type="button" class="ues-img-edit-btn pol-img-btn" data-imgtarget="policy" data-imgid="polI2" hidden title="آئیکن کی تصویر بدلیں (SVG / WebP)">🖼️</button>
+            <div class="policy-icon" data-ed="polI2">⚠️</div>
+            <h3 data-ed="polH2">نوٹ: چائینہ سامان</h3>
+            <p class="policy-alert" id="chinaNote" data-ed="chinaNote">
+              چائینہ سامان کی کوئی گارنٹی نہیں ہے (چائینہ آئٹمز پر کسی قسم کی وارنٹی یا گارنٹی لاگو نہیں ہوگی)۔
+            </p>
+          </div>
+
+          <div class="policy-box policy-rate" data-ordkey="policy-rate">
+            <button type="button" class="ues-img-edit-btn pol-img-btn" data-imgtarget="policy" data-imgid="polI3" hidden title="آئیکن کی تصویر بدلیں (SVG / WebP)">🖼️</button>
+            <div class="policy-icon" data-ed="polI3">📦</div>
+            <h3 data-ed="polH3">ہول سیل اور پرچون</h3>
+            <p id="wholesaleNote" data-ed="wholesale">تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے — تھوک خریداری پر مزید خاص رعایت۔</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 2-ب. ڈیلر شپ ===================== -->
+    <section class="dealership" id="dealership">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 data-ed="dlrH">ہماری نمائندگی</h2>
+          <p data-ed="dlrP">تھوک اور پرچون کے لیے ہماری نمائندگی — نیچے کارڈز پر کلک کر کے تفصیل دیکھیں</p>
+        </div>
+        <div class="dlr-grid" id="dlrGrid" data-ordtype="dealers"></div>
+        <p class="empty-msg" id="dlrEmpty" hidden>ابھی کوئی ڈیلر کارڈ نہیں — اونر سیٹنگز → نمائندگی سے شامل کریں۔</p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. کیٹیگریز ===================== -->
+    <section class="categories" id="categories">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 data-ed="secCatsH">ہماری کیٹیگریز</h2>
+          <p data-ed="secCatsP">اپنی پسند کی کیٹیگری منتخب کریں اور سامان دیکھیں</p>
+        </div>
+        <div class="category-grid" id="categoryGrid" data-ordtype="categories">
+          <button class="category-card" data-cat="fans" type="button">
+            <span class="cat-icon" data-ed="catI1">🌀</span>
+            <span class="cat-name" data-ed="cat1">پنکھے</span>
+          </button>
+          <button class="category-card" data-cat="lights" type="button">
+            <span class="cat-icon" data-ed="catI2">💡</span>
+            <span class="cat-name" data-ed="cat2">لائٹس</span>
+          </button>
+          <button class="category-card" data-cat="wiring" type="button">
+            <span class="cat-icon" data-ed="catI3">🔌</span>
+            <span class="cat-name" data-ed="cat3">وائرنگ</span>
+          </button>
+          <button class="category-card" data-cat="appliances" type="button">
+            <span class="cat-icon" data-ed="catI4">🏠</span>
+            <span class="cat-name" data-ed="cat4">ہوم اپلائنسز</span>
+          </button>
+          <button class="category-card" data-cat="switches" type="button">
+            <span class="cat-icon" data-ed="catI5">🔘</span>
+            <span class="cat-name" data-ed="cat5">سوئچز اور پلگ</span>
+          </button>
+          <button class="category-card" data-cat="cooling" type="button">
+            <span class="cat-icon" data-ed="catI6">❄️</span>
+            <span class="cat-name" data-ed="cat6">کولنگ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 5. نمایاں مصنوعات ===================== -->
+    <section class="products" id="products">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 data-ed="secProdsH">نمایاں مصنوعات</h2>
+          <p data-ed="secProdsP">بہترین معیار اور مناسب قیمت — ابھی کارٹ میں ڈالیں</p>
+        </div>
+        <div class="product-filter-bar" id="filterBar">
+          <button class="chip active" data-cat="all" type="button" data-ed="chipAll">سب</button>
+          <button class="chip" data-cat="fans" type="button" data-ed="cat1">پنکھے</button>
+          <button class="chip" data-cat="lights" type="button" data-ed="cat2">لائٹس</button>
+          <button class="chip" data-cat="wiring" type="button" data-ed="cat3">وائرنگ</button>
+          <button class="chip" data-cat="appliances" type="button" data-ed="cat4">ہوم اپلائنسز</button>
+          <button class="chip" data-cat="switches" type="button" data-ed="cat5">سوئچز</button>
+          <button class="chip" data-cat="cooling" type="button" data-ed="cat6">کولنگ</button>
+        </div>
+        <div class="product-grid" id="productGrid" data-ordtype="products"></div>
+        <p class="empty-msg" id="emptyMsg" hidden>کوئی پروڈکٹ نہیں ملی۔</p>
+      </div>
+    </section>
+
+    <!-- ===================== 6. خصوصی ڈسکاؤنٹ / آفرز ===================== -->
+    <section class="deals" id="deals">
+      <div class="container">
+        <div class="section-head light" data-reveal>
+          <h2 data-ed="secDealsH">خصوصی رعایت اور پیشکشیں</h2>
+          <p data-ed="secDealsP">محدود وقت کی رعایت — جب تک مال دستیاب ہے!</p>
+        </div>
+        <div class="deal-banner" data-reveal>
+          <div class="deal-badge" data-ed="dealBadge">ریعائت</div>
+          <div class="deal-info">
+            <h3 data-ed="dealH">تھوک خریداری پر مزید خاص رعایت!</h3>
+            <p data-ed="dealP">تھوک خریداری کرنے والوں کے لیے مخصوص قیمیں — رعایت کے لیے ابھی رابطہ کریں۔</p>
+          </div>
+        </div>
+        <div class="deal-grid" id="dealGrid" data-ordtype="deals"></div>
+      </div>
+    </section>
+
+    <!-- ===================== 6-ج. مستند کاریگرز (الیکٹریشنز) ===================== -->
+    <section class="electricians" id="electricians">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2 data-ed="elecH">ہمارے مستند کاریگرز (الیکٹریشنز)</h2>
+          <p data-ed="elecP">تجربہ کار اور تعلیم یافتہ الیکٹریشن — یونیورسل الیکٹرک سٹور کی جانب سے آپ کی خدمت میں</p>
+        </div>
+        <div class="elec-grid" id="elecGrid" data-ordtype="electricians"></div>
+        <p class="empty-msg" id="elecEmpty" hidden>ابھی کوئی کاریگر شامل نہیں — اونر / ویب ڈویلپر سیٹنگز → کاریگرز سے شامل کریں۔</p>
+      </div>
+    </section>
+
+    <!-- ===================== 6-ب. خاص مواقع کی تصاویر ===================== -->
+    <section class="occasions" id="occasions">
+      <div class="container">
+        <div class="section-head light" data-reveal>
+          <h2 data-ed="occH">خاص مواقع کی مشترکہ تصاویر</h2>
+          <p data-ed="occP">عید، تقریبات، دکان کے تہوار اور یادگار لمحات — تصاویر موقع کے عنوان کے ساتھ یہاں نظر آئیں گی۔</p>
+        </div>
+        <div class="occ-grid" id="occGrid" data-ordtype="occasions"></div>
+        <div class="occ-nav" id="occNav" hidden>
+          <button type="button" id="occPrev" aria-label="پچھلی تصویر">‹</button>
+          <span class="occ-counter" id="occCounter">📸 0 / 0 تصاویر</span>
+          <button type="button" id="occNext" aria-label="اگلی تصویر">›</button>
+        </div>
+        <p class="empty-msg" id="occEmpty" hidden>ابھی کوئی تصویر شامل نہیں — اونر سیٹنگز → مواقع کی تصاویر سے اپ لوڈ کریں۔</p>
+      </div>
+    </section>
+
+    <!-- ===================== 7. سوالات و فیڈ بیک ===================== -->
+    <section class="feedback" id="feedback">
+      <div class="container feedback-inner">
+        <div class="feedback-info" data-reveal>
+          <h2 data-ed="fbH">سوالات اور آراء</h2>
+          <p data-ed="fbP">
+            اپنا نام، سوال یا رائے لکھیں — آپ کا پیغام خودکار طریقے سے تیار ہو کر براہِ راست
+            <strong>مینیجر محمد صہیب جندران</strong> کے واٹس ایپ نمبر پر چلا جائے گا۔
+          </p>
+          <ul class="feedback-list" data-ed="fbList">
+            <li>✅ سامان کی قیمت اور دستیابی کے بارے میں سوال</li>
+            <li>✅ تھوک قیمتوں کی درخواست</li>
+            <li>✅ اپنی رائے اور تجویز</li>
+          </ul>
+        </div>
+        <form class="feedback-form" id="feedbackForm" novalidate data-reveal>
+          <label>
+            آپ کا نام
+            <input type="text" id="fbName" placeholder="مثلاً: علی احمد" required>
+          </label>
+          <label>
+              فون نمبر (اختیاری)
+            <input type="tel" id="fbPhone" placeholder="03XX-XXXXXXX">
+          </label>
+          <label>
+            آپ کا سوال / رائے
+            <textarea id="fbMessage" rows="5" placeholder="اپنا پیغام یہاں لکھیں..." required></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" data-ed="fbBtn">واٹس ایپ پر جمع کریں</button>
+          <p class="form-note" data-ed="fbNote">جمع کرنے پر آپ کے واٹس ایپ کا لنک کھلے گا، وہاں سے پیغام بھیج دیں۔</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== 8. ہمارے بارے میں ===================== -->
+    <section class="about" id="about">
+      <div class="container about-inner">
+        <div class="about-logo-wrap" data-reveal>
+          <img src="assets/logo.jpeg" alt="یونیورسل الیکٹرک سٹور" class="about-logo" id="aboutLogo">
+        </div>
+        <div class="about-text" data-reveal>
+          <h2 data-ed="aboutH">ہمارے بارے میں</h2>
+          <p id="aboutIntro" data-ed="aboutIntro">
+            <strong>یونیورسل الیکٹرک سٹور</strong> تمام قسم کے برقی سامان کا مرکز ہے۔ ہمارے ہاں تمام برقی
+            سامان <strong>تھوک اور پرچون</strong> دونوں پر دستیاب ہے۔
+          </p>
+          <p id="commissionTextAbout" data-ed="commissionAbout">
+            <strong>ہماری خاص پہچان:</strong> یہاں کسی بھی الیکٹریشن یا کاریگر کو کمیشن نہیں دی جاتی، تاکہ صارفین کو
+            خالص اور سستا معیاری سامان براہِ راست مل سکے۔
+          </p>
+          <p class="policy-alert-inline" id="chinaNoteAbout" data-ed="chinaAbout">
+            نوٹ: چائینہ سامان کی کوئی ضمانت نہیں ہے (چائینہ سامان پر کسی قسم کی وارنٹی یا گارنٹی لاگو نہیں ہوگی)۔
+          </p>
+          <a class="btn btn-outline" href="https://maps.app.goo.gl/Wcypxg4uBT9VcLa29?g_st=ac" target="_blank" rel="noopener" data-ed="aboutMapBtn">📍 گوگل میپ پر پتہ دیکھیں</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== فٹر (Footer) ===================== -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col" data-reveal>
+        <div class="footer-brand">
+          <img src="assets/logo.jpeg" alt="یونیورسل الیکٹرک سٹور" class="footer-logo" id="footerLogo">
+          <strong id="footerStoreName">یونیورسل الیکٹرک سٹور</strong>
+        </div>
+        <p data-ed="footerTag">تمام برقی سامان تھوک اور پرچون — مناسب قیمت، خالص معیار۔</p>
+        <p class="footer-note" data-ed="footerNote">نوٹ: چائینہ سامان کی کوئی ضمانت نہیں ہے۔</p>
+      </div>
+
+      <div class="footer-col" data-reveal>
+        <h4 data-ed="footH1">پتہ</h4>
+        <p id="addressText" data-ed="address">چوک شہداء نزد پولیس سٹیشن مین بازار قلعہ دیدار سنگھ</p>
+        <a class="btn btn-small btn-map" href="https://maps.app.goo.gl/Wcypxg4uBT9VcLa29?g_st=ac" target="_blank" rel="noopener" data-ed="footMapBtn">🗺️ گوگل میپ پر راستہ دیکھیں</a>
+      </div>
+
+      <div class="footer-col" data-reveal>
+        <h4 data-ed="footH2">انتظامیہ</h4>
+        <div class="contact-card">
+          <div class="contact-name" id="ceoNameText" data-ed="ceoName">چیف ایگزیکیوٹو: محمد ارشد جندران</div>
+          <div class="contact-num" id="ceoNum" data-number="0300-6492387" data-wa="923006492387">0300-6492387</div>
+          <div class="contact-actions" id="ceoActions">
+            <a class="mini-btn call" id="ceoCall" href="tel:03006492387">📞 کال کریں</a>
+            <a class="mini-btn wa" id="ceoWa" href="https://wa.me/923006492387" target="_blank" rel="noopener">💬 واٹس ایپ</a>
+            <span class="mini-btn jazz"><img class="jazz-logo" src="assets/jazzcash.svg" alt="جیز کیش"></span>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div class="contact-name" id="mgrNameText" data-ed="mgrName">مینیجر: محمد صہیب جندران</div>
+          <div class="contact-num" id="mgrNum" data-number="0326-6292323" data-wa="923266292323">0326-6292323</div>
+          <div class="contact-actions" id="mgrActions">
+            <a class="mini-btn call" id="mgrCall" href="tel:03266292323">📞 کال کریں</a>
+            <a class="mini-btn wa" id="mgrWa" href="https://wa.me/923266292323" target="_blank" rel="noopener">💬 واٹس ایپ</a>
+            <span class="mini-btn jazz"><img class="jazz-logo" src="assets/jazzcash.svg" alt="جیز کیش"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p class="footer-copy">© <span id="year"></span> <span id="footerStoreName" data-ed="footerStoreName">یونیورسل الیکٹرک سٹور</span> — جملہ حقوق محفوظ ہیں۔</p>
+        <div class="dev-credit" id="uesDevCreditBar" data-ed="devCredit">
+          <span class="ues-dev-label">ویب سائٹ ڈویلپر:</span>
+          <span class="ues-dev-name" dir="ltr">Syed Nain Alvi</span>
+          <a id="uesDevWaIconBtn" class="ues-dev-wa" href="https://wa.me/923147091176" target="_blank" rel="noopener"
+             title="Syed Nain Alvi — WhatsApp" aria-label="WhatsApp Syed Nain Alvi">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.256.59 4.46 1.71 6.404L3.1 29.02l6.79-1.78a12.74 12.74 0 0 0 6.114 1.56h.005c7.058 0 12.798-5.74 12.798-12.8 0-3.42-1.332-6.636-3.75-9.054A12.714 12.714 0 0 0 16.004 3.2zm0 23.43h-.004a10.6 10.6 0 0 1-5.404-1.48l-.388-.23-4.03 1.057 1.076-3.928-.252-.402a10.58 10.58 0 0 1-1.624-5.647c0-5.858 4.766-10.624 10.628-10.624 2.838 0 5.506 1.106 7.512 3.114a10.556 10.556 0 0 1 3.11 7.514c0 5.86-4.766 10.626-10.624 10.626zm5.83-7.958c-.32-.16-1.89-.932-2.184-1.04-.292-.106-.506-.16-.72.16-.212.32-.824 1.04-1.01 1.252-.186.214-.372.24-.692.08-.32-.16-1.35-.498-2.572-1.588-.95-.848-1.592-1.896-1.778-2.216-.186-.32-.02-.492.14-.652.144-.144.32-.374.48-.56.16-.186.212-.32.32-.532.106-.214.052-.4-.026-.56-.08-.16-.72-1.734-.986-2.374-.26-.624-.524-.54-.72-.55l-.612-.01c-.214 0-.56.08-.852.4-.294.32-1.12 1.094-1.12 2.668 0 1.574 1.146 3.094 1.306 3.308.16.214 2.256 3.444 5.464 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.016.128.616-.092 1.89-.772 2.156-1.518.266-.746.266-1.386.186-1.518-.08-.134-.292-.214-.612-.374z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================== کارٹ ڈراور ===================== -->
+  <div class="overlay" id="overlay" hidden></div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>آپ کا کارٹ 🛒</h3>
+      <button type="button" class="close-btn" id="cartClose" aria-label="بند کریں">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="cart-total">
+        <span>کل رقم:</span>
+        <strong id="cartTotal">روپے 0</strong>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="checkoutBtn">واٹس ایپ پر آرڈر بھیجیں</button>
+      <p class="form-note">آرڈر مینیجر محمد صہیب جندران کو واٹس ایپ پر جائے گا۔</p>
+    </div>
+  </aside>
+
+  <!-- ===================== لاگ ان ماڈل ===================== -->
+  <div class="modal" id="loginModal" hidden>
+    <div class="modal-card">
+      <button type="button" class="close-btn modal-close" data-close="loginModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <img src="assets/logo.jpeg" alt="لوگو" class="modal-logo">
+        <h3>انتظامیہ لاگ ان</h3>
+        <p>یہ پینل صرف <strong>ویب ڈویلپر</strong>، <strong>چیف ایگزیکیوٹو</strong> اور <strong>مینیجر</strong> کے لیے ہے۔ عام گاہکوں کے لیے لاگ ان کا کوئی آپشن نہیں۔</p>
+      </div>
+      <form id="loginForm">
+        <label>
+          صارف نام
+          <input type="text" id="loginUser" autocomplete="username" required placeholder="صارف نام لکھیں">
+        </label>
+        <label>
+          پاس ورڈ
+          <input type="password" id="loginPass" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <p class="form-error" id="loginError" hidden>غلط صارف نام یا پاس ورڈ!</p>
+        <button type="submit" class="btn btn-primary btn-block">لاگ ان کریں</button>
+      </form>
+      <div class="demo-hint" id="demoHintBox">
+        <strong>ڈیمو لاگ اِن (صرف اشارے):</strong>
+        <span>ویب ڈویلپر: <code>developer / Dev@2026</code></span>
+        <span>چیف ایگزیکیوٹو: <code>ceo / CEO@2026</code></span>
+        <span>مینیجر: <code>manager / Manager@2026</code></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== انتظامیہ پینل (چیف ایگزیکیوٹو / مینیجر) ===================== -->
+  <div class="modal" id="staffModal" hidden>
+    <div class="modal-card modal-wide">
+      <button type="button" class="close-btn modal-close" data-close="staffModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <h3 id="staffTitle">انتظامیہ پینل</h3>
+        <p>چیف ایگزیکیوٹو اور مینیجر یہاں <strong>متن</strong> اور <strong>تصویر</strong> کی تبدیلی کی <strong>درخواست</strong> بھیج سکتے ہیں، اور <strong>دکان کے اوقات</strong> فوراً تبدیل کر سکتے ہیں۔</p>
+      </div>
+
+      <div class="staff-tabs">
+        <button type="button" class="tab-btn active" data-tab="changeReq">متن / تصویر</button>
+        <button type="button" class="tab-btn" data-tab="hoursTab">🕐 دکان کے اوقات</button>
+        <button type="button" class="tab-btn" data-tab="myReqs">میری درخواستیں</button>
+      </div>
+
+      <div class="tab-pane active" id="tab-changeReq">
+        <form id="changeForm">
+          <label>
+            پروڈکٹ منتخب کریں
+            <select id="changeProduct" required></select>
+          </label>
+          <label>
+            کیا تبدیلی کرنی ہے؟
+            <select id="changeField" required>
+              <option value="name">متن (پروڈکٹ کا نام)</option>
+              <option value="image">تصویر</option>
+            </select>
+          </label>
+          <label>
+            نیا متن / تصویر کا لنک
+            <input type="text" id="changeValue" required placeholder="نیا متن یا تصویر کا لنک یہاں لکھیں">
+          </label>
+          <button type="submit" class="btn btn-primary btn-block">درخواست جمع کریں (پینڈنگ اپروول)</button>
+        </form>
+      </div>
+
+      <div class="tab-pane" id="tab-hoursTab">
+        <p class="form-note" id="hoursNote">ڈویلپر کے لیے تبدیلی فوراً لائیو ہوگی۔ CEO/Manager کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔</p>
+        <form id="hoursForm">
+          <label>
+            کھلنے کا وقت
+            <input type="text" id="hoursOpen" placeholder="صبح 9:00" required>
+          </label>
+          <label>
+            بند ہونے کا وقت
+            <input type="text" id="hoursClose" placeholder="رات 10:00" required>
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="hoursClosed">
+            کسی موقع / چھٹی کے باعث دکان بند رہے گی
+          </label>
+          <label>
+            بند ہونے کی اطلاع (نوٹس)
+            <input type="text" id="hoursNotice" placeholder="مثلاً: یومِ تریاقوم پر دکان بند رہے گی">
+          </label>
+          <label>
+            اہم ہدایات (ہیرو میں فوراً لائیو — خالی کرنے پر خودکار چھپ جائے گی)
+            <input type="text" id="hoursHeroNotice" placeholder="مثلاً: آج سامان کی ڈلیوری نہیں ہوگی">
+          </label>
+          <fieldset class="festival-set">
+            <legend>چھٹیوں / تہواروں کے دن منتخب کریں</legend>
+            <label>تاریخ منتخب کریں
+              <input type="date" id="festivalDate">
+            </label>
+            <button type="button" class="btn btn-outline" id="festivalAdd">➕ یہ دن شامل کریں</button>
+            <div id="festivalList" class="festival-list"></div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary btn-block" id="hoursSaveBtn">✅ محفوظ کریں</button>
+        </form>
+      </div>
+
+      <div class="tab-pane" id="tab-myReqs">
+        <div id="myReqList" class="req-list"></div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="staffLogout">لاگ آؤٹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== اونر ڈیش بورڈ ===================== -->
+  <div class="modal" id="ownerModal" hidden>
+    <div class="modal-card modal-wide">
+      <button type="button" class="close-btn modal-close" data-close="ownerModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <h3>اونر / سپر ایڈمن ڈیش بورڈ</h3>
+        <p>پینڈنگ درخواستیں منظوری یا مسترد کریں، ٹریفک چارٹ دیکھیں اور لوگو تبدیل کریں۔</p>
+      </div>
+
+      <div class="owner-stats" id="ownerStats"></div>
+
+      <div class="owner-section">
+        <h4>📊 ٹریفک چارٹ</h4>
+        <div class="chart-controls">
+          <button type="button" class="chip active" data-range="daily">روزانہ (14 دن)</button>
+          <button type="button" class="chip" data-range="weekly">ہفتہ وار (8 ہفتے)</button>
+          <button type="button" class="chip" data-range="monthly">ماہانہ (12 ماہ)</button>
+          <button type="button" class="chip" data-range="yearly">سالانہ (5 سال)</button>
+        </div>
+        <canvas id="trafficChart" width="700" height="260"></canvas>
+      </div>
+
+      <div class="owner-section">
+        <h4>⚙️ مکمل سیٹنگز</h4>
+        <p class="req-detail">ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ، دکان کے اوقات — سب کچھ یہاں سے تبدیل کریں۔</p>
+        <button type="button" class="btn btn-primary" id="openSettings">⚙️ سیٹنگز کھولیں</button>
+        <button type="button" class="btn btn-outline" id="startEditMode2">✏️ صفحے پر ایڈٹ موڈ</button>
+      </div>
+
+      <div class="owner-section">
+        <h4>⏳ پینڈنگ اپروول درخواستیں</h4>
+        <p class="req-detail">چیف ایگزیکیوٹو یا مینیجر کی ہر تبدیلی (متن / تصویر) یہاں نظرِ ثانی کے لیے آتی ہے — ایک کلک سے منظور کریں تو وہ گاہکوں کو لائیو نظر آ جائے گی۔</p>
+        <div id="pendingList" class="req-list"></div>
+      </div>
+
+      <div class="owner-section">
+        <h4>💾 خودکار بیک اپ</h4>
+        <p class="req-detail">ہر منظور شدہ تبدیلی کا خودکار ریکارڈ (بیک اپ فائل) تیار ہوتا ہے — ڈاؤن لوڈ کر کے محفوظ رکھیں۔</p>
+        <div id="backupList" class="req-list"></div>
+        <button type="button" class="btn btn-primary" id="backupDownload">⬇️ بیک اپ فائل ڈاؤن لوڈ کریں</button>
+      </div>
+
+      <div class="owner-section">
+        <h4>🐞 باگ نوٹیفکیشنز</h4>
+        <p class="req-detail">ویب سائٹ میں آنے والے کسی بھی ایرر یا مسئلے کی فوری اطلاع یہاں ملتی ہے تاکہ وہ جلد حل کیا جا سکے۔</p>
+        <div id="bugList" class="req-list"></div>
+      </div>
+
+      <div class="owner-section">
+        <h4>🖼️ لوگو تبدیل کریں</h4>
+        <form id="logoForm" class="logo-form">
+          <input type="file" id="logoFile" accept="image/*">
+          <button type="submit" class="btn btn-primary">لوگو محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" id="logoEdit">🎨 موجودہ لوگو ایڈٹ کریں</button>
+          <button type="button" class="btn btn-outline" id="logoReset">ڈیفالٹ لوگو بحال کریں</button>
+        </form>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" id="ownerLogout">لاگ آؤٹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== اونر سیٹنگز ماڈل ===================== -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card modal-wide">
+      <button type="button" class="close-btn modal-close" data-close="settingsModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <h3>⚙️ اونر سیٹنگز</h3>
+        <p>یہاں سے آپ ویب سائٹ کے <strong>کسی بھی حصے</strong> کا ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ اور دکان کے اوقات جب اور جہاں چاہیں تبدیل کر سکتے ہیں۔</p>
+      </div>
+
+      <div class="staff-tabs" id="settingsTabs">
+        <button type="button" class="tab-btn active" data-stab="text">ٹیکسٹ</button>
+        <button type="button" class="tab-btn" data-stab="pass">پاس ورڈ</button>
+        <button type="button" class="tab-btn" data-stab="products">پروڈکٹس</button>
+        <button type="button" class="tab-btn" data-stab="cats">🗂 کیٹیگریز</button>
+        <button type="button" class="tab-btn" data-stab="numbers">نمبرز</button>
+        <button type="button" class="tab-btn" data-stab="colors">رنگ</button>
+        <button type="button" class="tab-btn" data-stab="font">فونٹ ڈیزائن</button>
+        <button type="button" class="tab-btn" data-stab="jazz">جیز کیش کارڈ</button>
+        <button type="button" class="tab-btn" data-stab="hours">دکان کے اوقات</button>
+        <button type="button" class="tab-btn" data-stab="sections">سیکشنز (چھپائیں/دکھائیں)</button>
+        <button type="button" class="tab-btn" data-stab="occasions">📸 مواقع کی تصاویر</button>
+        <button type="button" class="tab-btn" data-stab="dealers">نمائندگی</button>
+        <button type="button" class="tab-btn" data-stab="electricians">کاریگرز</button>
+        <button type="button" class="tab-btn" data-stab="herobg">ہیرو بیک گراؤنڈ</button>
+      </div>
+
+      <form id="settingsForm">
+        <!-- ٹیکسٹ -->
+        <div class="stab-pane active" id="stab-text">
+          <label>دکان کا نام (ہیڈر، فٹر، ٹائٹل)
+            <input type="text" id="setStoreName">
+          </label>
+          <label>ہیرو ٹائٹل
+            <input type="text" id="setHeroTitle">
+          </label>
+          <label>ہیرو میں ہول سیل/پرچون کا پیغام
+            <textarea id="setHeroHighlight" rows="2"></textarea>
+          </label>
+          <label>ہیرو مزید معلومات
+            <textarea id="setHeroSub" rows="2"></textarea>
+          </label>
+          <label>کمیشن پالیسی کا متن
+            <textarea id="setCommission" rows="2"></textarea>
+          </label>
+          <label>چائینہ سامان کا نوٹ
+            <textarea id="setChina" rows="2"></textarea>
+          </label>
+          <label>ہول سیل/پرچون بینر کا متن
+            <textarea id="setWholesale" rows="2"></textarea>
+          </label>
+          <label>دکان کا مکمل پتہ
+            <textarea id="setAddress" rows="2"></textarea>
+          </label>
+        </div>
+
+        <!-- پاس ورڈ -->
+        <div class="stab-pane" id="stab-pass">
+          <label>چیف ایگزیکیوٹو پاس ورڈ
+            <input type="text" id="setPassCeo">
+          </label>
+          <label>مینیجر پاس ورڈ
+            <input type="text" id="setPassMgr">
+          </label>
+          <p class="form-note">تبدیلی کے بعد اگلی بار نئے پاس ورڈ سے لاگ ان ہوگا۔</p>
+        </div>
+
+        <!-- پروڈکٹس -->
+        <div class="stab-pane" id="stab-products">
+          <div class="settings-sub">
+            <h5>نیا پروڈکٹ شامل کریں</h5>
+            <div class="price-row">
+              <label>نام<input type="text" id="spName" placeholder="مثلاً: سولر فین"></label>
+              <label>نئی قیمت<input type="number" id="spPrice" min="0" placeholder="4500"></label>
+            </div>
+            <div class="price-row">
+              <label>پرانی قیمت<input type="number" id="spOldPrice" min="0" placeholder="5000"></label>
+              <label>کیٹیگری
+                <select id="spCat">
+                  <option value="fans">پنکھے</option>
+                  <option value="lights">لائٹس</option>
+                  <option value="wiring">وائرنگ</option>
+                  <option value="appliances">ہوم اپلائنسز</option>
+                  <option value="switches">سوئچز اور پلگ</option>
+                  <option value="cooling">کولنگ</option>
+                </select>
+              </label>
+            </div>
+            <div class="discount-box"><span>رعایت:</span><strong id="spDiscount">0%</strong></div>
+            <label>تصویر اپلوڈ<input type="file" id="spImageFile" accept="image/*"></label>
+            <label>یا تصویر کا لنک<input type="text" id="spImageURL" placeholder="https://..."></label>
+            <button type="button" class="btn btn-primary" id="spAdd">➕ پروڈکٹ شامل کریں</button>
+          </div>
+          <div class="settings-sub">
+            <h5>موجودہ پروڈکٹس (ایڈٹ / حذف)</h5>
+            <div id="spList" class="sp-list"></div>
+          </div>
+        </div>
+
+        <!-- کیٹیگریز -->
+        <div class="stab-pane" id="stab-cats">
+          <div class="settings-sub">
+            <h5>➕ نئی کیٹیگری شامل کریں</h5>
+            <label>نام
+              <input type="text" id="catName" placeholder="مثلاً: سولر سامان">
+            </label>
+            <label>آئیکن (ایموجی)
+              <input type="text" id="catIcon" maxlength="4" placeholder="🔆">
+            </label>
+            <button type="button" class="btn btn-primary" id="catAdd">➕ کیٹیگری شامل کریں</button>
+          </div>
+          <div class="settings-sub">
+            <h5>موجودہ کیٹیگریز (ایڈٹ / حذف)</h5>
+            <div id="catList" class="sp-list"></div>
+            <p class="form-note">کیٹیگری حذف کرنے سے اس کے پروڈکٹس "دیگر" میں نظر آئیں گے۔ ہر سیکشن کے کارڈز یہاں سے کم/زیادہ ہو سکتے ہیں۔</p>
+          </div>
+        </div>
+
+        <!-- نمبرز -->
+        <div class="stab-pane" id="stab-numbers">
+          <label>چیف ایگزیکیوٹو کا نام
+            <input type="text" id="setCeoName">
+          </label>
+          <label>چیف ایگزیکیوٹو فون نمبر
+            <input type="text" id="setCeoNumber" dir="ltr">
+          </label>
+          <label>چیف ایگزیکیوٹو واٹس ایپ (مثلاً 923006492387)
+            <input type="text" id="setCeoWa" dir="ltr">
+          </label>
+          <label>مینیجر کا نام
+            <input type="text" id="setMgrName">
+          </label>
+          <label>مینیجر فون نمبر
+            <input type="text" id="setMgrNumber" dir="ltr">
+          </label>
+          <label>مینیجر واٹس ایپ (آرڈر اور فیڈ بیک یہیں جائیں گے)
+            <input type="text" id="setMgrWa" dir="ltr">
+          </label>
+        </div>
+
+        <!-- رنگ -->
+        <div class="stab-pane" id="stab-colors">
+          <div class="color-grid">
+            <label class="color-label">مین رنگ (ہیڈر/فٹر)
+              <input type="color" id="setColorNavy">
+            </label>
+            <label class="color-label">ثانوی رنگ (لنکس/قیمتیں)
+              <input type="color" id="setColorBlue">
+            </label>
+            <label class="color-label">ایکسینٹ (بٹن/لوگو بارڈر)
+              <input type="color" id="setColorAmber">
+            </label>
+            <label class="color-label">صفحے کا پس منظر
+              <input type="color" id="setColorBg">
+            </label>
+          </div>
+          <button type="button" class="btn btn-outline" id="colorsReset">ڈیفالٹ رنگ بحال کریں</button>
+        </div>
+
+        <!-- فونٹ ڈیزائن -->
+        <div class="stab-pane" id="stab-font">
+          <label>فونٹ فیملی (پوری ویب سائٹ کا ٹیکسٹ)
+            <select id="setFontFamily">
+              <option value='"Noto Nastaliq Urdu", "Noto Sans Arabic", serif'>اردو نستعلیق (ڈیفالٹ)</option>
+              <option value='"Noto Sans Arabic", sans-serif'>اردو سادہ / نسخ (سنس)</option>
+              <option value='"Noto Naskh Arabic", "Noto Sans Arabic", serif'>عربی نسخ</option>
+              <option value='Georgia, "Times New Roman", serif'>پرانا انگلش طرز (شیف)</option>
+              <option value='Arial, Helvetica, sans-serif'>جدید انگلش طرز (سادہ)</option>
+              <option value='Consolas, "Courier New", monospace'>ہاتھ لکھی طرز (ٹائپ رائٹر)</option>
+              <option value='custom'>میری اپ لوڈ کی گئی فونٹ ↓</option>
+            </select>
+          </label>
+          <label>بنیادی فونٹ سائز (پوری سائٹ کا سکیل) — <span id="setFontVal">16px</span>
+            <input type="range" id="setFontSize" min="12" max="24" step="1" value="16">
+          </label>
+          <label>فونٹ وزن (موٹائی)
+            <select id="setFontWeight">
+              <option value="400">نارمل (400)</option>
+              <option value="500">مدیوم (500)</option>
+              <option value="600">نیم بولد (600)</option>
+              <option value="700">بولڈ (700)</option>
+              <option value="800">بہت بولد (800)</option>
+            </select>
+          </label>
+          <label>لائنوں کے درمیان فاصلہ (پوری ویب سائٹ) — <span id="setLineHVal">1.7</span>
+            <input type="range" id="setLineH" min="100" max="300" step="10" value="170">
+          </label>
+          <label>اپنی پسندیدہ فونٹ اپ لوڈ کریں (WOFF, WOFF2, TTF, OTF)
+            <input type="file" id="setFontFile" accept=".woff,.woff2,.ttf,.otf,font/*">
+          </label>
+          <p class="form-note" id="fontFileInfo">ابھی کوئی اپ لوڈ شدہ فونٹ نہیں۔ فائل منتخب کریں، پھر "محفوظ کریں" دبائیں (زیادہ سے زیادہ 2MB)۔</p>
+          <button type="button" class="btn btn-outline" id="setFontRemove" hidden>🗑 اپ لوڈ شدہ فونٹ ہٹائیں</button>
+          <label>یا فونٹ کا لنک (Google Fonts CSS URL)
+            <input type="text" id="setFontURL" dir="ltr" placeholder="https://fonts.googleapis.com/css2?family=...">
+          </label>
+          <p class="form-note">فونٹ سائز 16px سے کم/زیادہ کر کے پوری ویب سائٹ کے ٹیکسٹ کو ایک ساتھ چھوٹا یا بڑا کر سکتے ہیں۔</p>
+        </div>
+
+        <!-- JazzCash کارڈ -->
+        <div class="stab-pane" id="stab-jazz">
+          <label>جیز کیش اکاؤنٹ کا عنوان
+            <input type="text" id="setJazzTitle" placeholder="مثلاً: Universal Electric Store">
+          </label>
+          <label>جیز کیش اکاؤنٹ نمبر
+            <input type="text" id="setJazzNumber" dir="ltr" placeholder="03XX-XXXXXXX">
+          </label>
+          <p class="form-note">یہ معلومات فٹر کی "ادائیگی کا ذریعہ" اسٹریپ میں نظر آئیں گی۔ جیز کیش لوگو پر کلنک نہیں کھلتا — صرف تصویر ہے۔</p>
+        </div>
+
+        <!-- دکان کے اوقات -->
+        <div class="stab-pane" id="stab-hours">
+          <label>کھلنے کا وقت
+            <input type="text" id="setHoursOpen" placeholder="صبح 9:00">
+          </label>
+          <label>بند ہونے کا وقت
+            <input type="text" id="setHoursClose" placeholder="رات 10:00">
+          </label>
+          <label class="check-label">
+            <input type="checkbox" id="setClosed">
+            کسی موقع / چھٹی کے باعث دکان بند رہے گی (اوپر نمایاں اطلاع لگے گی)
+          </label>
+          <label>بند ہونے کی اطلاع (نوٹس)
+            <input type="text" id="setClosedNotice" placeholder="مثلاً: یومِ تریاقوم پر دکان بند رہے گی">
+          </label>
+          <label>اہم ہدایات (ہیرو میں فوراً لائیو — خالی کرنے پر خودکار چھپ جائے گی)
+            <input type="text" id="setHeroNotice" placeholder="مثلاً: آج سامان کی ڈلیوری نہیں ہوگی">
+          </label>
+          <fieldset class="festival-set">
+            <legend>چھٹیوں / تہواروں کے دن</legend>
+            <label>تاریخ منتخب کریں
+              <input type="date" id="setFestDate">
+            </label>
+            <button type="button" class="btn btn-outline" id="setFestAdd">➕ یہ دن شامل کریں</button>
+            <div id="setFestList" class="festival-list"></div>
+          </fieldset>
+          <p class="form-note">منتخب شدہ تاریخوں پر سائٹ پر خودکار طور پر "آج دکان بند ہے" نظر آئے گا۔ فٹر میں کھلنے اور بند ہونے کے اوقات اور آپ کا مقامی وقت/تاریخ خودکار دکھائی جاتی ہے۔</p>
+        </div>
+
+        <!-- سیکشنز -->
+        <div class="stab-pane" id="stab-sections">
+          <p class="form-note">جن سیکشنز کو چھپائیں گے وہ گاہکوں کو بالکل نظر نہیں آئیں گے (ڈیلیٹ کی طرح)۔ نیویگیشن کے لنکس بھی خودکار چھپ جائیں گے۔</p>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="home"> ہیرو سیکشن (ہوم بینر)</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="dealership"> نمائندگی</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="policies"> پالیسی بینرز (کمیشن / چائینہ)</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="categories"> کیٹیگریز</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="products"> نمایاں مصنوعات</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="deals"> خصوصی ڈسکاؤنٹ / آفرز</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="electricians"> مستند کاریگرز</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="occasions"> خاص مواقع کی تصاویر</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="feedback"> سوالات و فیڈ بیک</label>
+          <label class="check-label"><input type="checkbox" class="sec-toggle" data-sec="about"> ہمارے بارے میں</label>
+        </div>
+
+        <!-- مواقع کی تصاویر -->
+        <div class="stab-pane" id="stab-occasions">
+          <div class="settings-sub">
+            <h5>➕ نئی تصویر شامل کریں (عنوان کے ساتھ)</h5>
+            <label>موقع / عنوان
+              <input type="text" id="occTitle" placeholder="مثلاً: عیدالفطر مبارک 2026">
+            </label>
+            <label>تاریخ (اختیاری — کارڈ پر نیچے نظر آئے گی)
+              <input type="date" id="occDate">
+            </label>
+            <label>تفصیل (اختیاری — کارڈ کی تیسری پٹی پر نظر آئے گی)
+              <input type="text" id="occDesc" placeholder="مثلاً: عید میلے میں ہمارے اسٹال کی تصویر">
+            </label>
+            <label>تصویر اپ لوڈ کریں
+              <input type="file" id="occFile" accept="image/*">
+            </label>
+            <label>یا تصویر کا لنک
+              <input type="text" id="occURL" placeholder="https://example.com/photo.jpg">
+            </label>
+            <button type="button" class="btn btn-primary" id="occAdd">📸 تصویر شامل کریں</button>
+          </div>
+          <div class="settings-sub">
+            <h5>موجودہ تصاویر (عنوان بدلیں / حذف)</h5>
+            <div id="occList" class="sp-list"></div>
+            <p class="form-note">تصویر پر کلک کرنے سے وہ بڑی شکل میں کھلتی ہے۔</p>
+          </div>
+        </div>
+
+        <!-- ڈیلر شپ -->
+        <div class="stab-pane" id="stab-dealers">
+          <div class="settings-sub">
+            <h5>➕ نیا ڈیلر کارڈ شامل کریں</h5>
+            <label>عنوان
+              <input type="text" id="dlrTitle" placeholder="مثلاً: ہول سیل پارٹنرز">
+            </label>
+            <label>تفصیل
+              <textarea id="dlrDetail" rows="2" placeholder="کارڈ کی تفصیل..."></textarea>
+            </label>
+            <label>تصویر اپ لوڈ کریں
+              <input type="file" id="dlrFile" accept="image/*">
+            </label>
+            <label>یا تصویر کا لنک
+              <input type="text" id="dlrURL" placeholder="https://example.com/photo.jpg">
+            </label>
+            <button type="button" class="btn btn-primary" id="dlrAdd">کارڈ شامل کریں</button>
+            <button type="button" class="btn btn-outline" id="dlrCancel" hidden>✖ منسوخ</button>
+            <p class="form-note">کم از کم 6 کارڈز تجویز کیے جاتے ہیں — آپ جتنے چاہیں کم یا زیادہ کر سکتے ہیں۔</p>
+          </div>
+          <div class="settings-sub">
+            <h5>موجودہ ڈیلر کارڈز (ایڈٹ / حذف)</h5>
+            <div id="dlrList" class="sp-list"></div>
+            <p class="form-note">تصویر پر کلک کرنے سے وہ بڑی شکل میں کھلتی ہے۔</p>
+          </div>
+        </div>
+
+        <!-- کاریگرز (الیکٹریشنز) -->
+        <div class="stab-pane" id="stab-electricians">
+          <div class="settings-sub">
+            <h5>➕ نیا کاریگر شامل کریں</h5>
+            <div class="price-row">
+              <label>نام<input type="text" id="elecName" placeholder="مثلاً: محمد علی"></label>
+              <label>تجربہ<input type="text" id="elecExp" placeholder="مثلاً: 12 سال"></label>
+            </div>
+            <label>قابلیت / مہارت
+              <input type="text" id="elecSkill" placeholder="مثلاً: وائرنگ، فن، لائٹنگ، پینل ورک">
+            </label>
+            <div class="price-row">
+              <label>رابطہ نمبر<input type="text" id="elecPhone" dir="ltr" placeholder="03XX-XXXXXXX"></label>
+              <label>واٹس ایپ نمبر (92 سے شروع)<input type="text" id="elecWa" dir="ltr" placeholder="923001234567"></label>
+            </div>
+            <label>تصویر اپ لوڈ<input type="file" id="elecFile" accept="image/*"></label>
+            <label>یا تصویر کا لنک<input type="text" id="elecURL" placeholder="https://example.com/photo.jpg"></label>
+            <button type="button" class="btn btn-primary" id="elecAdd">کاریگر شامل کریں</button>
+            <button type="button" class="btn btn-outline" id="elecCancel" hidden>✖ منسوخ</button>
+            <p class="form-note">بنیادی طور پر 3 کاریگرز — آپ جتنے چاہیں کم یا زیادہ کر سکتے ہیں۔ ہر کاریگر کی تصویر میں کروپ، روشنی وغیرہ تبدیل کی جا سکتی ہے۔</p>
+          </div>
+          <div class="settings-sub">
+            <h5>موجودہ کاریگرز (ایڈٹ / حذف)</h5>
+            <div id="elecList" class="sp-list"></div>
+          </div>
+        </div>
+
+        <!-- ہیرو بیک گراؤنڈ -->
+        <div class="stab-pane" id="stab-herobg">
+          <div class="settings-sub">
+            <h5>🖼️ ہیرو سیکشن کا بیک گراؤنڈ (اختیاری)</h5>
+            <p class="form-note">اگر آپ چاہیں تو ہیرو کے پس منظر میں ہلکی سی تصویر لگا سکتے ہیں — ٹیکسٹ بالکل واضح رہے گا۔</p>
+            <label>تصویر اپ لوڈ کریں
+              <input type="file" id="heroBgFile" accept="image/*">
+            </label>
+            <label>یا تصویر کا لنک
+              <input type="text" id="heroBgURL" placeholder="https://example.com/bg.jpg">
+            </label>
+            <label>تصویر کی شفافیت / ہلکا پن — <span id="heroBgOpVal">35%</span>
+              <input type="range" id="heroBgOp" min="5" max="90" step="5" value="35">
+            </label>
+            <button type="button" class="btn btn-primary" id="heroBgSave">💾 بیک گراؤنڈ لگائیں</button>
+            <button type="button" class="btn btn-outline" id="heroBgEdit" hidden>🎨 موجودہ بیک گراؤنڈ ایڈٹ کریں</button>
+            <button type="button" class="btn btn-outline" id="heroBgRemove" hidden>🗑 بیک گراؤنڈ ہٹائیں</button>
+            <p class="form-note">زیادہ شفافیت = تصویر ہلکی، کم شفافیت = تصویر نمایاں۔</p>
+          </div>
+        </div>
+      </form>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-primary" id="settingsSave">💾 تمام تبدیلیاں محفوظ کریں</button>
+        <button type="button" class="btn btn-outline" id="startEditMode">✏️ صفحے پر براہِ راست ایڈٹ موڈ</button>
+        <button type="button" class="btn btn-outline" id="settingsLogout">لاگ آؤٹ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== پروڈکٹ ایڈٹ ماڈل ===================== -->
+  <div class="modal" id="editModal" hidden>
+    <div class="modal-card">
+      <button type="button" class="close-btn modal-close" data-close="editModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <h3>✏️ پروڈکٹ ایڈٹ کریں</h3>
+        <p id="editHint">پرانی اور نئی قیمت لکھتے ہی رعایتی فیصد خود بخود حساب ہو جائے گا۔</p>
+      </div>
+      <form id="editForm">
+        <label>
+          پروڈکٹ کا نام
+          <input type="text" id="editName" required>
+        </label>
+        <div class="price-row">
+          <label>
+            پرانی قیمت (اصل قیمت)
+            <input type="number" id="editOldPrice" min="0" placeholder="مثلاً: 5900">
+          </label>
+          <label>
+            نئی قیمت (رعایتی قیمت)
+            <input type="number" id="editPrice" min="0" required placeholder="مثلاً: 5200">
+          </label>
+          <label>
+            زمرہ
+            <select id="editCat"></select>
+          </label>
+        </div>
+        <label class="check-label edit-feat-label">
+          <input type="checkbox" id="editFeatured" checked>
+          "نمایاں مصنوعات" میں دکھائیں
+        </label>
+        <div class="discount-box">
+          <span>خریداری پر رعایت:</span>
+          <strong id="editDiscount">0٪</strong>
+          <small id="editSaveMsg"></small>
+        </div>
+        <label>
+          تصویر اپلوڈ کریں (نئی تصویر)
+          <input type="file" id="editImageFile" accept="image/*">
+        </label>
+        <label>
+          یا تصویر کا لنک
+          <input type="text" id="editImageURL" placeholder="https://example.com/photo.jpg">
+        </label>
+        <div class="img-preview" id="editPreview"></div>
+        <button type="button" class="btn btn-outline btn-small" id="editImageAdjust" hidden>🎨 موجودہ تصویر ایڈٹ کریں</button>
+        <div class="edit-btn-row">
+          <button type="submit" class="btn btn-primary" id="editSaveBtn">محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" data-close="editModal">✖ منسوخ</button>
+        </div>
+        <p class="form-note" id="editNote"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== نمبر آپشن پاپ اپ ===================== -->
+  <div class="mini-pop" id="numPop" hidden>
+    <strong id="numPopTitle">نمبر منتخب کریں</strong>
+    <div class="mini-pop-actions">
+      <a id="popCall" href="#">📞 کال کریں</a>
+      <a id="popWa" href="#" target="_blank" rel="noopener"><svg class="wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.815 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+      </svg></a>
+      <div class="pop-jazz"><img class="jazz-logo" src="assets/jazzcash.svg" alt="جیز کیش"> <small>لوگو صرف نمائش کے لیے</small></div>
+    </div>
+    <button type="button" id="numPopClose">بند کریں</button>
+  </div>
+
+  <!-- ============ براہِ راست ایڈٹ موڈ بار ============ -->
+  <div class="edit-bar" id="editBar" hidden>
+    <span class="ed-hint" id="edHint">✏️ ایڈٹ موڈ: کسی بھی ٹیکسٹ پر کلک کر کے بدلیں — جو بھی صفحے پر موجود ہے قابلِ ایڈٹ ہے</span>
+    <div class="ed-modes">
+      <button type="button" class="ed-mode active" id="modeText">📝 ٹیکسٹ</button>
+      <button type="button" class="ed-mode" id="modeDesign">🎨 سائز / ڈیزائن / جگہ</button>
+      <button type="button" class="ed-mode" id="modeArrange">🔀 ترتیب / حرکت</button>
+    </div>
+    <div class="arrange-controls" id="arrangeControls" hidden>
+      <span class="ord-label" id="arrangeLabel">کسی سیکشن یا کارڈ پر کلک کر کے منتخب کریں</span>
+      <button type="button" class="ord-btn" id="arrangeUp" title="منتخب حصہ اوپر/پہلے کریں">⬆️ اوپر</button>
+      <button type="button" class="ord-btn" id="arrangeDown" title="منتخب حصہ نیچے/بعد میں کریں">⬇️ نیچے</button>
+    </div>
+    <button type="button" class="ed-save" id="edSave">✅ محفوظ کریں</button>
+    <button type="button" class="ed-cancel" id="edCancel">❌ منسوخ</button>
+  </div>
+
+  <!-- ============ ڈیزائن پینل (سائز، جگہ، فونٹ، چھپانا، حذف) ============ -->
+  <aside class="design-panel" id="designPanel" hidden>
+    <div class="dp-head" id="dpHead" title="✋ ہیڈر کو کھینچ کر پینل کہیں بھی رکھیں — جگہ محفوظ رہے گی">
+      <span class="dp-grab">ڈیزائن پینل</span>
+      <span class="dp-head-actions">
+        <button type="button" id="dpPosReset" title="پینل کی جگہ ری سیٹ کریں">⌖</button>
+        <button type="button" id="dpClose" title="بند کریں">✕</button>
+      </span>
+    </div>
+    <p class="dp-target" id="dpTarget">کسی بھی باکس یا کارڈ پر کلک کریں — پھر نیچے سائز، جگہ، فونٹ بدلیں</p>
+
+    <div class="dp-body" id="dpBody" hidden>
+      <div class="dp-sel-row">
+        <button type="button" id="dpParent" title="والد عنصر">⬆️ باہر</button>
+        <button type="button" id="dpExact" title="اسی عنصر کو منتخب کریں">🎯 یہی عنصر</button>
+        <button type="button" id="dpEditText" title="منتخب عنصر کا متن بدلیں">✏️ متن بدلیں</button>
+        <button type="button" id="dpReset" title="یہ عنصر ڈیفالٹ پر لاؤں">↩️ ری سیٹ</button>
+      </div>
+
+      <div class="dp-group">
+        <h5>📐 سائز اور گولائی</h5>
+        <label>سائز (چھوٹا / بڑا) <span class="dp-val" id="dpZoomV">100%</span>
+          <input type="range" id="dpZoom" min="50" max="200" step="5" value="100">
+        </label>
+        <label>چوڑائی <span class="dp-val" id="dpWV">خودکار</span>
+          <input type="range" id="dpW" min="20" max="200" step="5" value="100">
+        </label>
+        <label>اونچائی <span class="dp-val" id="dpHV">خودکار</span>
+          <input type="range" id="dpH" min="0" max="900" step="10" value="0">
+        </label>
+        <label>گولائی (کونے) <span class="dp-val" id="dpRadiusV">0px</span>
+          <input type="range" id="dpRadius" min="0" max="80" step="1" value="0">
+        </label>
+        <label>اندرونی خالی (پیڈنگ) <span class="dp-val" id="dpPadV">0px</span>
+          <input type="range" id="dpPad" min="0" max="80" step="1" value="0">
+        </label>
+        <label>بارڈر چوڑائی <span class="dp-val" id="dpBorderWV">0px</span>
+          <input type="range" id="dpBorderW" min="0" max="12" step="1" value="0">
+        </label>
+        <label class="dp-color">بارڈر رنگ
+          <input type="color" id="dpBorderColor" value="#ffb300">
+        </label>
+      </div>
+
+      <div class="dp-group">
+        <h5>📍 جگہ تبدیلی</h5>
+        <label>بائیں / دائیں <span class="dp-val" id="dpXV">0px</span>
+          <input type="range" id="dpX" min="-500" max="500" step="5" value="0">
+        </label>
+        <label>اوپر / نیچے <span class="dp-val" id="dpYV">0px</span>
+          <input type="range" id="dpY" min="-500" max="500" step="5" value="0">
+        </label>
+        <div class="dp-sel-row">
+          <button type="button" id="dpOrderUp">⬆️ ترتیب اوپر</button>
+          <button type="button" id="dpOrderDown">⬇️ ترتیب نیچے</button>
+          <button type="button" id="dragHint" class="dp-drag-hint">✋ کارڈ کو کھینچ کر بھی جگہ بدل سکتے ہیں</button>
+        </div>
+      </div>
+
+      <div class="dp-group">
+        <h5>📝 لائینیں (ہر لائن الگ الگ منتخب کریں)</h5>
+        <div class="dp-lines" id="dpLines"></div>
+        <p class="form-note">کسی لائن پر کلک کریں تو سائز، جگہ، رنگ، فونٹ صرف اسی لائن پر لگے گا۔ "⬆️ باہر" سے واپس باکس پر جائیں۔</p>
+      </div>
+
+      <div class="dp-group">
+        <h5>🔤 فونٹ ڈیزائن</h5>
+        <label>فونٹ فیملی
+          <select id="dpFont">
+            <option value="">ڈیفالٹ</option>
+            <option value='"Noto Nastaliq Urdu", "Noto Sans Arabic", serif'>اردو نستعلیق</option>
+            <option value='"Noto Sans Arabic", sans-serif'>اردو سادہ</option>
+            <option value='Georgia, serif'>انگریزی سیرف</option>
+            <option value='Arial, sans-serif'>انگریزی سنس</option>
+            <option value='custom'>میری اپ لوڈ فونٹ</option>
+          </select>
+        </label>
+        <label>فونٹ سائز <span class="dp-val" id="dpFontSizeV">—</span>
+          <input type="range" id="dpFontSize" min="8" max="72" step="1" value="16">
+        </label>
+        <label>لائنوں کے درمیان فاصلہ <span class="dp-val" id="dpLineHV">خودکار</span>
+          <input type="range" id="dpLineH" min="0" max="300" step="10" value="0">
+        </label>
+        <label>فونٹ وزن
+          <select id="dpWeight">
+            <option value="">ڈیفالٹ</option>
+            <option value="400">نارمل</option>
+            <option value="600">نیم بولد</option>
+            <option value="700">بولڈ</option>
+            <option value="800">بہت بولد</option>
+          </select>
+        </label>
+        <div class="dp-color-row">
+          <label class="dp-color">ٹیکسٹ رنگ<input type="color" id="dpColor" value="#0d1b3e"></label>
+          <label class="dp-color">پس منظر<input type="color" id="dpBg" value="#ffffff"></label>
+        </div>
+        <div class="dp-sel-row">
+          <button type="button" id="dpAlignR">➡️ راست</button>
+          <button type="button" id="dpAlignC">↔️ درمیان</button>
+          <button type="button" id="dpAlignL">⬅️ بائیں</button>
+        </div>
+      </div>
+
+      <div class="dp-group">
+        <h5>👁️ ظاہر / چھپا / حذف</h5>
+        <div class="dp-sel-row">
+          <button type="button" id="dpHide">🙈 چھپائیں</button>
+          <button type="button" id="dpDelete">🗑️ حذف کریں</button>
+        </div>
+        <p class="form-note">چھپائیں/حذف کرنے پر وہ حصہ گاہکوں کو نظر نہیں آئے گا۔ نیچے سے واپس لایا جا سکتا ہے۔</p>
+      </div>
+    </div>
+
+    <div class="dp-group dp-hidden-block" id="dpHiddenBlock" hidden>
+      <h5>🗑️ چھپی ہوئی / حذف شدہ اشیاء</h5>
+      <div id="dpHiddenList" class="dp-hidden-list"></div>
+    </div>
+  </aside>
+
+  <!-- ============ تصویر ایڈیٹر (اپ لوڈ / کروپ / زوم / رنگ / محفوظ) ============ -->
+  <div class="modal img-editor-modal" id="imgEditorModal" hidden>
+    <div class="modal-card modal-wide img-editor-card">
+      <button type="button" class="close-btn modal-close" data-close="imgEditorModal" aria-label="بند کریں">✕</button>
+      <div class="modal-head">
+        <h3 id="ieTitle">🎨 تصویر ایڈٹ کریں</h3>
+        <p>تصویر اپ لوڈ کریں، کروپ کریں، زوم/گردش کریں اور روشنی و رنگ درست کر کے محفوظ کریں۔</p>
+      </div>
+
+      <div class="ie-layout">
+        <div class="ie-stage-wrap">
+          <div class="ie-stage" id="ieStage">
+            <canvas id="ieCanvas" aria-label="تصویر کا پیش منظر"></canvas>
+            <div class="ie-drop" id="ieDrop">
+              <span class="ie-drop-icon">🖼️</span>
+              <strong>تصویر یہاں چھوڑیں یا کلک کریں</strong>
+              <small>JPG • PNG • WebP — زیادہ سے زیادہ 8MB</small>
+              <button type="button" class="btn btn-primary btn-small" id="iePick">📂 تصویر منتخب کریں</button>
+            </div>
+          </div>
+          <div class="ie-quick">
+            <button type="button" class="ie-qbtn" id="ieZoomOutBtn" aria-label="زوم آؤٹ">−</button>
+            <span class="ie-quick-label">زوم</span>
+            <button type="button" class="ie-qbtn" id="ieZoomInBtn" aria-label="زوم اِن">＋</button>
+            <button type="button" class="ie-qbtn ie-rotate" id="ieRotateBtn" title="90 ڈگری گھمائیں">⟳ 90°</button>
+          </div>
+        </div>
+
+        <div class="ie-controls">
+          <div class="ie-group">
+            <h5>📂 تصویر اپ لوڈ / تبدیل کریں</h5>
+            <input type="file" id="ieFile" accept="image/*">
+            <p class="form-note">فائل منتخب کرتے ہی نیچے پیش منظر میں نظر آئے گی۔</p>
+          </div>
+
+          <div class="ie-group">
+            <h5>✂️ کروپ</h5>
+            <div class="ie-chips" id="ieRatios">
+              <button type="button" data-ratio="free" class="active">آزاد</button>
+              <button type="button" data-ratio="1">1:1</button>
+              <button type="button" data-ratio="1.3333">4:3</button>
+              <button type="button" data-ratio="1.7778">16:9</button>
+              <button type="button" data-ratio="0.75">3:4</button>
+            </div>
+          </div>
+
+          <div class="ie-group">
+            <h5>🔍 زوم، گردش اور پوزیشن</h5>
+            <label>زوم <span class="ie-val" id="ieZoomV">100%</span>
+              <input type="range" id="ieZoom" min="100" max="300" step="1" value="100">
+            </label>
+            <label>گردش <span class="ie-val" id="ieRotateV">0°</span>
+              <input type="range" id="ieRotate" min="-180" max="180" step="1" value="0">
+            </label>
+            <label>بائیں / دائیں <span class="ie-val" id="ieXV">0</span>
+              <input type="range" id="ieX" min="-100" max="100" step="1" value="0">
+            </label>
+            <label>اوپر / نیچے <span class="ie-val" id="ieYV">0</span>
+              <input type="range" id="ieY" min="-100" max="100" step="1" value="0">
+            </label>
+          </div>
+
+          <div class="ie-group">
+            <h5>🎨 روشنی اور رنگ</h5>
+            <label>روشنی <span class="ie-val" id="ieBrightV">100%</span>
+              <input type="range" id="ieBright" min="30" max="200" step="1" value="100">
+            </label>
+            <label>کنتراسٹ <span class="ie-val" id="ieContrastV">100%</span>
+              <input type="range" id="ieContrast" min="30" max="200" step="1" value="100">
+            </label>
+            <label>رنگ <span class="ie-val" id="ieSatV">100%</span>
+              <input type="range" id="ieSat" min="0" max="250" step="1" value="100">
+            </label>
+          </div>
+
+          <div class="ie-actions">
+            <button type="button" class="btn btn-outline btn-small" id="ieReset">↺ ری سیٹ</button>
+            <button type="button" class="btn btn-primary" id="ieSave">✅ تصویر محفوظ کریں</button>
+          </div>
+          <p class="form-note">محفوظ کرنے سے پہلے تبدیلیاں پیش منظر میں دیکھ لیں — یہی تصویر ویب سائٹ میں لگے گی۔</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ تصویر بڑی شکل (لائٹ باکس + زوم + ڈاؤن لوڈ) ============ -->
+  <div class="occ-lightbox" id="occLightbox" hidden>
+    <div class="lb-topbar">
+      <div class="occ-lb-title" id="occLbTitle"></div>
+      <div class="lb-actions">
+        <button type="button" class="lb-btn" id="lbZoomOut" aria-label="زوم آؤٹ" title="زوم آؤٹ">−</button>
+        <button type="button" class="lb-btn" id="lbZoomIn" aria-label="زوم اِن" title="زوم اِن">＋</button>
+        <a class="lb-btn lb-download" id="lbDownload" href="#" download aria-label="تصویر ڈاؤن لوڈ کریں">⬇ <span>ڈاؤن لوڈ</span></a>
+        <button type="button" class="lb-btn lb-close" id="occLbClose" aria-label="بند کریں" title="بند کریں">✕</button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <img id="occLbImg" alt="تصویر">
+    </div>
+    <p class="lb-hint">🔍 تصویر پر کلک یا ماؤس وہیل سے زوم • گھسیٹ کر حرکت دیں • ⬇ ڈاؤن لوڈ بٹن سے محفوظ کریں</p>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <!-- ============ اسکرول پروگریس + فلوٹنگ بٹن ============ -->
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgressBar"></span></div>
+  <div class="fab-stack">
+    <button type="button" class="fab fab-top" id="fabTop" aria-label="اوپر جائیں" title="اوپر جائیں">↑</button>
+    <a class="fab fab-wa" id="fabWa" href="https://wa.me/923266292323" target="_blank" rel="noopener"
+       aria-label="واٹس ایپ پر آرڈر کریں" title="واٹس ایپ پر آرڈر کریں">💬</a>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script type="module" src="js/firebase-sync.js"></script>
+</body>
+</html>
+
