@@ -1,4 +1,4 @@
-// =========================================================
+﻿// =========================================================
 // UNIVERSAL ELECTRIC STORE - COMPLETE JS & FIREBASE SYNC
 // Replace the entire contents of js/firebase-sync.js with this.
 // =========================================================
@@ -757,7 +757,38 @@ const WORD_DICT = {
   "پر": "on",
   "سے": "from",
   "اور": "and",
-  "نے": ""
+  "نے": "",
+  "اونر / سپر ایڈمن ڈیش بورڈ": "Owner / Super Admin Dashboard",
+  "انتظامیہ پینل": "Management Panel",
+  "انتظامیہ لاگ ان": "Management Login",
+  "⚙️ مکمل سیٹنگز": "⚙️ Full Settings",
+  "⚙️ سیٹنگز کھولیں": "⚙️ Open Settings",
+  "✏️ صفحے پر ایڈٹ موڈ": "✏️ Page Edit Mode",
+  "⏳ پینڈنگ اپروول درخواستیں": "⏳ Pending Approval Requests",
+  "💾 خودکار بیک اپ": "💾 Auto Backup",
+  "📊 ٹریفک چارٹ": "📊 Traffic Chart",
+  "پینڈنگ درخواستیں": "Pending Requests",
+  "میری درخواستیں": "My Requests",
+  "متن / تصویر": "Text / Image",
+  "🕐 دکان کے اوقات": "🕐 Shop Hours",
+  "روزانہ (14 دن)": "Daily (14 days)",
+  "ہفتہ وار (8 ہفتے)": "Weekly (8 weeks)",
+  "ماہانہ (12 ماہ)": "Monthly (12 months)",
+  "سالانہ (5 سال)": "Yearly (5 years)",
+  "⬇️ بیک اپ فائل ڈاؤن لوڈ کریں": "⬇️ Download Backup File",
+  "لاگ آؤٹ": "Logout",
+  "محفوظ کریں": "Save",
+  "درخواست جمع کریں": "Submit Request",
+  "پاس ورڈ": "Password",
+  "ڈویلپر (Owner) پاس ورڈ": "Developer (Owner) Password",
+  "چیف ایگزیکیوٹو پاس ورڈ": "CEO Password",
+  "مینیجر پاس ورڈ": "Manager Password",
+  "✅ فوراً محفوظ کریں (لائیو)": "✅ Save Now (Live)",
+  "📤 درخواست جمع کریں (اپروول کے لیے)": "📤 Submit Request (For Approval)",
+  "✅ محفوظ کریں (لائیو)": "✅ Save (Live)",
+  "تبدیلی کے بعد اگلی بار نئے پاس ورڈ سے لاگ ان ہوگا۔": "After change, next login will require the new password.",
+  "کوئی درخواست موجود نہیں۔": "No requests found.",
+  "آپ کی کوئی درخواست موجود نہیں۔": "You have no requests."
 };
 
 /* متن کو انگلش میں ترجمہ کریں (پہلے مکمل جملہ، پھر عبارتیں، پھر الفاظ) */

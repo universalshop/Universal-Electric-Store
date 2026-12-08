@@ -58,7 +58,7 @@
       closedNotice: "",
       colors: { navy: "#0a1733", blue: "#1d4ed8", amber: "#38bdf8", bg: "#f2f6fd" },
       paletteVersion: 3,
-      passwords: { owner: "Owner@2026", ceo: "CEO@2026", manager: "Manager@2026" },
+      passwords: { owner: "Dev@2026", ceo: "CEO@2026", manager: "Manager@2026" },
       hiddenSections: [],
       heroBg: "",
       heroBgOpacity: 35,
@@ -112,6 +112,10 @@
         }
       });
     });
+    /* پرانا مالکان ڈیفالٹ پاس ورڈ تھا Owner@2026 — نئے ڈیفالٹ Dev@2026 سے ہم آہنگ کریں */
+    if (stored.passwords && stored.passwords.owner === "Owner@2026") {
+      stored.passwords.owner = "Dev@2026";
+    }
     return stored;
   }
 
@@ -3104,11 +3108,10 @@
       return a.user.toLowerCase() === user.trim().toLowerCase();
     });
     if (!found) return null;
-    /* ویب ڈویلپر کا اکاؤنت ہمیشہ اپنے مخصوص پاس ورڈ سے کھلے گا —
-       سیٹنگز کے پاس ورڈ اسے بلاک نہیں کر سکتے (ڈویلپر پینل کی حفاظت) */
-    var allowedPass = found.user === "developer"
-      ? found.pass
-      : (s.passwords && s.passwords[found.role] ? s.passwords[found.role] : found.pass);
+    /* پاس ورڈ: سیٹنگز میں محفوظ ہو تو وہی استعمال ہو، ورنہ ڈیفالٹ */
+    var allowedPass = (s.passwords && s.passwords[found.role])
+      ? s.passwords[found.role]
+      : found.pass;
     if (pass !== allowedPass) return null;
     var session = { user: found.user, role: found.role, name: found.name, at: Date.now() };
     ssSet(SS_SESSION, session);
@@ -3506,50 +3509,51 @@
   }
 
   function requestCardHTML(r, withActions) {
+    var en = isEN();
     var statusClass = r.status === "pending" ? "st-pending" : r.status === "approved" ? "st-approved" : "st-rejected";
-    var statusText = r.status === "pending" ? "پینڈنگ" : r.status === "approved" ? "منظور شدہ" : "مسترد";
+    var statusText = r.status === "pending" ? (en ? "Pending" : "پینڈنگ") : r.status === "approved" ? (en ? "Approved" : "منظور شدہ") : (en ? "Rejected" : "مسترد");
     var detail;
     if (r.type === "change") {
-      detail = "پروڈکٹ: <b>" + esc(r.productName) + "</b> | فیلڈ: <b>" + esc(r.fieldLabel) + "</b><br>" +
-        "پرانی: <b>" + esc(r.oldValue) + "</b> → نئی: <b>" + esc(r.newValue) + "</b>";
+      detail = (en ? "Product" : "پروڈکٹ") + ": <b>" + esc(r.productName) + "</b> | " + (en ? "Field" : "فیلڈ") + ": <b>" + esc(r.fieldLabel) + "</b><br>" +
+        (en ? "Old" : "پرانی") + ": <b>" + esc(r.oldValue) + "</b> → " + (en ? "New" : "نئی") + ": <b>" + esc(r.newValue) + "</b>";
     } else if (r.type === "edit") {
       var c = r.changes || {};
-      detail = "پروڈکٹ: <b>" + esc(r.productName) + "</b><br>" +
-        "نام: <b>" + esc(c.name) + "</b> | نئی قیمت: <b>" + formatPrice(c.price) + "</b>" +
-        (c.oldPrice ? " | پرانی قیمت: <b>" + formatPrice(c.oldPrice) + "</b>" : "") +
-        (r.discount ? " | رعایت: <b>" + r.discount + "%</b>" : "") +
-        (c.image ? "<br>🖼️ نئی تصویر بھی شامل ہے" : "");
+      detail = (en ? "Product" : "پروڈکٹ") + ": <b>" + esc(r.productName) + "</b><br>" +
+        (en ? "Name" : "نام") + ": <b>" + esc(c.name) + "</b> | " + (en ? "New price" : "نئی قیمت") + ": <b>" + formatPrice(c.price) + "</b>" +
+        (c.oldPrice ? " | " + (en ? "Old price" : "پرانی قیمت") + ": <b>" + formatPrice(c.oldPrice) + "</b>" : "") +
+        (r.discount ? " | " + (en ? "Discount" : "رعایت") + ": <b>" + r.discount + "%</b>" : "") +
+        (c.image ? "<br>🖼️ " + (en ? "New image included" : "نئی تصویر بھی شامل ہے") : "");
     } else if (r.type === "cardImage") {
-      detail = "آئٹم: <b>" + esc(r.label || "") + "</b><br>🖼️ نئی تصویر (کروپ / روشنی / زوم کے ساتھ) منظوری کے لیے موجود ہے";
+      detail = (en ? "Item" : "آئٹم") + ": <b>" + esc(r.label || "") + "</b><br>🖼️ " + (en ? "New image (cropped/adjusted) is ready for approval" : "نئی تصویر (کروپ / روشنی / زوم کے ساتھ) منظوری کے لیے موجود ہے");
     } else if (r.type === "hours") {
-      detail = "دکان کے اوقات کی تبدیلی<br>" +
-        "کھلنے کا وقت: <b>" + esc(r.hoursOpen) + "</b> | بند ہونے کا وقت: <b>" + esc(r.hoursClose) + "</b><br>" +
-        "بند ہونا: <b>" + (r.closed ? "ہاں — نمایاں اطلاع کے ساتھ" : "نہیں") + "</b>" +
-        (r.notice ? "<br>نوٹس: <b>" + esc(r.notice) + "</b>" : "");
+      detail = (en ? "Shop hours change" : "دکان کے اوقات کی تبدیلی") + "<br>" +
+        (en ? "Open time" : "کھلنے کا وقت") + ": <b>" + esc(r.hoursOpen) + "</b> | " + (en ? "Close time" : "بند ہونے کا وقت") + ": <b>" + esc(r.hoursClose) + "</b><br>" +
+        (en ? "Closed" : "بند ہونا") + ": <b>" + (r.closed ? (en ? "Yes — with visible notice" : "ہاں — نمایاں اطلاع کے ساتھ") : (en ? "No" : "نہیں")) + "</b>" +
+        (r.notice ? "<br>" + (en ? "Notice" : "نوٹس") + ": <b>" + esc(r.notice) + "</b>" : "");
     } else {
-      detail = "نیا آئٹم: <b>" + esc(r.name) + "</b> | قیمت: <b>" + formatPrice(r.price) + "</b>" +
-        (r.oldPrice ? " | پرانی: <b>" + formatPrice(r.oldPrice) + "</b>" : "") +
-        (r.discount ? " | رعایت: <b>" + r.discount + "%</b>" : "") +
-        "<br>زمرہ: <b>" + esc(CAT_NAMES[r.cat] || r.cat) + "</b>" +
-        (r.image ? " | 🖼️ تصویر موجود" : "");
+      detail = (en ? "New item" : "نیا آئٹم") + ": <b>" + esc(r.name) + "</b> | " + (en ? "Price" : "قیمت") + ": <b>" + formatPrice(r.price) + "</b>" +
+        (r.oldPrice ? " | " + (en ? "Old" : "پرانی") + ": <b>" + formatPrice(r.oldPrice) + "</b>" : "") +
+        (r.discount ? " | " + (en ? "Discount" : "رعایت") + ": <b>" + r.discount + "%</b>" : "") +
+        "<br>" + (en ? "Category" : "زمرہ") + ": <b>" + esc(CAT_NAMES[r.cat] || r.cat) + "</b>" +
+        (r.image ? " | 🖼️ " + (en ? "Image included" : "تصویر موجود") : "");
     }
     var actions = "";
     if (withActions && r.status === "pending") {
       actions = '<div class="req-actions">' +
-        '<button type="button" class="btn-approve" data-approve="' + esc(r.id) + '">✅ اپروو کریں</button>' +
-        '<button type="button" class="btn-reject" data-reject="' + esc(r.id) + '">❌ ریجیکٹ کریں</button>' +
+        '<button type="button" class="btn-approve" data-approve="' + esc(r.id) + '">' + (en ? "✅ Approve" : "✅ اپروو کریں") + '</button>' +
+        '<button type="button" class="btn-reject" data-reject="' + esc(r.id) + '">' + (en ? "❌ Reject" : "❌ ریجیکٹ کریں") + '</button>' +
         '</div>';
     }
-    var title = r.type === "change" ? "📝 تبدیلی کی درخواست"
-      : r.type === "edit" ? "✏️ پروڈکٹ ایڈٹ درخواست"
-      : r.type === "cardImage" ? "🖼️ تصویر کی تبدیلی"
-      : r.type === "hours" ? "🕐 دکان کے اوقات کی درخواست"
-      : "🆕 نیا آئٹم";
+    var title = r.type === "change" ? (en ? "📝 Change Request" : "📝 تبدیلی کی درخواست")
+      : r.type === "edit" ? (en ? "✏️ Product Edit Request" : "✏️ پروڈکٹ ایڈٹ درخواست")
+      : r.type === "cardImage" ? (en ? "🖼️ Image Change" : "🖼️ تصویر کی تبدیلی")
+      : r.type === "hours" ? (en ? "🕐 Shop Hours Request" : "🕐 دکان کے اوقات کی درخواست")
+      : (en ? "🆕 New Item" : "🆕 نیا آئٹم");
     return '<div class="req-card ' + (r.status !== "pending" ? r.status : "") + '">' +
       '<div class="req-title">' + title + '</div>' +
       '<div class="req-detail">' + detail + '</div>' +
-      '<div class="req-detail">بھیجنے والا: <b>' + esc(r.by) + '</b> • ' +
-        new Date(r.at).toLocaleString("ur-PK") + '</div>' +
+      '<div class="req-detail">' + (en ? "Submitted by" : "بھیجنے والا") + ': <b>' + esc(r.by) + '</b> • ' +
+        new Date(r.at).toLocaleString(en ? "en-PK" : "ur-PK") + '</div>' +
       '<span class="req-status ' + statusClass + '">' + statusText + '</span>' +
       actions +
       '</div>';
@@ -3562,7 +3566,7 @@
     if (!session) return;
     var list = getRequests().filter(function (r) { return r.byUser === session.user; });
     if (!list.length) {
-      wrap.innerHTML = '<div class="req-empty">آپ کی کوئی درخواست موجود نہیں۔</div>';
+      wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "You have no requests." : "آپ کی کوئی درخواست موجود نہیں۔") + '</div>';
       return;
     }
     wrap.innerHTML = list.map(function (r) { return requestCardHTML(r, false); }).join("");
@@ -3581,6 +3585,7 @@
   function renderOwnerStats() {
     var wrap = $("ownerStats");
     if (!wrap) return;
+    var en = isEN();
     var reqs = getRequests();
     var pending = reqs.filter(function (r) { return r.status === "pending"; }).length;
     var approved = reqs.filter(function (r) { return r.status === "approved"; }).length;
@@ -3588,11 +3593,11 @@
     var today = traffic[todayKey()] || 0;
     var totalVisits = Object.keys(traffic).reduce(function (sum, k) { return sum + traffic[k]; }, 0);
     wrap.innerHTML =
-      '<div class="stat-box"><b>' + getProducts().length + '</b><span>کل مصنوعات</span></div>' +
-      '<div class="stat-box"><b>' + pending + '</b><span>پینڈنگ درخواستیں</span></div>' +
-      '<div class="stat-box"><b>' + approved + '</b><span>منظور شدہ</span></div>' +
-      '<div class="stat-box"><b>' + today + '</b><span>آج کی وزٹس</span></div>' +
-      '<div class="stat-box"><b>' + totalVisits + '</b><span>کل وزٹس</span></div>';
+      '<div class="stat-box"><b>' + getProducts().length + '</b><span>' + (en ? "Total products" : "کل مصنوعات") + '</span></div>' +
+      '<div class="stat-box"><b>' + pending + '</b><span>' + (en ? "Pending requests" : "پینڈنگ درخواستیں") + '</span></div>' +
+      '<div class="stat-box"><b>' + approved + '</b><span>' + (en ? "Approved" : "منظور شدہ") + '</span></div>' +
+      '<div class="stat-box"><b>' + today + '</b><span>' + (en ? "Today's visits" : "آج کی وزٹس") + '</span></div>' +
+      '<div class="stat-box"><b>' + totalVisits + '</b><span>' + (en ? "Total visits" : "کل وزٹس") + '</span></div>';
   }
 
   function renderPending() {
@@ -3600,7 +3605,7 @@
     if (!wrap) return;
     var list = getRequests();
     if (!list.length) {
-      wrap.innerHTML = '<div class="req-empty">کوئی درخواست موجود نہیں۔</div>';
+      wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "No requests found." : "کوئی درخواست موجود نہیں۔") + '</div>';
       return;
     }
     wrap.innerHTML = list.map(function (r) { return requestCardHTML(r, true); }).join("");
@@ -3912,6 +3917,7 @@
     $("setChina").value = s.chinaNote;
     $("setWholesale").value = s.wholesale;
     $("setAddress").value = s.address;
+    if ($("setPassOwner")) $("setPassOwner").value = s.passwords.owner || "";
     $("setPassCeo").value = s.passwords.ceo;
     $("setPassMgr").value = s.passwords.manager;
     $("setCeoName").value = s.ceoName;
@@ -4018,6 +4024,7 @@
     s.chinaNote = $("setChina").value.trim();
     s.wholesale = $("setWholesale").value.trim();
     s.address = $("setAddress").value.trim();
+    if ($("setPassOwner")) s.passwords.owner = $("setPassOwner").value || s.passwords.owner;
     s.passwords.ceo = $("setPassCeo").value || s.passwords.ceo;
     s.passwords.manager = $("setPassMgr").value || s.passwords.manager;
     s.ceoName = $("setCeoName").value.trim();
