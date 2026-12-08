@@ -15,11 +15,12 @@
 </head>
 <body>
 
-  <!-- ===================== ہنگامی تصویر (ویبسائٹ کھلنے سے پہلے) ===================== -->
+  <!-- ===================== ہنگامی تصویر/ویڈیو (ویبسائٹ کھلنے سے پہلے) ===================== -->
   <div class="emergency-overlay" id="emergencyOverlay" hidden aria-modal="true" role="dialog">
     <button type="button" class="emergency-close" id="emergencyClose" aria-label="بند کریں">✕</button>
     <div class="emergency-frame">
-      <img id="emergencyImg" src="" alt="اہم اطلاع">
+      <img id="emergencyImg" src="" alt="اہم اطلاع" hidden>
+      <video id="emergencyVideo" controls playsinline preload="metadata" hidden></video>
     </div>
   </div>
 
@@ -121,18 +122,39 @@
             <div class="hn-body" id="heroNoticeBody"></div>
           </div>
 
-          <!-- ہنگامی تصویر کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
+          <!-- ہنگامی تصویر/ویڈیو کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
           <div class="hero-emergency-ctrl" id="heroEmergencyCtrl" hidden>
-            <div class="hec-head">🚨 ہنگامی تصویر (ویبسائٹ کھلنے سے پہلے)</div>
-            <p class="hec-sub">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر دکھے گی۔</p>
+            <div class="hec-head">🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)</div>
+            <p class="hec-sub">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔</p>
             <div class="hec-row">
               <label class="hec-toggle">
                 <input type="checkbox" id="emergencyEnabled">
                 <span>آن / آف</span>
               </label>
-              <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn">🖼️ تصویر منتخب کریں</button>
+              <select id="emergencyType" class="hec-type">
+                <option value="image">تصویر</option>
+                <option value="video">ویڈیو</option>
+              </select>
             </div>
-            <input type="file" id="emergencyFile" accept="image/*" hidden>
+
+            <div class="hec-block" id="emergencyImageBlock">
+              <div class="hec-row">
+                <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn">🖼️ تصویر منتخب کریں</button>
+              </div>
+              <input type="file" id="emergencyFile" accept="image/*" hidden>
+            </div>
+
+            <div class="hec-block" id="emergencyVideoBlock" hidden>
+              <div class="hec-row">
+                <button type="button" class="btn btn-small btn-outline" id="emergencyPickVideoBtn">🎬 ویڈیو منتخب کریں</button>
+              </div>
+              <input type="file" id="emergencyVideoFile" accept="video/*" hidden>
+              <label class="hec-url-label">ویڈیو لنک (URL)
+                <input type="text" id="emergencyVideoUrl" placeholder="https://... (ویڈیو لنک)">
+              </label>
+              <p class="hec-sub">نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔</p>
+            </div>
+
             <div class="hec-preview" id="emergencyPreview"></div>
             <div class="hec-actions">
               <button type="button" class="btn btn-small btn-primary" id="emergencySaveBtn">✅ محفوظ کریں (لائیو)</button>
