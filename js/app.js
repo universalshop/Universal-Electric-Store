@@ -2359,6 +2359,17 @@
         var justDigits = digits.replace(/[^0-9]/g, "");
         waDigits = justDigits.charAt(0) === "0" ? "92" + justDigits.slice(1) : justDigits;
       }
+      var contactHidden = !!w.hideContact;
+      var contactBlock = (!contactHidden ? (
+          '<div class="elec-num">' + esc(w.phone || "") + '</div>' +
+          '<div class="elec-actions">' +
+            (digits ? '<a class="mini-btn call" href="tel:' + esc(digits.replace(/[^0-9+]/g, "")) + '">📞 کال کریں</a>' : "") +
+            (waDigits ? '<a class="mini-btn wa" href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener">💬 واٹس ایپ</a>' : "") +
+          '</div>'
+        ) : (session ? '<div class="elec-contact-hidden">🔒 رابطہ نمبر/بٹن چھپے ہوئے ہیں</div>' : ''));
+      var toggleBtn = session
+        ? '<button type="button" class="btn btn-small btn-outline elec-contact-toggle" data-eleccontact="' + esc(w.id) + '">' + (contactHidden ? '👁️ رابطہ دکھائیں' : '🙈 رابطہ چھپائیں') + '</button>'
+        : '';
       return '<article class="elec-card' + cardHiddenClass(w) + '" data-eid="' + esc(w.id) + '" data-ordkey="' + esc(w.id) + '">' +
         '<div class="elec-media">' + media + imgEditBtn("electrician", w.id) +
           cardCtrls("electrician", w.id, w.hidden) + '</div>' +
@@ -2367,11 +2378,8 @@
           '<div class="elec-skill" data-ed="elecs_' + esc(w.id) + '">قابلیت: ' + esc(w.skill) + '</div>' +
           '<div class="elec-exp" data-ed="elece_' + esc(w.id) + '">تجربہ: ' + esc(w.exp) + '</div>' +
           '<div class="elec-shop">دکان: یونیورسل الیکٹرک سٹور</div>' +
-          '<div class="elec-num">' + esc(w.phone || "") + '</div>' +
-          '<div class="elec-actions">' +
-            (digits ? '<a class="mini-btn call" href="tel:' + esc(digits.replace(/[^0-9+]/g, "")) + '">📞 کال کریں</a>' : "") +
-            (waDigits ? '<a class="mini-btn wa" href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener">💬 واٹس ایپ</a>' : "") +
-          '</div>' +
+          contactBlock +
+          toggleBtn +
         '</div>' +
         '</article>';
     }).join("");
@@ -2481,6 +2489,20 @@
     renderElectricians();
     renderElectriciansList();
     toast("🗑 کاریگر حذف ہو گیا۔");
+  }
+
+  function toggleElectricianContact(id) {
+    var session = getSession();
+    if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
+      toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
+    }
+    var list = getElectricians();
+    var item = list.find(function (x) { return x.id === id; });
+    if (!item) return;
+    item.hideContact = !item.hideContact;
+    saveElectricians(list);
+    renderElectricians();
+    toast(item.hideContact ? "رابطہ نمبر/بٹن چھپا دیے گئے۔" : "رابطہ نمبر/بٹن ظاہر کر دیے گئے۔");
   }
 
   /* ========================= تصویر ایڈٹ (ہر کارڈ — کروپ، روشنی وغیرہ) ========================= */
@@ -4665,7 +4687,11 @@
       var ed = e.target.closest("[data-elecedit]");
       if (ed) { electriciansEdit(ed.getAttribute("data-elecedit")); return; }
       var dl = e.target.closest("[data-elecdel]");
-      if (dl) electriciansDelete(dl.getAttribute("data-elecdel"));
+      if (dl) { electriciansDelete(dl.getAttribute("data-elecdel")); return; }
+    });
+    on($("elecGrid"), "click", function (e) {
+      var ct = e.target.closest("[data-eleccontact]");
+      if (ct) { toggleElectricianContact(ct.getAttribute("data-eleccontact")); }
     });
 
     /* ---- ہر کارڈ/تصویر پر 🖼️ بٹن → تصویر ایڈیٹر (کروپ، روشنی، زوم) ---- */

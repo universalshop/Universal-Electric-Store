@@ -4189,3 +4189,7 @@ img, video { -webkit-user-drag: none; user-select: none; -webkit-user-select: no
 @media (max-width: 640px) {
   .emergency-frame video { max-height: 88vh; }
 }
+
+/* electrician contact toggle */
+.elec-contact-hidden { color: #c2410c; font-weight: 700; font-size: 0.85rem; margin: 8px 0; }
+.elec-contact-toggle { width: 100%; margin-top: 8px; }
