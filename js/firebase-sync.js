@@ -536,7 +536,13 @@ const EN_DICT = {
   "نیا کاریگر شامل ہو گیا۔": "New electrician added.",
   "محمد علی": "Muhammad Ali",
   "رانا احمد": "Rana Ahmed",
-  "حسن رضا": "Hassan Raza"
+  "حسن رضا": "Hassan Raza",
+  /* ---- انتظامیہ پینل کے پلیس ہولڈرز ---- */
+  "نیا متن یا تصویر کا لنک یہاں لکھیں": "Enter new text or image link here",
+  "صبح 9:00": "9:00 AM",
+  "رات 10:00": "10:00 PM",
+  "مثلاً: یومِ تریاقوم پر دکان بند رہے گی": "e.g. Shop will stay closed on Eid",
+  "مثلاً: آج سامان کی ڈلیوری نہیں ہوگی": "e.g. No delivery of goods today"
 };
 
 /* الفاظ کے لیے الگ لغت — جملے کے درمیان بقایا الفاظ بھی انگلش میں بدلیں */
@@ -788,7 +794,38 @@ const WORD_DICT = {
   "✅ محفوظ کریں (لائیو)": "✅ Save (Live)",
   "تبدیلی کے بعد اگلی بار نئے پاس ورڈ سے لاگ ان ہوگا۔": "After change, next login will require the new password.",
   "کوئی درخواست موجود نہیں۔": "No requests found.",
-  "آپ کی کوئی درخواست موجود نہیں۔": "You have no requests."
+  "Ø¢Ù¾ Ú©ÛŒ Ú©ÙˆØ¦ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛÛŒÚºÛ”": "You have no requests.",
+  "Ø§ÙˆÙ†Ø± / Ø³Ù¾Ø± Ø§ÛŒÚˆÙ…Ù† ÚˆÛŒØ´ Ø¨ÙˆØ±Úˆ": "Owner / Super Admin Dashboard",
+  "Ù¾ÛŒÙ†ÚˆÙ†Ú¯ Ø¯Ø±Ø®ÙˆØ§Ø³ØªÛŒÚº Ù…Ù†Ø¸ÙˆØ±ÛŒ ÛŒØ§ Ù…Ø³ØªØ±Ø¯ Ú©Ø±ÛŒÚºØŒ Ù¹Ø±ÛŒÙÚ© Ú†Ø§Ø±Ù¹ Ø¯ÛŒÚ©Ú¾ÛŒÚº Ø§ÙˆØ± Ù„ÙˆÚ¯Ùˆ ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚºÛ”": "Approve or reject pending requests, view traffic chart, and change the logo.",
+  "Ø¢Ø¬ Ú©ÛŒ ÙˆØ²Ù¹Ø³": "Today's Visits",
+  "Ú©Ù„ ÙˆØ²Ù¹Ø³": "Total Visits",
+  "Ú©Ù„ Ù…ØµÙ†ÙˆØ¹Ø§Øª": "Total Products",
+  "ðŸ“Š Ù¹Ø±ÛŒÙÚ© Ú†Ø§Ø±Ù¹": "ðŸ“Š Traffic Chart",
+  "Ø±ÙˆØ²Ø§Ù†Û Ø²Ø§Ø¦Ø±ÛŒÙ† (14 Ø¯Ù†)": "Daily Visitors (14 days)",
+  "ÛÙØªÛ ÙˆØ§Ø± Ø²Ø§Ø¦Ø±ÛŒÙ† (8 ÛÙØªÛ’)": "Weekly Visitors (8 weeks)",
+  "Ù…Ø§ÛØ§Ù†Û Ø²Ø§Ø¦Ø±ÛŒÙ† (12 Ù…Ø§Û)": "Monthly Visitors (12 months)",
+  "Ø³Ø§Ù„Ø§Ù†Û Ø²Ø§Ø¦Ø±ÛŒÙ† (5 Ø³Ø§Ù„)": "Yearly Visitors (5 years)",
+  "âš™ï¸ Ù…Ú©Ù…Ù„ Ø³ÛŒÙ¹Ù†Ú¯Ø²": "âš™ï¸ Full Settings",
+  "Ù¹ÛŒÚ©Ø³Ù¹ØŒ Ù¾Ø§Ø³ ÙˆØ±ÚˆØŒ Ù‚ÛŒÙ…ØªØŒ Ù†Ù…Ø¨Ø±ØŒ Ø±Ù†Ú¯ØŒ Ú©Ø§Ø±ÚˆØŒ Ø¯Ú©Ø§Ù† Ú©Û’ Ø§ÙˆÙ‚Ø§Øª â€” Ø³Ø¨ Ú©Ú†Ú¾ ÛŒÛØ§Úº Ø³Û’ ØªØ¨Ø¯ÛŒÙ„ Ú©Ø±ÛŒÚºÛ”": "Change text, passwords, prices, numbers, colors, cards, and shop hours â€” everything from here.",
+  "Ø³ÛŒÙ¹Ù†Ú¯Ø² Ú©Ú¾ÙˆÙ„ÛŒÚº": "Open Settings",
+  "âœï¸ ØµÙØ­Û’ Ù¾Ø± Ø§ÛŒÚˆÙ¹ Ù…ÙˆÚˆ": "âœï¸ Page Edit Mode",
+  "â³ Ù¾ÛŒÙ†ÚˆÙ†Ú¯ Ø§Ù¾Ø±ÙˆÙˆÙ„ Ø¯Ø±Ø®ÙˆØ§Ø³ØªÛŒÚº": "â³ Pending Approval Requests",
+  "Ú†ÛŒÙ Ø§ÛŒÚ¯Ø²ÛŒÚ©Ù¹Ùˆ ÛŒØ§ Ù…ÛŒÙ†ÛŒØ¬Ø± Ú©ÛŒ ÛØ± ØªØ¨Ø¯ÛŒÙ„ÛŒ (Ù…ØªÙ† / ØªØµÙˆÛŒØ±) ÛŒÛØ§Úº Ù†Ø¸Ø±Ù Ø«Ø§Ù†ÛŒ Ú©Û’ Ù„ÛŒÛ’ Ø¢ØªÛŒ ÛÛ’ â€” Ø§ÛŒÚ© Ú©Ù„Ú© Ø³Û’ Ù…Ù†Ø¸ÙˆØ± Ú©Ø±ÛŒÚº ØªÙˆ ÙˆÛ Ú¯Ø§ÛÚ©ÙˆÚº Ú©Ùˆ Ù„Ø§Ø¦ÛŒÙˆ Ù†Ø¸Ø± Ø¢ Ø¬Ø§Ø¦Û’ Ú¯ÛŒÛ”": "Every CEO or Manager change (text/image) comes here for review â€” approve with one click to make it live for customers.",
+  "Ú©ÙˆØ¦ÛŒ Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù…ÙˆØ¬ÙˆØ¯ Ù†ÛÛŒÚºÛ”": "No requests found.",
+  "ðŸ’¾ Ø®ÙˆØ¯Ú©Ø§Ø± Ø¨ÛŒÚ© Ø§Ù¾": "ðŸ’¾ Auto Backup",
+  "ÛØ± Ù…Ù†Ø¸ÙˆØ± Ø´Ø¯Û ØªØ¨Ø¯ÛŒÙ„ÛŒ Ú©Ø§ Ø®ÙˆØ¯Ú©Ø§Ø± Ø±ÛŒÚ©Ø§Ø±Úˆ (Ø¨ÛŒÚ© Ø§Ù¾ ÙØ§Ø¦Ù„) ØªÛŒØ§Ø± ÛÙˆØªØ§ ÛÛ’ â€” ÚˆØ§Ø¤Ù† Ù„ÙˆÚˆ Ú©Ø± Ú©Û’ Ù…Ø­ÙÙˆØ¸ Ø±Ú©Ú¾ÛŒÚºÛ”": "An automatic backup record is created for every approved change â€” download and keep it safe.",
+  "â¬‡ï¸ Ø¨ÛŒÚ© Ø§Ù¾ ÙØ§Ø¦Ù„ ÚˆØ§Ø¤Ù† Ù„ÙˆÚˆ Ú©Ø±ÛŒÚº": "â¬‡ï¸ Download Backup File",
+  "â¬‡ï¸ Ø¨ÛŒÚ© Ø§Ù¾ ÙØ§Ø¦Ù„ ÚˆØ§Ø¤Ù† Ù„ÙˆÚˆ": "â¬‡ï¸ Download Backup File",
+  "ðŸž Ø¨Ú¯ Ù†ÙˆÙ¹ÛŒÙÛŒÚ©ÛŒØ´Ù†Ø²": "ðŸž Bug Notifications",
+  "ÙˆÛŒØ¨ Ø³Ø§Ø¦Ù¹ Ù…ÛŒÚº Ø¢Ù†Û’ ÙˆØ§Ù„Û’ Ú©Ø³ÛŒ Ø¨Ú¾ÛŒ Ø§ÛŒØ±Ø± ÛŒØ§ Ù…Ø³Ø¦Ù„Û’ Ú©ÛŒ ÙÙˆØ±ÛŒ Ø§Ø·Ù„Ø§Ø¹ ÛŒÛØ§Úº Ù…Ù„ØªÛŒ ÛÛ’ ØªØ§Ú©Û Ø§Ø³Û’ Ø¬Ù„Ø¯ Ø­Ù„ Ú©ÛŒØ§ Ø¬Ø§ Ø³Ú©Û’Û”": "Any website error or issue is reported here immediately so it can be fixed quickly.",
+  "ðŸž Ú©ÙˆØ¦ÛŒ Ø¨Ú¯ Ø±Ù¾ÙˆØ±Ù¹ Ù†ÛÛŒÚº â€” Ø³Ø¨ Ù¹Ú¾ÛŒÚ© ÛÛ’Û”": "ðŸž No bug reports â€” everything is fine.",
+  "ðŸ’¾ Ø¨ÛŒÚ© Ø§Ù¾ â€” Ø³ÛŒÙ¹Ù†Ú¯Ø² Ú©ÛŒ ØªØ¨Ø¯ÛŒÙ„ÛŒ": "ðŸ’¾ Backup â€” Settings changed",
+  "ðŸ’¾ Ø¨ÛŒÚ© Ø§Ù¾ â€” Ù…Ù†Ø¸ÙˆØ± Ø´Ø¯Û ØªØ¨Ø¯ÛŒÙ„ÛŒ: Ù†ÛŒØ§ Ø¢Ø¦Ù¹Ù…": "ðŸ’¾ Backup â€” Approved change: New item",
+  "ðŸ’¾ Ø¨ÛŒÚ© Ø§Ù¾ â€” Ù…Ù†Ø¸ÙˆØ± Ø´Ø¯Û ØªØ¨Ø¯ÛŒÙ„ÛŒ": "ðŸ’¾ Backup â€” Approved change",
+  "ØªØ§Ø±ÛŒØ®:": "Date:",
+  "Ø°Ø±ÛŒØ¹Û:": "Source:",
+  "Ù…Ù†Ø¸ÙˆØ± Ø´Ø¯Û": "Approved",
+  "Ù¾ÛŒÙ†ÚˆÙ†Ú¯ Ø¯Ø±Ø®ÙˆØ§Ø³ØªÛŒÚº": "Pending Requests"
 };
 
 /* متن کو انگلش میں ترجمہ کریں (پہلے مکمل جملہ، پھر عبارتیں، پھر الفاظ) */
@@ -808,6 +845,7 @@ function translateToEnglish(val) {
   let out = nv;
   for (let k = 0; k < EN_KEYS_SORTED.length; k++) {
     const key = EN_KEYS_SORTED[k];
+    if (key.length < 4) continue; // skip tiny tokens to avoid mixed Urglish; exact match handled above
     if (out.includes(key)) out = out.split(key).join(EN_DICT_NORM[key]);
   }
   if (!/[\u0600-\u06FF]/.test(out)) return fixRsOrder(out);
@@ -876,6 +914,12 @@ function applyLanguage(lang) {
   while ((node = walker.nextNode())) {
     const parent = node.parentElement;
     if (!parent || ["SCRIPT", "STYLE"].includes(parent.tagName) || parent.id === "uesLangToggleBtn" || parent.closest("#heroTitle")) continue;
+    /* data-en/data-ur والے عناصر applyDataLang خود سنبھالتا ہے — براہِ راست/واحد ٹیکسٹ نوڈ یہاں نہ بدلیں
+       لیکن ان کے اندر کے نئے ڈائنامک عناصر (جیسے select کے options) کا ترجمہ ابھی بھی یہیں ہو */
+    if (parent.closest) {
+      var _da = parent.closest("[data-en]");
+      if (_da && (parent === _da || !_da.querySelector("input,select,textarea,button,a,img,canvas"))) continue;
+    }
     /* ڈائنامک عناصر (گھڑی/اوقات/شمار) پہلے سے اپنی زبان میں لکھے جاتے ہیں — ترجمے سے بچائیں */
     if (["liveClock", "hoursText", "heroHours", "occCounter", "closedBannerText", "visCount"].indexOf(parent.id) !== -1) continue;
     /* رعائت/قیمت کے نشانات ہمیشہ "٪13" تھیں — ترجمہ انہیں نہ بدلے (انگلش میں بھی ٪ ہی رہے) */
@@ -1005,3 +1049,31 @@ if (document.readyState === "loading") {
 } else {
   initSync();
 }
+
+window.UES_applyLanguage = function(){ try{ applyLanguage(currentLang); }catch(e){} };
+try {
+  var _uesLangApplying = false;
+  var _uesLangMo = new MutationObserver(function(muts){
+    if (currentLang !== 'en' || _uesLangApplying) return;
+    var needs = false;
+    for (var i=0;i<muts.length;i++){ if (muts[i].addedNodes && muts[i].addedNodes.length){ needs=true; break; } if (muts[i].type==='characterData'){ needs=true; break; } }
+    if (needs) {
+      clearTimeout(window._uesLangT);
+      window._uesLangT = setTimeout(function(){
+        /* فائر کے وقت دوبارہ چیک — صرف انگلش موڈ ہو تو ہی انگلش لاگو ہو */
+        if (currentLang !== 'en') return;
+        try{ _uesLangApplying=true; applyLanguage('en'); _uesLangApplying=false; }catch(e){ _uesLangApplying=false; }
+      }, 80);
+    }
+  });
+  document.addEventListener('DOMContentLoaded', function(){ try{ _uesLangMo.observe(document.body, {childList:true, subtree:true, characterData:true}); }catch(e){} });
+  // wrap applyLanguage to guard — اردو موڈ میں کوئی بھی پرانا/pending انگلش درخواست نہ چلے
+  var _origApplyLanguage = applyLanguage;
+  applyLanguage = function(lang){
+    if (lang === 'en' && currentLang !== 'en') return; /* stale/pending EN call — skip */
+    _uesLangApplying=true;
+    try{ _origApplyLanguage(lang); } finally { _uesLangApplying=false; }
+  };
+  window.UES_applyLanguage = function(){ try{ applyLanguage(currentLang); }catch(e){} };
+} catch(e){}
+

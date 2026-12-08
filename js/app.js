@@ -2672,19 +2672,42 @@
     return snap;
   }
 
+  function enBackupReason(r) {
+    r = String(r || "");
+    var pairs = [
+      ["منظور شدہ تبدیلی: دکان کے اوقات", "Approved change: Shop hours"],
+      ["منظور شدہ تبدیلی: نیا آئٹم", "Approved change: New item"],
+      ["منظور شدہ تبدیلی: ", "Approved change: "],
+      ["تصویر کی تبدیلی: ", "Image change: "],
+      ["صفحے پر ایڈٹ شدہ تبدیلیاں", "Page edit changes"],
+      ["سیٹنگز کی تبدیلی", "Settings changed"],
+      [" ایڈٹ", " edit"],
+      ["دکان کے اوقات", "Shop hours"],
+      ["تبدیلی", "Change"]
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      if (r.indexOf(pairs[i][0]) !== -1) r = r.split(pairs[i][0]).join(pairs[i][1]);
+    }
+    return r;
+  }
+
   function renderBackups() {
     var wrap = $("backupList");
     if (!wrap) return;
+    var en = isEN();
     var list = getBackups();
     if (!list.length) {
-      wrap.innerHTML = '<div class="req-empty">ابھی کوئی بیک اپ نہیں — کوئی تبدیلی منظور ہوتے ہی خودکار بیک اپ بنے گا۔</div>';
+      wrap.innerHTML = '<div class="req-empty">' + (en
+        ? "No backups yet — a backup is created automatically as soon as a change is approved."
+        : "ابھی کوئی بیک اپ نہیں — کوئی تبدیلی منظور ہوتے ہی خودکار بیک اپ بنے گا۔") + '</div>';
       return;
     }
     wrap.innerHTML = list.slice(0, 8).map(function (b) {
+      var reason = en ? enBackupReason(b.reason) : b.reason;
       return '<div class="req-card">' +
-        '<div class="req-title">💾 بیک اپ — ' + esc(b.reason) + '</div>' +
-        '<div class="req-detail">تاریخ: <b>' + new Date(b.at).toLocaleString("ur-PK") + '</b> • ' +
-          'ذریعہ: <b>' + esc(b.by) + '</b></div>' +
+        '<div class="req-title">💾 ' + (en ? "Backup — " : "بیک اپ — ") + esc(reason) + '</div>' +
+        '<div class="req-detail">' + (en ? "Date: " : "تاریخ: ") + '<b>' + new Date(b.at).toLocaleString(en ? "en-PK" : "ur-PK") + '</b> • ' +
+          (en ? "Source: " : "ذریعہ: ") + '<b>' + esc(b.by) + '</b></div>' +
         '</div>';
     }).join("");
   }
@@ -2731,16 +2754,19 @@
   function renderBugs() {
     var wrap = $("bugList");
     if (!wrap) return;
+    var en = isEN();
     var list = getBugs();
     if (!list.length) {
-      wrap.innerHTML = '<div class="req-empty">✅ کوئی باگ نوٹیفکیشن نہیں — ویب سائٹ بالکل درست چل رہی ہے۔</div>';
+      wrap.innerHTML = '<div class="req-empty">' + (en
+        ? "✅ No bug notifications — the website is running perfectly."
+        : "✅ کوئی باگ نوٹیفکیشن نہیں — ویب سائٹ بالکل درست چل رہی ہے۔") + '</div>';
       return;
     }
     wrap.innerHTML = list.slice(0, 12).map(function (b) {
       return '<div class="req-card st-rejected">' +
         '<div class="req-title">🐞 ' + esc(String(b.message).substring(0, 160)) + '</div>' +
-        '<div class="req-detail">' + (b.source ? "ذریعہ: <b>" + esc(b.source) + "</b> • " : "") +
-          new Date(b.at).toLocaleString("ur-PK") + '</div>' +
+        '<div class="req-detail">' + (b.source ? (en ? "Source: " : "ذریعہ: ") + "<b>" + esc(b.source) + "</b> • " : "") +
+          new Date(b.at).toLocaleString(en ? "en-PK" : "ur-PK") + '</div>' +
         '</div>';
     }).join("");
   }
@@ -3348,7 +3374,8 @@
 
   /* ========================= Staff panel ========================= */
   function openStaffPanel(session) {
-    $("staffTitle").textContent = "انتظامیہ پینل — " + session.name;
+    var en = isEN();
+    $("staffTitle").textContent = (en ? "Management Panel — " : "انتظامیہ پینل — ") + session.name;
     fillProductSelect();
     renderMyRequests();
     /* اوقات: موجودہ سیٹنگز بھریں + چھٹیوں کی فہرست */
@@ -3361,10 +3388,12 @@
     wireFestivals();
     var isOwner = session.role === "owner";
     if ($("hoursNote")) $("hoursNote").innerHTML = isOwner
-      ? "ڈویلپر کے لیے تبدیلی <strong>فوراً لائیو</strong> ہوگی۔"
-      : "آپ کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔ (ہنگامی تصویر فوری لائیو ہے)";
-    if ($("hoursSaveBtn")) $("hoursSaveBtn").textContent = isOwner ? "✅ فوراً محفوظ کریں (لائیو)" : "📤 درخواست جمع کریں (اپروول کے لیے)";
+      ? (en ? "For developer, changes will go <strong>live immediately</strong>." : "ڈویلپر کے لیے تبدیلی <strong>فوراً لائیو</strong> ہوگی۔")
+      : (en ? "Your change will go live after <strong>Developer approval</strong>. (Emergency photo is live immediately)" : "آپ کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔ (ہنگامی تصویر فوری لائیو ہے)");
+    if ($("hoursSaveBtn")) $("hoursSaveBtn").textContent = isOwner ? (en ? "✅ Save Now (Live)" : "✅ فوراً محفوظ کریں (لائیو)") : (en ? "📤 Submit Request (For Approval)" : "📤 درخواست جمع کریں (اپروول کے لیے)");
     openModal("staffModal");
+    applyDataLang($("staffModal"));
+    if (window.UES_applyLanguage) window.UES_applyLanguage();
   }
 
   function fillProductSelect() {
@@ -3462,10 +3491,12 @@
   var festivals = [];
 
   function festivalChipsHTML(attr) {
-    if (!festivals.length) return '<span class="form-note">کوئی چھٹی منتخب نہیں۔</span>';
+    if (!festivals.length) return '<span class="form-note">' + (isEN()
+      ? "No holiday selected."
+      : "کوئی چھٹی منتخب نہیں۔") + '</span>';
     return festivals.map(function (d, i) {
       return '<span class="festival-chip">' + esc(d) +
-        ' <button type="button" data-' + attr + '="' + i + '" aria-label="حذف">✕</button></span>';
+        ' <button type="button" data-' + attr + '="' + i + '" aria-label="' + (isEN() ? "Delete" : "حذف") + '">✕</button></span>';
     }).join("");
   }
 
@@ -3573,12 +3604,48 @@
   }
 
   /* ========================= Owner dashboard ========================= */
+  /* data-en / data-ur والے ٹیکسٹ زبان کے مطابق دکھائیں */
+  function applyDataLang(root) {
+    try {
+      var scope = root && root.querySelectorAll ? root : document;
+      var en = isEN();
+      var els = scope.querySelectorAll("[data-en]");
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var ur = el.getAttribute("data-ur");
+        if (ur === null) continue;
+        var next = en ? el.getAttribute("data-en") : ur;
+        var hasCtrl = el.querySelector("input,select,textarea,button,a,img,canvas,video");
+        if (!hasCtrl) {
+          /* صاف ٹیکسٹ عنصر — مکمل innerHTML بدل دیں (strong وغیرہ data-en میں موجود ہوتے ہیں) */
+          if (el.innerHTML !== next) el.innerHTML = next;
+        } else {
+          /* فارم کنٹرول والے لیبل — صرف براہِ راست ٹیکسٹ نوڈ بدلیں تاکہ input/select برقرار رہیں */
+          var kids = el.childNodes, textNodes = [];
+          for (var k = 0; k < kids.length; k++) {
+            if (kids[k].nodeType === 3 && /\S/.test(kids[k].nodeValue)) textNodes.push(kids[k]);
+          }
+          if (textNodes.length === 1) {
+            var t = textNodes[0].nodeValue;
+            var lead = (t.match(/^\s*/) || [""])[0];
+            var trail = (t.match(/\s*$/) || [""])[0];
+            var val = lead + String(next).trim() + trail;
+            if (textNodes[0].nodeValue !== val) textNodes[0].nodeValue = val;
+          } else if (textNodes.length === 0 && el.firstChild && el.firstChild.nodeType === 3) {
+            el.firstChild.nodeValue = String(next);
+          }
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   function openOwnerDashboard() {
     renderOwnerStats();
     renderPending();
     renderBackups();
     renderBugs();
     drawTrafficChart("daily");
+    applyDataLang($("ownerModal"));
     openModal("ownerModal");
   }
 
@@ -3738,10 +3805,11 @@
   /* ========================= Traffic chart (canvas) ========================= */
   var chartRange = "daily";
 
-  function drawTrafficChart(range) {
-    chartRange = range || chartRange;
-    var canvas = $("trafficChart");
+  function drawTrafficChart(range, canvasId) {
+    var canvas = $(canvasId || "trafficChart");
     if (!canvas || !canvas.getContext) return;
+    if (range) canvas._range = range;
+    chartRange = canvas._range || range || "daily";
     var ctx = canvas.getContext("2d");
     var traffic = lsGet(LS_TRAFFIC, {});
     var labels = [];
@@ -3766,7 +3834,7 @@
           total += traffic[key] || 0;
           if (d === 0) weekLabel = String(day.getDate()).padStart(2, "0") + "/" + String(day.getMonth() + 1).padStart(2, "0");
         }
-        labels.push("ہ" + (8 - w) + " (" + weekLabel + ")");
+        labels.push((isEN() ? "W" : "ہ") + (8 - w) + " (" + weekLabel + ")");
         values.push(total);
       }
       labels.reverse();
@@ -3797,75 +3865,142 @@
 
     var W = canvas.width;
     var H = canvas.height;
-    var padTop = 30, padBottom = 40, padRight = 20, padLeft = 20;
+    var padTop = 50, padBottom = 44, padRight = 22, padLeft = 50;
     var chartH = H - padTop - padBottom;
     var chartW = W - padRight - padLeft;
-    var maxVal = Math.max.apply(null, values.concat([5]));
+
+    /* گنتی صاف/خوبصورت (1223 → 1250 جیسے گھرے ہوئے اعداد) */
+    function niceStep(x) {
+      if (!isFinite(x) || x <= 0) return 1;
+      var exp = Math.pow(10, Math.floor(Math.log10(x)));
+      var f = x / exp;
+      var nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
+      return nice * exp;
+    }
+    function roundRectPath(c, x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h / 2));
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+    function roundTopRect(c, x, y, w, h, r) {
+      r = Math.max(0, Math.min(r, w / 2, h));
+      c.beginPath();
+      c.moveTo(x, y + h);
+      c.lineTo(x, y + r);
+      c.arcTo(x, y, x + r, y, r);
+      c.lineTo(x + w - r, y);
+      c.arcTo(x + w, y, x + w, y + r, r);
+      c.lineTo(x + w, y + h);
+      c.closePath();
+    }
+
+    var rawMax = Math.max.apply(null, values.concat([0]));
+    var tickStep = niceStep(rawMax / 5);
+    var maxVal = Math.max(tickStep * 5, tickStep);
+    var ticks = 5;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, W, H);
 
-    // grid lines
-    ctx.strokeStyle = "#e3e7f0";
+    /* ہلکا پینل پس منظر + بارڈر */
+    ctx.fillStyle = "#fbfcff";
+    roundRectPath(ctx, 1, 1, W - 2, H - 2, 10);
+    ctx.fill();
+    ctx.strokeStyle = "#e7ecf7";
     ctx.lineWidth = 1;
-    ctx.fillStyle = "#5c647f";
-    ctx.font = "11px Poppins, sans-serif";
-    ctx.textAlign = "left";
-    for (var g = 0; g <= 4; g++) {
-      var y = padTop + (chartH / 4) * g;
+    ctx.stroke();
+
+    /* افقی گرڈ + بائیں طرف گنتی */
+    for (var g = 0; g <= ticks; g++) {
+      var gy = padTop + (chartH / ticks) * g;
+      ctx.strokeStyle = (g === ticks) ? "#c9d2e6" : "#e8ecf5";
+      ctx.lineWidth = (g === ticks) ? 1.4 : 1;
+      ctx.setLineDash(g === ticks ? [] : [4, 4]);
       ctx.beginPath();
-      ctx.moveTo(padRight, y);
-      ctx.lineTo(W - padLeft, y);
+      ctx.moveTo(padLeft, gy);
+      ctx.lineTo(W - padRight, gy);
       ctx.stroke();
-      var val = Math.round(maxVal - (maxVal / 4) * g);
-      ctx.fillText(String(val), 4, y + 4);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#8a93ad";
+      ctx.font = "10px Poppins, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(String(Math.round(maxVal - tickStep * g)), padLeft - 8, gy + 3.5);
     }
 
     var barCount = values.length;
-    var slot = chartW / barCount;
-    var barW = Math.min(slot * 0.6, 44);
+    var slot = chartW / Math.max(barCount, 1);
+    var barW = Math.max(Math.min(slot * 0.58, 42), 8);
+    var maxIdx = values.indexOf(Math.max.apply(null, values));
 
     values.forEach(function (v, i) {
       var barH = maxVal > 0 ? (v / maxVal) * chartH : 0;
-      var x = padRight + slot * i + (slot - barW) / 2;
+      var x = padLeft + slot * i + (slot - barW) / 2;
       var y = padTop + chartH - barH;
 
-      var grad = ctx.createLinearGradient(0, y, 0, padTop + chartH);
-      grad.addColorStop(0, "#ffb300");
-      grad.addColorStop(1, "#1e5bd6");
+      /* نیچے نیلا ← اوپر سنہری برانڈ گرڈیئنٹ */
+      var grad = ctx.createLinearGradient(0, padTop + chartH, 0, y);
+      grad.addColorStop(0, "#1e5bd6");
+      grad.addColorStop(1, "#ffb300");
       ctx.fillStyle = grad;
-      ctx.beginPath();
-      if (ctx.roundRect) {
-        ctx.roundRect(x, y, barW, Math.max(barH, 2), 5);
-      } else {
-        ctx.rect(x, y, barW, Math.max(barH, 2));
+      if (i === maxIdx && barH > 6) {
+        ctx.save();
+        ctx.shadowColor = "rgba(255,179,0,.45)";
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetY = 3;
       }
+      roundTopRect(ctx, x, y, barW, Math.max(barH, 4), Math.min(7, barW / 2));
       ctx.fill();
+      if (i === maxIdx && barH > 6) ctx.restore();
 
-      // value on top
-      ctx.fillStyle = "#0d1b3e";
-      ctx.font = "bold 11px Poppins, sans-serif";
-      ctx.textAlign = "center";
-      if (v > 0) ctx.fillText(String(v), x + barW / 2, y - 5);
+      /* اوپر شمار — ہمیشہ پینل کے اندر، عنوان سے کبھی نہ ملے */
+      var lx = x + barW / 2;
+      if (v > 0) {
+        var label = String(v);
+        ctx.font = (i === maxIdx ? "bold 11px" : "10px") + " Poppins, sans-serif";
+        var tw = ctx.measureText(label).width;
+        var ly = Math.max(y - 8, padTop + 15);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        roundRectPath(ctx, lx - tw / 2 - 5, ly - 10, tw + 10, 15, 7.5);
+        ctx.fill();
+        ctx.strokeStyle = "#e3e8f4";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#0d1b3e";
+        ctx.fillText(label, lx, ly + 1);
+      }
 
-      // label under bar
+      /* نیچے تاریخ / دن */
       ctx.fillStyle = "#5c647f";
-      ctx.font = "10px Poppins, sans-serif";
-      ctx.fillText(labels[i], x + barW / 2, H - 16);
+      ctx.font = (barCount > 10 ? "9px" : "10px") + " Poppins, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(labels[i], lx, H - padBottom + 20);
     });
 
-    // title
-    ctx.fillStyle = "#0d1b3e";
-    ctx.font = "bold 13px Poppins, sans-serif";
-    ctx.textAlign = "center";
-    var titles = {
+    /* عنوان — سب سے اوپر، بار اور شمار سے مکمل الگ */
+    var titles = isEN() ? {
+      daily: "Daily Visitors (14 days)",
+      weekly: "Weekly Visitors (8 weeks)",
+      monthly: "Monthly Visitors (12 months)",
+      yearly: "Yearly Visitors (5 years)"
+    } : {
       daily: "روزانہ زائرین (14 دن)",
       weekly: "ہفتہ وار زائرین (8 ہفتے)",
       monthly: "ماہانہ زائرین (12 ماہ)",
       yearly: "سالانہ زائرین (5 سال)"
     };
-    ctx.fillText(titles[chartRange] || titles.daily, W / 2, 16);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0d1b3e";
+    ctx.font = "bold 14px Poppins, sans-serif";
+    ctx.fillText(titles[chartRange] || titles.daily, W / 2, 21);
+    /* عنوان کے نیچے چھوٹی سنہری لکیر */
+    ctx.fillStyle = "#ffb300";
+    roundRectPath(ctx, W / 2 - 26, 28, 52, 4, 2);
+    ctx.fill();
   }
 
   /* ========================= Logo ========================= */
@@ -4010,6 +4145,7 @@
     fillSettingsForm();
     wireFestivals();
     openModal("settingsModal");
+    if (window.UES_applyLanguage) window.UES_applyLanguage();
   }
 
   function saveSettingsFromForm() {
@@ -4307,6 +4443,9 @@
         btn.classList.add("active");
         $("tab-" + btn.getAttribute("data-tab")).classList.add("active");
         if (btn.getAttribute("data-tab") === "myReqs") renderMyRequests();
+        if (btn.getAttribute("data-tab") === "chartTab") {
+          try { drawTrafficChart("daily", "visitorChart"); } catch (e) {}
+        }
       });
     });
 
@@ -4849,12 +4988,14 @@
       if (r) rejectRequest(r.getAttribute("data-reject"));
     });
 
-    /* Owner: chart range */
+    /* چارٹ range (owner + visitor دونوں) — ہر chart-controls گروپ الگ */
     document.querySelectorAll("[data-range]").forEach(function (btn) {
       on(btn, "click", function () {
-        document.querySelectorAll("[data-range]").forEach(function (b) { b.classList.remove("active"); });
+        var group = btn.closest(".chart-controls");
+        if (group) group.querySelectorAll("[data-range]").forEach(function (b) { b.classList.remove("active"); });
         btn.classList.add("active");
-        drawTrafficChart(btn.getAttribute("data-range"));
+        var cid = btn.closest("#visitorChartBox") ? "visitorChart" : "trafficChart";
+        drawTrafficChart(btn.getAttribute("data-range"), cid);
       });
     });
 
@@ -5472,7 +5613,26 @@
       updateOccNav();
       renderFestivalList();
       renderAllProducts(); /* پٹیاں/تاریخ/ریعائت نئی زبان میں درست لکھی جائیں */
+      renderElectricians();
       applyPolicyIcons();
+      try { renderMyRequests(); } catch (err) {}
+      try { renderPending(); } catch (err) {}
+      try { renderOwnerStats(); } catch (err) {}
+      try { renderBackups(); } catch (err) {}
+      try { renderBugs(); } catch (err) {}
+      applyDataLang(document);
+      try { renderFestivalList(); } catch (err) {}
+      if ($("ownerModal") && !$("ownerModal").hidden) {
+        try { drawTrafficChart(); } catch (err) {}
+      }
+      if ($("staffModal") && !$("staffModal").hidden) {
+        try { drawTrafficChart(null, "visitorChart"); } catch (err) {}
+      }
+      var session = getSession();
+      if (session && $("staffModal") && !$("staffModal").hidden) {
+        try { openStaffPanel(session); } catch (err) {}
+      }
+      if (window.UES_applyLanguage) window.UES_applyLanguage();
     });
   }
 

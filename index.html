@@ -491,73 +491,87 @@
       <button type="button" class="close-btn modal-close" data-close="staffModal" aria-label="بند کریں">✕</button>
       <div class="modal-head">
         <h3 id="staffTitle">انتظامیہ پینل</h3>
-        <p>چیف ایگزیکیوٹو اور مینیجر یہاں <strong>متن</strong> اور <strong>تصویر</strong> کی تبدیلی کی <strong>درخواست</strong> بھیج سکتے ہیں، اور <strong>دکان کے اوقات</strong> فوراً تبدیل کر سکتے ہیں۔</p>
+        <p data-ur="چیف ایگزیکیوٹو اور مینیجر یہاں <strong>متن</strong> اور <strong>تصویر</strong> کی تبدیلی کی <strong>درخواست</strong> بھیج سکتے ہیں، اور <strong>دکان کے اوقات</strong> فوراً تبدیل کر سکتے ہیں۔" data-en="Chief Executive and Manager can send <strong>text</strong> and <strong>image</strong> change <strong>requests</strong> here, and can change <strong>shop hours</strong> instantly.">چیف ایگزیکیوٹو اور مینیجر یہاں <strong>متن</strong> اور <strong>تصویر</strong> کی تبدیلی کی <strong>درخواست</strong> بھیج سکتے ہیں، اور <strong>دکان کے اوقات</strong> فوراً تبدیل کر سکتے ہیں۔</p>
       </div>
 
       <div class="staff-tabs">
-        <button type="button" class="tab-btn active" data-tab="changeReq">متن / تصویر</button>
-        <button type="button" class="tab-btn" data-tab="hoursTab">🕐 دکان کے اوقات</button>
-        <button type="button" class="tab-btn" data-tab="myReqs">میری درخواستیں</button>
+        <button type="button" class="tab-btn active" data-tab="changeReq" data-ur="متن / تصویر" data-en="Text / Image">متن / تصویر</button>
+        <button type="button" class="tab-btn" data-tab="hoursTab" data-ur="🕐 دکان کے اوقات" data-en="🕐 Shop Hours">🕐 دکان کے اوقات</button>
+        <button type="button" class="tab-btn" data-tab="myReqs" data-ur="میری درخواستیں" data-en="My Requests">میری درخواستیں</button>
+        <button type="button" class="tab-btn" data-tab="chartTab" data-ur="📊 ویزیٹر چارٹ" data-en="📊 Visitors Chart">📊 ویزیٹر چارٹ</button>
       </div>
 
       <div class="tab-pane active" id="tab-changeReq">
         <form id="changeForm">
-          <label>
+          <label data-ur="پروڈکٹ منتخب کریں" data-en="Select product">
             پروڈکٹ منتخب کریں
             <select id="changeProduct" required></select>
           </label>
-          <label>
+          <label data-ur="کیا تبدیلی کرنی ہے؟" data-en="What change do you want to make?">
             کیا تبدیلی کرنی ہے؟
             <select id="changeField" required>
-              <option value="name">متن (پروڈکٹ کا نام)</option>
-              <option value="image">تصویر</option>
+              <option value="name" data-ur="متن (پروڈکٹ کا نام)" data-en="Text (product name)">متن (پروڈکٹ کا نام)</option>
+              <option value="image" data-ur="تصویر" data-en="Image">تصویر</option>
             </select>
           </label>
-          <label>
+          <label data-ur="نیا متن / تصویر کا لنک" data-en="New text / image link">
             نیا متن / تصویر کا لنک
             <input type="text" id="changeValue" required placeholder="نیا متن یا تصویر کا لنک یہاں لکھیں">
           </label>
-          <button type="submit" class="btn btn-primary btn-block">درخواست جمع کریں (پینڈنگ اپروول)</button>
+          <button type="submit" class="btn btn-primary btn-block" data-ur="درخواست جمع کریں (پینڈنگ اپروول)" data-en="Submit Request (Pending Approval)">درخواست جمع کریں (پینڈنگ اپروول)</button>
         </form>
       </div>
 
       <div class="tab-pane" id="tab-hoursTab">
-        <p class="form-note" id="hoursNote">ڈویلپر کے لیے تبدیلی فوراً لائیو ہوگی۔ CEO/Manager کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔</p>
+        <p class="form-note" id="hoursNote" data-ur="ڈویلپر کے لیے تبدیلی فوراً لائیو ہوگی۔ CEO/Manager کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔" data-en="For the Developer, changes go live instantly. CEO/Manager changes go live after <strong>Developer approval</strong>.">ڈویلپر کے لیے تبدیلی فوراً لائیو ہوگی۔ CEO/Manager کی تبدیلی <strong>ڈویلپر اپروول</strong> کے بعد لائیو ہوگی۔</p>
         <form id="hoursForm">
-          <label>
+          <label data-ur="کھلنے کا وقت" data-en="Opening time">
             کھلنے کا وقت
             <input type="text" id="hoursOpen" placeholder="صبح 9:00" required>
           </label>
-          <label>
+          <label data-ur="بند ہونے کا وقت" data-en="Closing time">
             بند ہونے کا وقت
             <input type="text" id="hoursClose" placeholder="رات 10:00" required>
           </label>
-          <label class="check-label">
+          <label class="check-label" data-ur="کسی موقع / چھٹی کے باعث دکان بند رہے گی" data-en="Shop will stay closed on a special occasion / holiday">
             <input type="checkbox" id="hoursClosed">
             کسی موقع / چھٹی کے باعث دکان بند رہے گی
           </label>
-          <label>
+          <label data-ur="بند ہونے کی اطلاع (نوٹس)" data-en="Closure notice (notice)">
             بند ہونے کی اطلاع (نوٹس)
             <input type="text" id="hoursNotice" placeholder="مثلاً: یومِ تریاقوم پر دکان بند رہے گی">
           </label>
-          <label>
+          <label data-ur="اہم ہدایات (ہیرو میں فوراً لائیو — خالی کرنے پر خودکار چھپ جائے گی)" data-en="Important instructions (live in hero immediately — auto-hidden when cleared)">
             اہم ہدایات (ہیرو میں فوراً لائیو — خالی کرنے پر خودکار چھپ جائے گی)
             <input type="text" id="hoursHeroNotice" placeholder="مثلاً: آج سامان کی ڈلیوری نہیں ہوگی">
           </label>
           <fieldset class="festival-set">
-            <legend>چھٹیوں / تہواروں کے دن منتخب کریں</legend>
-            <label>تاریخ منتخب کریں
+            <legend data-ur="چھٹیوں / تہواروں کے دن منتخب کریں" data-en="Select holidays / festival days">چھٹیوں / تہواروں کے دن منتخب کریں</legend>
+            <label data-ur="تاریخ منتخب کریں" data-en="Select date">تاریخ منتخب کریں
               <input type="date" id="festivalDate">
             </label>
-            <button type="button" class="btn btn-outline" id="festivalAdd">➕ یہ دن شامل کریں</button>
+            <button type="button" class="btn btn-outline" id="festivalAdd" data-ur="➕ یہ دن شامل کریں" data-en="➕ Add this day">➕ یہ دن شامل کریں</button>
             <div id="festivalList" class="festival-list"></div>
           </fieldset>
-          <button type="submit" class="btn btn-primary btn-block" id="hoursSaveBtn">✅ محفوظ کریں</button>
+          <button type="submit" class="btn btn-primary btn-block" id="hoursSaveBtn" data-ur="✅ محفوظ کریں" data-en="✅ Save">✅ محفوظ کریں</button>
         </form>
       </div>
 
       <div class="tab-pane" id="tab-myReqs">
         <div id="myReqList" class="req-list"></div>
+      </div>
+
+      <div class="tab-pane" id="tab-chartTab">
+        <p class="form-note" data-ur="گاہکوں کی وزٹس کا چارٹ — روزانہ، ہفتہ وار، ماہانہ اور سالانہ۔" data-en="Customer visits chart — daily, weekly, monthly and yearly.">گاہکوں کی وزٹس کا چارٹ — روزانہ، ہفتہ وار، ماہانہ اور سالانہ۔</p>
+        <div class="owner-section" id="visitorChartBox">
+          <div class="chart-controls">
+            <button type="button" class="chip active" data-range="daily" data-ur="روزانہ (14 دن)" data-en="Daily (14 days)">روزانہ (14 دن)</button>
+            <button type="button" class="chip" data-range="weekly" data-ur="ہفتہ وار (8 ہفتے)" data-en="Weekly (8 weeks)">ہفتہ وار (8 ہفتے)</button>
+            <button type="button" class="chip" data-range="monthly" data-ur="ماہانہ (12 ماہ)" data-en="Monthly (12 months)">ماہانہ (12 ماہ)</button>
+            <button type="button" class="chip" data-range="yearly" data-ur="سالانہ (5 سال)" data-en="Yearly (5 years)">سالانہ (5 سال)</button>
+          </div>
+          <canvas id="visitorChart" width="700" height="260"></canvas>
+        </div>
       </div>
 
       <div class="modal-foot">
@@ -571,61 +585,61 @@
     <div class="modal-card modal-wide">
       <button type="button" class="close-btn modal-close" data-close="ownerModal" aria-label="بند کریں">✕</button>
       <div class="modal-head">
-        <h3>اونر / سپر ایڈمن ڈیش بورڈ</h3>
-        <p>پینڈنگ درخواستیں منظوری یا مسترد کریں، ٹریفک چارٹ دیکھیں اور لوگو تبدیل کریں۔</p>
+        <h3 data-ur="اونر / سپر ایڈمن ڈیش بورڈ" data-en="Owner / Super Admin Dashboard">اونر / سپر ایڈمن ڈیش بورڈ</h3>
+        <p data-ur="پینڈنگ درخواستیں منظوری یا مسترد کریں، ٹریفک چارٹ دیکھیں اور لوگو تبدیل کریں۔" data-en="Approve or reject pending requests, view the traffic chart, and change the logo.">پینڈنگ درخواستیں منظوری یا مسترد کریں، ٹریفک چارٹ دیکھیں اور لوگو تبدیل کریں۔</p>
       </div>
 
       <div class="owner-stats" id="ownerStats"></div>
 
       <div class="owner-section">
-        <h4>📊 ٹریفک چارٹ</h4>
+        <h4 data-ur="📊 ٹریفک چارٹ" data-en="📊 Traffic Chart">📊 ٹریفک چارٹ</h4>
         <div class="chart-controls">
-          <button type="button" class="chip active" data-range="daily">روزانہ (14 دن)</button>
-          <button type="button" class="chip" data-range="weekly">ہفتہ وار (8 ہفتے)</button>
-          <button type="button" class="chip" data-range="monthly">ماہانہ (12 ماہ)</button>
-          <button type="button" class="chip" data-range="yearly">سالانہ (5 سال)</button>
+          <button type="button" class="chip active" data-range="daily" data-ur="روزانہ (14 دن)" data-en="Daily (14 days)">روزانہ (14 دن)</button>
+          <button type="button" class="chip" data-range="weekly" data-ur="ہفتہ وار (8 ہفتے)" data-en="Weekly (8 weeks)">ہفتہ وار (8 ہفتے)</button>
+          <button type="button" class="chip" data-range="monthly" data-ur="ماہانہ (12 ماہ)" data-en="Monthly (12 months)">ماہانہ (12 ماہ)</button>
+          <button type="button" class="chip" data-range="yearly" data-ur="سالانہ (5 سال)" data-en="Yearly (5 years)">سالانہ (5 سال)</button>
         </div>
         <canvas id="trafficChart" width="700" height="260"></canvas>
       </div>
 
       <div class="owner-section">
-        <h4>⚙️ مکمل سیٹنگز</h4>
-        <p class="req-detail">ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ، دکان کے اوقات — سب کچھ یہاں سے تبدیل کریں۔</p>
-        <button type="button" class="btn btn-primary" id="openSettings">⚙️ سیٹنگز کھولیں</button>
-        <button type="button" class="btn btn-outline" id="startEditMode2">✏️ صفحے پر ایڈٹ موڈ</button>
+        <h4 data-ur="⚙️ مکمل سیٹنگز" data-en="⚙️ Full Settings">⚙️ مکمل سیٹنگز</h4>
+        <p class="req-detail" data-ur="ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ، دکان کے اوقات — سب کچھ یہاں سے تبدیل کریں۔" data-en="Text, password, price, number, color, card, shop hours — change everything from here.">ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ، دکان کے اوقات — سب کچھ یہاں سے تبدیل کریں۔</p>
+        <button type="button" class="btn btn-primary" id="openSettings" data-ur="⚙️ سیٹنگز کھولیں" data-en="⚙️ Open Settings">⚙️ سیٹنگز کھولیں</button>
+        <button type="button" class="btn btn-outline" id="startEditMode2" data-ur="✏️ صفحے پر ایڈٹ موڈ" data-en="✏️ Page Edit Mode">✏️ صفحے پر ایڈٹ موڈ</button>
       </div>
 
       <div class="owner-section">
-        <h4>⏳ پینڈنگ اپروول درخواستیں</h4>
-        <p class="req-detail">چیف ایگزیکیوٹو یا مینیجر کی ہر تبدیلی (متن / تصویر) یہاں نظرِ ثانی کے لیے آتی ہے — ایک کلک سے منظور کریں تو وہ گاہکوں کو لائیو نظر آ جائے گی۔</p>
+        <h4 data-ur="⏳ پینڈنگ اپروول درخواستیں" data-en="⏳ Pending Approval Requests">⏳ پینڈنگ اپروول درخواستیں</h4>
+        <p class="req-detail" data-ur="چیف ایگزیکیوٹو یا مینیجر کی ہر تبدیلی (متن / تصویر) یہاں نظرِ ثانی کے لیے آتی ہے — ایک کلک سے منظور کریں تو وہ گاہکوں کو لائیو نظر آ جائے گی۔" data-en="Every CEO or Manager change (text / image) comes here for review — approve with one click and it goes live for customers.">چیف ایگزیکیوٹو یا مینیجر کی ہر تبدیلی (متن / تصویر) یہاں نظرِ ثانی کے لیے آتی ہے — ایک کلک سے منظور کریں تو وہ گاہکوں کو لائیو نظر آ جائے گی۔</p>
         <div id="pendingList" class="req-list"></div>
       </div>
 
       <div class="owner-section">
-        <h4>💾 خودکار بیک اپ</h4>
-        <p class="req-detail">ہر منظور شدہ تبدیلی کا خودکار ریکارڈ (بیک اپ فائل) تیار ہوتا ہے — ڈاؤن لوڈ کر کے محفوظ رکھیں۔</p>
+        <h4 data-ur="💾 خودکار بیک اپ" data-en="💾 Auto Backup">💾 خودکار بیک اپ</h4>
+        <p class="req-detail" data-ur="ہر منظور شدہ تبدیلی کا خودکار ریکارڈ (بیک اپ فائل) تیار ہوتا ہے — ڈاؤن لوڈ کر کے محفوظ رکھیں۔" data-en="An automatic backup record is created for every approved change — download and keep it safe.">ہر منظور شدہ تبدیلی کا خودکار ریکارڈ (بیک اپ فائل) تیار ہوتا ہے — ڈاؤن لوڈ کر کے محفوظ رکھیں۔</p>
         <div id="backupList" class="req-list"></div>
-        <button type="button" class="btn btn-primary" id="backupDownload">⬇️ بیک اپ فائل ڈاؤن لوڈ کریں</button>
+        <button type="button" class="btn btn-primary" id="backupDownload" data-ur="⬇️ بیک اپ فائل ڈاؤن لوڈ کریں" data-en="⬇️ Download Backup File">⬇️ بیک اپ فائل ڈاؤن لوڈ کریں</button>
       </div>
 
       <div class="owner-section">
-        <h4>🐞 باگ نوٹیفکیشنز</h4>
-        <p class="req-detail">ویب سائٹ میں آنے والے کسی بھی ایرر یا مسئلے کی فوری اطلاع یہاں ملتی ہے تاکہ وہ جلد حل کیا جا سکے۔</p>
+        <h4 data-ur="🐞 باگ نوٹیفکیشنز" data-en="🐞 Bug Notifications">🐞 باگ نوٹیفکیشنز</h4>
+        <p class="req-detail" data-ur="ویب سائٹ میں آنے والے کسی بھی ایرر یا مسئلے کی فوری اطلاع یہاں ملتی ہے تاکہ وہ جلد حل کیا جا سکے۔" data-en="Any website error or issue is reported here immediately so it can be fixed quickly.">ویب سائٹ میں آنے والے کسی بھی ایرر یا مسئلے کی فوری اطلاع یہاں ملتی ہے تاکہ وہ جلد حل کیا جا سکے۔</p>
         <div id="bugList" class="req-list"></div>
       </div>
 
       <div class="owner-section">
-        <h4>🖼️ لوگو تبدیل کریں</h4>
+        <h4 data-ur="🖼️ لوگو تبدیل کریں" data-en="🖼️ Change Logo">🖼️ لوگو تبدیل کریں</h4>
         <form id="logoForm" class="logo-form">
           <input type="file" id="logoFile" accept="image/*">
-          <button type="submit" class="btn btn-primary">لوگو محفوظ کریں</button>
-          <button type="button" class="btn btn-outline" id="logoEdit">🎨 موجودہ لوگو ایڈٹ کریں</button>
-          <button type="button" class="btn btn-outline" id="logoReset">ڈیفالٹ لوگو بحال کریں</button>
+          <button type="submit" class="btn btn-primary" data-ur="لوگو محفوظ کریں" data-en="Save Logo">لوگو محفوظ کریں</button>
+          <button type="button" class="btn btn-outline" id="logoEdit" data-ur="🎨 موجودہ لوگو ایڈٹ کریں" data-en="🎨 Edit Current Logo">🎨 موجودہ لوگو ایڈٹ کریں</button>
+          <button type="button" class="btn btn-outline" id="logoReset" data-ur="ڈیفالٹ لوگو بحال کریں" data-en="Reset Default Logo">ڈیفالٹ لوگو بحال کریں</button>
         </form>
       </div>
 
       <div class="modal-foot">
-        <button type="button" class="btn btn-outline" id="ownerLogout">لاگ آؤٹ</button>
+        <button type="button" class="btn btn-outline" id="ownerLogout" data-ur="لاگ آؤٹ" data-en="Logout">لاگ آؤٹ</button>
       </div>
     </div>
   </div>

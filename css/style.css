@@ -1552,6 +1552,11 @@ form .dp-group input[type="range"] { width: 100%; }
 .owner-section h4 { color: var(--navy); margin-bottom: 12px; font-family: var(--font-urdu); }
 .chart-controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
 #trafficChart { width: 100%; height: auto; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+/* انتظامیہ (CEO/Manager) کا ویزیٹر چارٹ */
+#visitorChartBox { margin-top: 10px; padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+#visitorChartBox .chart-controls { margin-bottom: 14px; }
+#visitorChart { width: 100%; height: auto; display: block; background: transparent; border: 0; border-radius: 8px; }
+#tab-chartTab .form-note { margin: 0 0 6px; opacity: .85; }
 .logo-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .logo-form input[type="file"] { flex: 1; min-width: 200px; }
 
