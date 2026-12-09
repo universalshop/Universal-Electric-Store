@@ -546,6 +546,7 @@ const EN_DICT = {
   "حسن رضا": "Hassan Raza",
   /* ---- انتظامیہ پینل کے پلیس ہولڈرز ---- */
   "نیا متن یا تصویر کا لنک یہاں لکھیں": "Enter new text or image link here",
+  "صارف نام لکھیں": "Enter username",
   "صبح 9:00": "9:00 AM",
   "رات 10:00": "10:00 PM",
   "مثلاً: یومِ تریاقوم پر دکان بند رہے گی": "e.g. Shop will stay closed on Eid",
@@ -667,6 +668,7 @@ const WORD_DICT = {
   "مہارت": "Skill",
   "دکان": "Shop",
   "نام": "Name",
+  "لکھیں": "enter",
   "قیمت": "Price",
   "تصویر": "Image",
   "رابطہ": "Contact",
