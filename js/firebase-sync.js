@@ -1,4 +1,4 @@
-﻿// =========================================================
+// =========================================================
 // UNIVERSAL ELECTRIC STORE - COMPLETE JS & FIREBASE SYNC
 // Replace the entire contents of js/firebase-sync.js with this.
 // =========================================================
@@ -925,16 +925,24 @@ function applyLanguage(lang) {
     /* رعائت/قیمت کے نشانات ہمیشہ "٪13" تھیں — ترجمہ انہیں نہ بدلے (انگلش میں بھی ٪ ہی رہے) */
     if (parent.classList && (parent.classList.contains("product-disc") ||
         parent.id === "editDiscount" || parent.id === "spDiscount")) continue;
-    /* اونر/ایڈیٹر کے تبدیل کردہ متن کو نیا اردو ماڈل سمجھیں تاکہ انگلش میں بھی خودکار طریقے سے منتقل ہو */
-    if (node._origUr && node.nodeValue !== node._origUr && node.nodeValue !== (node._lastEn || "\u0000")) {
-      node._origUr = node.nodeValue;
+    var cur = node.nodeValue;
+    var hasUrdu = /[\u0600-\u06FF]/.test(cur);
+    /* only Urdu text is kept as the original Urdu copy - English text never becomes _origUr
+       (this was the bug that let English words reappear in Urdu mode) */
+    if (hasUrdu) {
+      if (!node._origUr || (cur !== node._origUr && cur !== (node._lastEn || " "))) {
+        node._origUr = cur;
+      }
+    } else if (!node._origUr) {
+      continue;
     }
-    if (!node._origUr) node._origUr = node.nodeValue;
 
     if (lang === "en") {
-      node.nodeValue = translateToEnglish(node._origUr);
-      node._lastEn = node.nodeValue;
-    } else if (node._origUr) {
+      if (!node._origUr) continue;
+      var tr = translateToEnglish(node._origUr);
+      if (tr !== cur) node.nodeValue = tr;
+      node._lastEn = tr;
+    } else if (node._origUr && node._origUr !== cur) {
       node.nodeValue = node._origUr;
     }
   }
@@ -1056,17 +1064,21 @@ try {
   var _uesLangMo = new MutationObserver(function(muts){
     if (currentLang !== 'en' || _uesLangApplying) return;
     var needs = false;
-    for (var i=0;i<muts.length;i++){ if (muts[i].addedNodes && muts[i].addedNodes.length){ needs=true; break; } if (muts[i].type==='characterData'){ needs=true; break; } }
+    /* صرف نئے شامل شدہ عناصر (childList) پر دوبارہ ترجمہ — characterData نہیں
+       کیونکہ applyLanguage خود characterData بدلتا ہے جس سے لامتناہی لوپ چلتا تھا */
+    for (var i=0;i<muts.length;i++){
+      if (muts[i].addedNodes && muts[i].addedNodes.length){ needs=true; break; }
+    }
     if (needs) {
       clearTimeout(window._uesLangT);
       window._uesLangT = setTimeout(function(){
         /* فائر کے وقت دوبارہ چیک — صرف انگلش موڈ ہو تو ہی انگلش لاگو ہو */
         if (currentLang !== 'en') return;
         try{ _uesLangApplying=true; applyLanguage('en'); _uesLangApplying=false; }catch(e){ _uesLangApplying=false; }
-      }, 80);
+      }, 120);
     }
   });
-  document.addEventListener('DOMContentLoaded', function(){ try{ _uesLangMo.observe(document.body, {childList:true, subtree:true, characterData:true}); }catch(e){} });
+  document.addEventListener('DOMContentLoaded', function(){ try{ _uesLangMo.observe(document.body, {childList:true, subtree:true}); }catch(e){} });
   // wrap applyLanguage to guard — اردو موڈ میں کوئی بھی پرانا/pending انگلش درخواست نہ چلے
   var _origApplyLanguage = applyLanguage;
   applyLanguage = function(lang){

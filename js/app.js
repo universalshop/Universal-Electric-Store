@@ -358,18 +358,25 @@
         if (!vsrc) vsrc = s.emergencyVideo || "";
         prev.innerHTML = vsrc
           ? '<video src="' + esc(vsrc) + '" controls playsinline preload="metadata" style="width:100%;max-height:160px;border-radius:10px;background:#000"></video>'
-          : '<div class="hec-empty">کوئی ویڈیو منتخب نہیں</div>';
+          : '<div class="hec-empty" data-ur="کوئی ویڈیو منتخب نہیں" data-en="No video selected">کوئی ویڈیو منتخب نہیں</div>';
       } else {
         var isrc = emergencyPendingImage || s.emergencyImage || "";
-        prev.innerHTML = isrc ? '<img src="' + esc(isrc) + '" alt="emergency preview">' : '<div class="hec-empty">کوئی تصویر منتخب نہیں</div>';
+        prev.innerHTML = isrc ? '<img src="' + esc(isrc) + '" alt="emergency preview">' : '<div class="hec-empty" data-ur="کوئی تصویر منتخب نہیں" data-en="No image selected">کوئی تصویر منتخب نہیں</div>';
       }
     }
 
     if ($("emergencyNote")) {
       var on = !!s.emergencyEnabled;
-      $("emergencyNote").textContent = on
+      var noteUr = on
         ? ("✅ ہنگامی " + (s.emergencyType === "video" ? "ویڈیو" : "تصویر") + " آن ہے — ویب سائٹ کھلتے ہی دکھے گی۔")
         : "بند ہے — کچھ نہیں دکھے گا۔";
+      var noteEn = on
+        ? ("✅ Emergency " + (s.emergencyType === "video" ? "video" : "image") + " is ON — it shows as soon as the website opens.")
+        : "It is OFF — nothing will show.";
+      var ne = $("emergencyNote");
+      ne.setAttribute("data-ur", noteUr);
+      ne.setAttribute("data-en", noteEn);
+      ne.textContent = isEN() ? noteEn : noteUr;
     }
   }
 
@@ -1640,6 +1647,37 @@
       '" data-imgid="' + esc(id) + '" title="تصویر ایڈٹ کریں (کروپ، روشنی)">🖼️</button>';
   }
 
+  /* ---- انتظامیہ: ہر کارڈ پر سیدھی فوٹو (کیمرہ) + سائز رہنما ---- */
+  /* ہر سیکشن کی کارڈ میڈیا کی بنیادی شکل/سائز — تصویر ایڈ کرتے وقت کاٹی نہ جائے */
+  var CARD_IMG_SIZE = {
+    product: "16:10 — 800×500",
+    dealer: "4:3 — 800×600",
+    occasion: "4:3 — 800×600",
+    electrician: "4:3 — 800×600",
+    category: "1:1 — 500×500"
+  };
+
+  /* کیمرے سے سیدھی فوٹو کھینچیں — موبائل پر پیچھلا کیمرہ کھلتا ہے */
+  function imgCamBtn(target, id) {
+    if (!canEditImages()) return "";
+    return '<button type="button" class="ues-cam-btn" data-camtarget="' + esc(target) +
+      '" data-camid="' + esc(id) + '" title="' + (isEN() ? "Take a live photo (camera)" : "سیدھی فوٹو کھینچیں (کیمرہ)") +
+      '">📷</button>';
+  }
+
+  /* انتظامیہ کو ہر کارڈ پر بتائیں کہ اس سیکشن میں کتنی سائز کی تصویر لگانی ہے */
+  function imgSizeHint(target) {
+    if (!canEditImages()) return "";
+    var s = CARD_IMG_SIZE[target];
+    if (!s) return "";
+    var urTxt = "📐 سائز " + s;
+    var enTxt = "📐 Size " + s;
+    var tipUr = "اس کارڈ کے لیے تجویز کردہ تصویر سائز";
+    var tipEn = "Recommended image size for this card";
+    return '<span class="ues-size-hint" data-ur="' + esc(urTxt) + '" data-en="' + esc(enTxt) +
+      '" title="' + esc(isEN() ? tipEn : tipUr) + '">' + esc(isEN() ? enTxt : urTxt) + '</span>';
+  }
+
   /* ---- ہر کارڈ پر انتظامیہ کنٹرولز: ➕ نیا کارڈ، ✕ مستقل حذف، 👁 چھپائیں/دکھائیں ---- */
   function cardCtrls(type, id, hidden) {
     if (!getSession()) return "";
@@ -1767,6 +1805,7 @@
     return '' +
       '<article class="product-card' + cardHiddenClass(p) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
         '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
+          imgCamBtn("product", p.id) + imgSizeHint("product") +
           cardCtrls("product", p.id, p.hidden) + '</div>' +
         '<div class="product-body">' +
           '<h3 class="product-name">' + esc(p.name) + '</h3>' +
@@ -1994,6 +2033,7 @@
         '" data-occ-open="' + oid + '" role="button" tabindex="0">' +
         '<div class="occ-media">' + media +
           imgEditBtn("occasion", o.id) +
+          imgCamBtn("occasion", o.id) + imgSizeHint("occasion") +
           cardCtrls("occasion", o.id, o.hidden) +
           '<span class="occ-lb-open-hint">🔍 بڑی دیکھیں</span>' +
         '</div>' +
@@ -2222,6 +2262,7 @@
       return '<article class="dlr-card' + cardHiddenClass(d) + '" data-did="' + esc(d.id) + '" data-ordkey="' + esc(d.id) + '">' +
         '<div class="dlr-media">' + media +
           imgEditBtn("dealer", d.id) +
+          imgCamBtn("dealer", d.id) + imgSizeHint("dealer") +
           cardCtrls("dealer", d.id, d.hidden) +
           '<span class="dlr-zoom-hint">بڑی دیکھیں</span>' +
         '</div>' +
@@ -2370,12 +2411,16 @@
             (digits ? '<a class="mini-btn call" href="tel:' + esc(digits.replace(/[^0-9+]/g, "")) + '">📞 کال کریں</a>' : "") +
             (waDigits ? '<a class="mini-btn wa" href="https://wa.me/' + esc(waDigits) + '" target="_blank" rel="noopener">💬 واٹس ایپ</a>' : "") +
           '</div>'
-        ) : (session ? '<div class="elec-contact-hidden">🔒 رابطہ نمبر/بٹن چھپے ہوئے ہیں</div>' : ''));
+        ) : (session ? '<div class="elec-contact-hidden">' + (isEN() ? "🔒 Contact number / buttons are hidden" : "🔒 رابطہ نمبر/بٹن چھپے ہوئے ہیں") + '</div>' : ''));
       var toggleBtn = session
-        ? '<button type="button" class="btn btn-small btn-outline elec-contact-toggle" data-eleccontact="' + esc(w.id) + '">' + (contactHidden ? '👁️ رابطہ دکھائیں' : '🙈 رابطہ چھپائیں') + '</button>'
+        ? '<button type="button" class="btn btn-small btn-outline elec-contact-toggle" data-eleccontact="' + esc(w.id) + '">' +
+          (isEN()
+            ? (contactHidden ? "👁️ Show contact" : "🙈 Hide contact")
+            : (contactHidden ? '👁️ رابطہ دکھائیں' : '🙈 رابطہ چھپائیں')) + '</button>'
         : '';
       return '<article class="elec-card' + cardHiddenClass(w) + '" data-eid="' + esc(w.id) + '" data-ordkey="' + esc(w.id) + '">' +
         '<div class="elec-media">' + media + imgEditBtn("electrician", w.id) +
+          imgCamBtn("electrician", w.id) + imgSizeHint("electrician") +
           cardCtrls("electrician", w.id, w.hidden) + '</div>' +
         '<div class="elec-body">' +
           '<h3 class="elec-name" data-ed="elecn_' + esc(w.id) + '">' + esc(w.name) + '</h3>' +
@@ -2510,7 +2555,7 @@
   }
 
   /* ========================= تصویر ایڈٹ (ہر کارڈ — کروپ، روشنی وغیرہ) ========================= */
-  function startImageEdit(target, id) {
+  function startImageEdit(target, id, presetSrc) {
     var session = getSession();
     if (!session) {
       toast("تصویر ایڈٹ صرف انتظامیہ کے لیے ہے!");
@@ -2635,7 +2680,44 @@
       toast("📤 تصویر کی تبدیلی درخواست جمع — ویب ڈویلپر کی اپروول کے بعد لائیو ہوگی۔");
       if ($("staffModal") && !$("staffModal").hidden) renderMyRequests();
     };
-    openImageEditor({ src: src, title: title, onSave: onSave });
+    openImageEditor({ src: presetSrc || src, title: title, onSave: onSave });
+  }
+
+  /* ---- 📷 کیمرہ: سیدھی فوٹو کھینچ کر اسی کارڈ پر لگائیں (صرف انتظامیہ) ---- */
+  var camTarget = null, camId = null;
+  function openCardCamera(target, id) {
+    if (!canEditImages()) {
+      toast(isEN() ? "Camera is for management only." : "کیمرہ صرف انتظامیہ کے لیے ہے!");
+      return;
+    }
+    var inp = $("camCapture");
+    if (!inp) { toast(isEN() ? "Camera input not available." : "کیمرہ انپٹ دستیاب نہیں۔"); return; }
+    camTarget = target; camId = id;
+    inp.value = "";
+    inp.click();
+  }
+
+  function wireCardCamera() {
+    var inp = $("camCapture");
+    if (!inp) return;
+    on(inp, "change", function () {
+      var f = this.files && this.files[0];
+      if (!f || !camTarget) return;
+      if (f.size > 8 * 1024 * 1024) {
+        toast(isEN() ? "Photo too big (max 8MB) — take a smaller one." : "فوٹو بہت بڑا ہے (زیادہ سے زیادہ 8MB) — چھوٹا فوٹو لیں۔");
+        this.value = ""; return;
+      }
+      var rd = new FileReader();
+      rd.onload = function () {
+        var t = camTarget, i = camId;
+        camTarget = null; camId = null;
+        /* فوٹو ایڈیٹر میں کھولیں تاکہ کروپ/سائز درست ہو کر لگے */
+        startImageEdit(t, i, rd.result);
+      };
+      rd.onerror = function () { toast(isEN() ? "Could not read photo." : "فوٹو پڑھی نہیں جا سکی۔"); };
+      rd.readAsDataURL(f);
+      this.value = "";
+    });
   }
 
   /* ========================= خودکار بیک اپ ========================= */
@@ -2819,6 +2901,7 @@
         return '<div class="category-card" data-cat="' + esc(c.id) + '" data-ordkey="' + esc(c.id) +
           '" role="button" tabindex="0">' +
           icon + imgEditBtn("category", c.id) +
+          imgCamBtn("category", c.id) + imgSizeHint("category") +
           '<span class="cat-name" data-ed="cat' + (i + 1) + '">' + esc(c.name) + '</span>' +
           '</div>';
       }).join("");
@@ -4848,6 +4931,16 @@
       e.stopPropagation();
       startImageEdit(b.getAttribute("data-imgtarget"), b.getAttribute("data-imgid"));
     }, true);
+
+    /* ---- 📷 ہر کارڈ پر کیمرہ → سیدھی فوٹو کھینچ کر لگائیں ---- */
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest("[data-camtarget]");
+      if (!b) return;
+      e.preventDefault();
+      e.stopPropagation();
+      openCardCamera(b.getAttribute("data-camtarget"), b.getAttribute("data-camid"));
+    }, true);
+    wireCardCamera();
 
     /* ---- ہر کارڈ پر ➕ نیا کارڈ / ✕ مستقل حذف / 👁 چھپائیں-دکھائیں ---- */
     document.addEventListener("click", handleCardCtrlClick, true);

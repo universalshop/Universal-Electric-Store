@@ -124,14 +124,14 @@
 
           <!-- ہنگامی تصویر/ویڈیو کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
           <div class="hero-emergency-ctrl" id="heroEmergencyCtrl" hidden>
-            <div class="hec-head">🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)</div>
-            <p class="hec-sub">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔</p>
+            <div class="hec-head" data-ur="🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)" data-en="🚨 Emergency Image / Video (shown before the website opens)">🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)</div>
+            <p class="hec-sub" data-ur="آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔" data-en="When ON, every visitor sees this image or video before the website (one at a time).">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔</p>
             <div class="hec-row">
               <label class="hec-toggle">
                 <input type="checkbox" id="emergencyEnabled">
-                <span>آن / آف</span>
+                <span data-ur="آن / آف" data-en="ON / OFF">آن / آف</span>
               </label>
-              <select id="emergencyType" class="hec-type">
+              <select id="emergencyType" class="hec-type" data-ur='<option value="image">تصویر</option><option value="video">ویڈیو</option>' data-en='<option value="image">Image</option><option value="video">Video</option>'>
                 <option value="image">تصویر</option>
                 <option value="video">ویڈیو</option>
               </select>
@@ -139,26 +139,26 @@
 
             <div class="hec-block" id="emergencyImageBlock">
               <div class="hec-row">
-                <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn">🖼️ تصویر منتخب کریں</button>
+                <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn" data-ur="🖼️ تصویر منتخب کریں" data-en="🖼️ Pick image">🖼️ تصویر منتخب کریں</button>
               </div>
               <input type="file" id="emergencyFile" accept="image/*" hidden>
             </div>
 
             <div class="hec-block" id="emergencyVideoBlock" hidden>
               <div class="hec-row">
-                <button type="button" class="btn btn-small btn-outline" id="emergencyPickVideoBtn">🎬 ویڈیو منتخب کریں</button>
+                <button type="button" class="btn btn-small btn-outline" id="emergencyPickVideoBtn" data-ur="🎬 ویڈیو منتخب کریں" data-en="🎬 Pick video">🎬 ویڈیو منتخب کریں</button>
               </div>
               <input type="file" id="emergencyVideoFile" accept="video/*" hidden>
-              <label class="hec-url-label">ویڈیو لنک (URL)
+              <label class="hec-url-label" data-ur="ویڈیو لنک (URL)" data-en="Video link (URL)">ویڈیو لنک (URL)
                 <input type="text" id="emergencyVideoUrl" placeholder="https://... (ویڈیو لنک)">
               </label>
-              <p class="hec-sub">نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔</p>
+              <p class="hec-sub" data-ur="نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔" data-en="Note: a big video file can slow the website down. A video link works better.">نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔</p>
             </div>
 
             <div class="hec-preview" id="emergencyPreview"></div>
             <div class="hec-actions">
-              <button type="button" class="btn btn-small btn-primary" id="emergencySaveBtn">✅ محفوظ کریں (لائیو)</button>
-              <button type="button" class="btn btn-small btn-outline" id="emergencyRemoveBtn">ہٹائیں</button>
+              <button type="button" class="btn btn-small btn-primary" id="emergencySaveBtn" data-ur="✅ محفوظ کریں (لائیو)" data-en="✅ Save (live)">✅ محفوظ کریں (لائیو)</button>
+              <button type="button" class="btn btn-small btn-outline" id="emergencyRemoveBtn" data-ur="ہٹائیں" data-en="Remove">ہٹائیں</button>
             </div>
             <p class="form-note" id="emergencyNote"></p>
           </div>
@@ -1213,6 +1213,9 @@
       <div id="dpHiddenList" class="dp-hidden-list"></div>
     </div>
   </aside>
+
+  <!-- ============ کیمرہ: ہر کارڈ پر سیدھی فوٹو (انتظامیہ) ============ -->
+  <input type="file" id="camCapture" accept="image/*" capture="environment" hidden>
 
   <!-- ============ تصویر ایڈیٹر (اپ لوڈ / کروپ / زوم / رنگ / محفوظ) ============ -->
   <div class="modal img-editor-modal" id="imgEditorModal" hidden>
