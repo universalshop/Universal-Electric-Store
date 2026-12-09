@@ -245,6 +245,9 @@ const EN_DICT = {
   "کارپوریٹ کلائنٹس": "Corporate Clients",
   "آن لائن اسٹور پارٹنرز": "Online Store Partners",
   "ایجنسی اور ڈسٹری بیوٹرز": "Agencies & Distributors",
+  "ہول سیل پارٹنر": "Wholesale Partner",
+  "ہول سیل پارٹنرز": "Wholesale Partners",
+  "تھوک خریداروں اور بڑی دکانوں کے لیے خاص رعایت، باقاعدہ پارٹنر شپ اور منفرد سہولیت۔": "Special discount for wholesale buyers and big shops, formal partnership and exclusive facility.",
   "تھوک خریداروں اور بڑی دکانوں کے لیے خاص ریٹ، باقاعدہ سپلائی اور مستقل رعایت۔": "Special rates, regular supply and lasting discounts for bulk buyers and big stores.",
   "چھوٹی دکانوں اور ریٹیلرز کے لیے آسان ادائیگی کے اختیارات اور مناسب منافع۔": "Easy payment options and fair profit for small shops and retailers.",
   "پروفیشنل الیکٹریشنوں کے لیے براہِ راست سپلائی — کمیشن کا کوئی نظام نہیں۔": "Direct supply for professional electricians — no commission system.",
@@ -602,6 +605,15 @@ const WORD_DICT = {
   "فٹنگ": "Fitting",
   "ریٹیل": "Retail",
   "پارٹنرز": "Partners",
+  "پارٹنر": "Partner",
+  "پارٹنر شپ": "partnership",
+  "خریداروں": "buyers",
+  "دکانوں": "shops",
+  "باقاعدہ": "formal",
+  "منفرد": "exclusive",
+  "سہولیت": "facility",
+  "سہولت": "facility",
+  "خاص": "Special",
   "کام": "work",
   "بلب": "Bulb",
   "پینل": "Panel",
@@ -924,8 +936,9 @@ function applyLanguage(lang) {
       var _da = parent.closest("[data-en]");
       if (_da && (parent === _da || !_da.querySelector("input,select,textarea,button,a,img,canvas"))) continue;
     }
-    /* ڈائنامک عناصر (گھڑی/اوقات/شمار) پہلے سے اپنی زبان میں لکھے جاتے ہیں — ترجمے سے بچائیں */
-    if (["liveClock", "hoursText", "heroHours", "occCounter", "closedBannerText", "visCount"].indexOf(parent.id) !== -1) continue;
+    /* ڈائنامک عناصر (گھڑی/اوقات/شمار) پہلے سے اپنی زبان میں لکھے جاتے ہیں — ترجمے سے بچائیں
+       + toast کے پیغامات (کیش) مکمل ترجمہ ہو کر بگڑ نہ جائیں */
+    if (["liveClock", "hoursText", "heroHours", "occCounter", "closedBannerText", "visCount", "toast"].indexOf(parent.id) !== -1) continue;
     /* رعائت/قیمت کے نشانات ہمیشہ "٪13" تھیں — ترجمہ انہیں نہ بدلے (انگلش میں بھی ٪ ہی رہے) */
     if (parent.classList && (parent.classList.contains("product-disc") ||
         parent.id === "editDiscount" || parent.id === "spDiscount")) continue;
