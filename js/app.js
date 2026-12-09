@@ -9,6 +9,7 @@
   /* ========================= Constants ========================= */
   var LS_PRODUCTS = "ues_products_v1";
   var LS_REQUESTS = "ues_requests_v1";
+  var LS_NOTIFS = "ues_notifications_v1"; /* فیصلے کی اطلاعات (ڈویلپر → مینیجر/سی ای او) */
   var LS_CART = "ues_cart_v1";
   var LS_TRAFFIC = "ues_traffic_v1";
   var LS_LOGO = "ues_logo_v1";
@@ -1465,12 +1466,66 @@
     }, 3300);
   }
 
+  /* ========================= فیصلے کی اطلاع (ڈویلپر → مینیجر/سی ای او) =========================
+     ڈویلپر جب منظور/مسترد کرے تو درخواست دینے والے کو اگلی بار لاگ ان کرتے ہوئے
+     اطلاع ملے — اور اطلاع کچھ دیر بعد خودبخود ختم ہو جائے (دوبارہ نہ آئے) */
+  function getNotifs() { return lsGet(LS_NOTIFS, []); }
+  function saveNotifs(list) { lsSet(LS_NOTIFS, list); }
+
+  function notifyDecision(req, status) {
+    if (!req || !req.byUser) return; /* صرف درخواست دینے والے کو اطلاع */
+    try {
+      var list = getNotifs();
+      list.unshift({
+        id: "n" + Date.now() + Math.random().toString(36).slice(2, 6),
+        to: req.byUser,
+        label: req.label || req.productName || "",
+        status: status, /* approved | rejected */
+        at: Date.now(),
+        shownAt: 0
+      });
+      /* زیادہ سے زیادہ 30 اطلاعات محفوظ رکھیں، ہفتہ بھر پرانی خودکار حذف */
+      list = list.filter(function (n) { return Date.now() - (n.at || 0) < 7 * 24 * 3600 * 1000; }).slice(0, 30);
+      saveNotifs(list);
+    } catch (e) {}
+  }
+
+  function showDecisionNotifications(session) {
+    if (!session || session.role === "owner") return; /* ڈویلپر کو اپنے فیصلے کی اطلاع نہیں چاہیے */
+    var list = getNotifs();
+    var mine = list.filter(function (n) { return n.to === session.user && !n.shownAt; });
+    if (!mine.length) return;
+    mine.forEach(function (n) { n.shownAt = Date.now(); });
+    saveNotifs(list);
+    var i = 0;
+    function showNext() {
+      if (i >= mine.length) {
+        /* اطلاعات دکھا چکیں — تھوڑی دیر بعد خودبخود ختم کر دیں
+           (کلاؤڈ سنک کی واپسی سے بچنے کے لیے صفائی دو بار چلائیں) */
+        var clearShown = function () {
+          try { saveNotifs(getNotifs().filter(function (n) { return !n.shownAt; })); } catch (e) {}
+        };
+        setTimeout(clearShown, 4500);
+        setTimeout(clearShown, 7500);
+        return;
+      }
+      var n = mine[i++];
+      var head = n.status === "approved"
+        ? (isEN() ? "✅ Your request was APPROVED: " : "✅ آپ کی درخواست منظور ہو گئی: ")
+        : (isEN() ? "❌ Your request was REJECTED: " : "❌ آپ کی درخواست مسترد ہو گئی: ");
+      var tail = isEN() ? " — by Developer" : " — ڈویلپر نے فیصلہ کیا";
+      toast(head + (n.label || "") + tail, 6000);
+      setTimeout(showNext, 6400);
+    }
+    showNext();
+  }
+
   /* ========================= DOM helpers ========================= */
   function $(id) { return document.getElementById(id); }
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
 
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("toast");
     if (!t) return;
     t.textContent = msg;
@@ -1480,7 +1535,7 @@
     toastTimer = setTimeout(function () {
       t.classList.remove("show");
       t.hidden = true;
-    }, 2600);
+    }, ms || 2600);
   }
 
   function esc(str) {
@@ -3267,6 +3322,8 @@
     } else {
       openStaffPanel(session);
     }
+    /* لاگ ان کے بعد فیصلے کی اطلاعات دکھائیں (منظور/مسترد) */
+    setTimeout(function () { showDecisionNotifications(session); }, 700);
   }
 
   /* ========================= تصویر: فائل کو چھوٹا کر کے data URL ========================= */
@@ -3891,6 +3948,7 @@
     renderAllProducts();
     fillProductSelect();
     toast("✅ درخواست منظور ہو گئی — تبدیلی ویب سائٹ پر محفوظ ہو گئی۔");
+    notifyDecision(req, "approved"); /* مینیجر/سی ای او کو اگلی لاگ ان پر اطلاع ملے */
     scheduleRequestCleanup(); /* 3 سیکنڈ بعد درخواست خودبخود حذف */
   }
 
@@ -3908,6 +3966,7 @@
     saveRequests(reqs);
     renderPending();
     toast("❌ درخواست مسترد کر دی گئی۔");
+    notifyDecision(req, "rejected"); /* مینیجر/سی ای او کو اگلی لاگ ان پر اطلاع ملے */
     scheduleRequestCleanup(); /* 3 سیکنڈ بعد درخواست خودبخود حذف */
   }
 
@@ -5706,6 +5765,10 @@
     updateAuthUI();
     wireEvents();
     wireEmergencyControls();
+    /* لاگ ان شدہ مینیجر/سی ای او کو فیصلے کی اطلاعات اگلی بار صفحہ کھلنے پر بھی ملیں */
+    setTimeout(function () {
+      try { showDecisionNotifications(getSession()); } catch (e) {}
+    }, 1800);
     /* بنیادی کاپی/ڈاؤن لوڈ روک تھام (صرف تصاویر/ویڈیو) — ہنگامی میڈیا پر ڈاؤن لوڈ کی اجازت */
     document.addEventListener("contextmenu", function (e) {
       if (e.target && e.target.closest("#emergencyOverlay img, #emergencyOverlay video")) return;

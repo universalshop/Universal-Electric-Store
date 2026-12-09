@@ -19,7 +19,11 @@ const UES_KEYS = [
   "ues_products_v1", "ues_settings_v1", "ues_texts_v1", "ues_orders_v1",
   "ues_custom_imgs_v1", "ues_occasions_v1", "ues_electricians_v1",
   /* پینڈنگ درخواستیں (CEO/Manager → ڈویلپر منظوری) بھی کلاؤڈ سے sync ہوں */
-  "ues_requests_v1"
+  "ues_requests_v1",
+  /* کل منظور شدہ درخواستوں کا شمار — فیصلے کے بعد درخواستیں حذف ہوتی ہیں */
+  "ues_approved_total",
+  /* فیصلے کی اطلاعات (منظور/مسترد) — دوسرے ڈیوائس پر لاگ ان پر نظر آئیں */
+  "ues_notifications_v1"
 ];
 
 let isSyncingFromCloud = false;
@@ -978,6 +982,7 @@ async function initSync() {
     const STORE_DOC = doc(db, "store_data", "main_store");
 
     const origSetItem = localStorage.setItem.bind(localStorage);
+    let lastPushedAt = 0; /* اپنے آخری push کا وقت — تاکہ اپنا ہی data واپس آنے پر دوبارہ لگے نہ */
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
       if (!isSyncingFromCloud && UES_KEYS.includes(key)) {
@@ -986,7 +991,9 @@ async function initSync() {
           const v = localStorage.getItem(k);
           if (v) payload[k] = v;
         });
-        setDoc(STORE_DOC, { payload, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+        const ts = Date.now();
+        lastPushedAt = ts;
+        setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).catch(() => {});
       }
     };
 
@@ -1019,6 +1026,40 @@ async function initSync() {
         }
       }
     }
+
+    /* ---- لائیو سننے والا: کسی اور ڈیوائس کی تبدیلی اسی وقت لائیو ہو جائے ---- */
+    try {
+      const { onSnapshot } = await import(BASE + "firebase-firestore.js");
+      onSnapshot(STORE_DOC, function (snap) {
+        try {
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (!d || !d.payload) return;
+          /* اپنا ہی push واپس آیا ہو تو نظر انداز (تیزی سے ایک کے بعد دوسرا push بھی) */
+          if (lastPushedAt && d.updatedAt &&
+              (Math.abs(d.updatedAt - lastPushedAt) < 50 ||
+               (d.updatedAt < lastPushedAt && Date.now() - lastPushedAt < 3000))) return;
+          const changed = UES_KEYS.filter(function (k) {
+            return d.payload[k] && localStorage.getItem(k) !== d.payload[k];
+          });
+          if (!changed.length) return; /* کوئی فرق نہیں — کچھ نہ کریں */
+          console.warn("[UES live] cloud change from another device:", JSON.stringify(changed));
+          isSyncingFromCloud = true; /* اپنی طرف دوبارہ push نہ ہو */
+          changed.forEach(function (k) { localStorage.setItem(k, d.payload[k]); });
+          isSyncingFromCloud = false;
+          /* اگر کوئی ایڈیٹ/پینل موڈل کھلا ہو تو ری لوڈ نہ کریں — تاکہ چل رہی تبدیلی ختم نہ ہو؛
+             صرف ڈیٹا اپ ڈیٹ ہو جائے اور اگلی بار سائٹ تازہ نظر آئے */
+          if (document.querySelector(".modal:not([hidden])")) return;
+          let g = 0;
+          try { g = Number(sessionStorage.getItem("ues_reload_guard") || 0); } catch (e) {}
+          const now = Date.now();
+          if (!g || now - g > 4000) {
+            try { sessionStorage.setItem("ues_reload_guard", String(now)); } catch (e) {}
+            setTimeout(function () { location.reload(); }, 500);
+          }
+        } catch (e) { /* ignore */ }
+      }, function () { /* اجازت نہیں — لوڈ والا پل کافی ہے */ });
+    } catch (e) { /* onSnapshot نہ ملا تو صرف صفحہ کھلنے والا پل رہے گا */ }
 
     /* ---- ہیڈر وزیٹر کاؤنٹ: ہر براوزر اپنا ہارٹ بٹ بھیجتا ہے ---- */
     try {
