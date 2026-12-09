@@ -4200,30 +4200,8 @@ img, video { -webkit-user-drag: none; user-select: none; -webkit-user-select: no
 .elec-contact-toggle { width: 100%; margin-top: 8px; }
 
 /* =========================================================
-   انتظامیہ: ہر کارڈ پر 📷 کیمرہ + 📐 سائز رہنما
+   انتظامیہ: ہر کارڈ پر 📐 سائز رہنما
    ========================================================= */
-.ues-cam-btn {
-  position: absolute;
-  top: 48px;
-  left: 8px;
-  z-index: 7;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 2px solid #ffffff;
-  background: rgba(10, 23, 51, 0.82);
-  color: #ffffff;
-  font-size: 15px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.7);
-}
-.ues-cam-btn:hover { background: #16a34a; transform: scale(1.08); }
-.ues-cam-btn:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-.category-card .ues-cam-btn { top: 52px; left: 6px; width: 40px; height: 40px; font-size: 16px; }
 /* category کارڈ میں ہنٹ نام کو نہ چھوئے — اوپر دائیں کونے میں */
 .category-card .ues-size-hint { top: 6px; right: 6px; bottom: auto; left: auto; max-width: calc(100% - 56px); }
 
@@ -4292,7 +4270,5 @@ body[dir="rtl"] .ues-size-hint, html[dir="rtl"] .ues-size-hint { direction: rtl;
   .product-media > span:not([class]),
   .elec-media > span:not([class]),
   .dlr-media > span:not([class]) { min-height: 120px; }
-  .ues-cam-btn { width: 32px; height: 32px; font-size: 14px; top: 46px; }
   .ues-size-hint { font-size: 10px; padding: 2px 7px; bottom: 4px; left: 4px; }
-  .category-card .ues-cam-btn { width: 34px; height: 34px; top: 46px; }
 }

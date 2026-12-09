@@ -1443,6 +1443,28 @@
   function getRequests() { return lsGet(LS_REQUESTS, []); }
   function saveRequests(list) { lsSet(LS_REQUESTS, list); }
 
+  /* ========================= درخواستیں: فیصلے کے بعد خودکار حذف ========================= */
+  /* منظور شدہ / مسترد درخواست صرف 3 سیکنڈ تک نظر آئے — پھر خودبخود حذف (اردو + انگلش دونوں موڈ میں) */
+  function reqVisible(r) {
+    if (!r) return false;
+    if (r.status === "pending") return true;
+    return !!(r.decidedAt && Date.now() - r.decidedAt < 3000);
+  }
+  function purgeDecidedRequests() {
+    var reqs = getRequests();
+    var keep = reqs.filter(reqVisible);
+    if (keep.length !== reqs.length) { saveRequests(keep); return true; }
+    return false;
+  }
+  function scheduleRequestCleanup() {
+    setTimeout(function () {
+      try { purgeDecidedRequests(); } catch (e) {}
+      try { renderPending(); } catch (e) {}
+      try { renderMyRequests(); } catch (e) {}
+      try { renderOwnerStats(); } catch (e) {}
+    }, 3300);
+  }
+
   /* ========================= DOM helpers ========================= */
   function $(id) { return document.getElementById(id); }
   function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
@@ -1647,7 +1669,7 @@
       '" data-imgid="' + esc(id) + '" title="تصویر ایڈٹ کریں (کروپ، روشنی)">🖼️</button>';
   }
 
-  /* ---- انتظامیہ: ہر کارڈ پر سیدھی فوٹو (کیمرہ) + سائز رہنما ---- */
+  /* ---- انتظامیہ: ہر کارڈ پر سائز رہنما ---- */
   /* ہر سیکشن کی کارڈ میڈیا کی بنیادی شکل/سائز — تصویر ایڈ کرتے وقت کاٹی نہ جائے */
   var CARD_IMG_SIZE = {
     product: "16:10 — 800×500",
@@ -1656,14 +1678,6 @@
     electrician: "4:3 — 800×600",
     category: "1:1 — 500×500"
   };
-
-  /* کیمرے سے سیدھی فوٹو کھینچیں — موبائل پر پیچھلا کیمرہ کھلتا ہے */
-  function imgCamBtn(target, id) {
-    if (!canEditImages()) return "";
-    return '<button type="button" class="ues-cam-btn" data-camtarget="' + esc(target) +
-      '" data-camid="' + esc(id) + '" title="' + (isEN() ? "Take a live photo (camera)" : "سیدھی فوٹو کھینچیں (کیمرہ)") +
-      '">📷</button>';
-  }
 
   /* انتظامیہ کو ہر کارڈ پر بتائیں کہ اس سیکشن میں کتنی سائز کی تصویر لگانی ہے */
   function imgSizeHint(target) {
@@ -1805,7 +1819,7 @@
     return '' +
       '<article class="product-card' + cardHiddenClass(p) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
         '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
-          imgCamBtn("product", p.id) + imgSizeHint("product") +
+          imgSizeHint("product") +
           cardCtrls("product", p.id, p.hidden) + '</div>' +
         '<div class="product-body">' +
           '<h3 class="product-name">' + esc(p.name) + '</h3>' +
@@ -2033,7 +2047,7 @@
         '" data-occ-open="' + oid + '" role="button" tabindex="0">' +
         '<div class="occ-media">' + media +
           imgEditBtn("occasion", o.id) +
-          imgCamBtn("occasion", o.id) + imgSizeHint("occasion") +
+          imgSizeHint("occasion") +
           cardCtrls("occasion", o.id, o.hidden) +
           '<span class="occ-lb-open-hint">🔍 بڑی دیکھیں</span>' +
         '</div>' +
@@ -2262,7 +2276,7 @@
       return '<article class="dlr-card' + cardHiddenClass(d) + '" data-did="' + esc(d.id) + '" data-ordkey="' + esc(d.id) + '">' +
         '<div class="dlr-media">' + media +
           imgEditBtn("dealer", d.id) +
-          imgCamBtn("dealer", d.id) + imgSizeHint("dealer") +
+          imgSizeHint("dealer") +
           cardCtrls("dealer", d.id, d.hidden) +
           '<span class="dlr-zoom-hint">بڑی دیکھیں</span>' +
         '</div>' +
@@ -2420,7 +2434,7 @@
         : '';
       return '<article class="elec-card' + cardHiddenClass(w) + '" data-eid="' + esc(w.id) + '" data-ordkey="' + esc(w.id) + '">' +
         '<div class="elec-media">' + media + imgEditBtn("electrician", w.id) +
-          imgCamBtn("electrician", w.id) + imgSizeHint("electrician") +
+          imgSizeHint("electrician") +
           cardCtrls("electrician", w.id, w.hidden) + '</div>' +
         '<div class="elec-body">' +
           '<h3 class="elec-name" data-ed="elecn_' + esc(w.id) + '">' + esc(w.name) + '</h3>' +
@@ -2555,7 +2569,7 @@
   }
 
   /* ========================= تصویر ایڈٹ (ہر کارڈ — کروپ، روشنی وغیرہ) ========================= */
-  function startImageEdit(target, id, presetSrc) {
+  function startImageEdit(target, id) {
     var session = getSession();
     if (!session) {
       toast("تصویر ایڈٹ صرف انتظامیہ کے لیے ہے!");
@@ -2680,44 +2694,7 @@
       toast("📤 تصویر کی تبدیلی درخواست جمع — ویب ڈویلپر کی اپروول کے بعد لائیو ہوگی۔");
       if ($("staffModal") && !$("staffModal").hidden) renderMyRequests();
     };
-    openImageEditor({ src: presetSrc || src, title: title, onSave: onSave });
-  }
-
-  /* ---- 📷 کیمرہ: سیدھی فوٹو کھینچ کر اسی کارڈ پر لگائیں (صرف انتظامیہ) ---- */
-  var camTarget = null, camId = null;
-  function openCardCamera(target, id) {
-    if (!canEditImages()) {
-      toast(isEN() ? "Camera is for management only." : "کیمرہ صرف انتظامیہ کے لیے ہے!");
-      return;
-    }
-    var inp = $("camCapture");
-    if (!inp) { toast(isEN() ? "Camera input not available." : "کیمرہ انپٹ دستیاب نہیں۔"); return; }
-    camTarget = target; camId = id;
-    inp.value = "";
-    inp.click();
-  }
-
-  function wireCardCamera() {
-    var inp = $("camCapture");
-    if (!inp) return;
-    on(inp, "change", function () {
-      var f = this.files && this.files[0];
-      if (!f || !camTarget) return;
-      if (f.size > 8 * 1024 * 1024) {
-        toast(isEN() ? "Photo too big (max 8MB) — take a smaller one." : "فوٹو بہت بڑا ہے (زیادہ سے زیادہ 8MB) — چھوٹا فوٹو لیں۔");
-        this.value = ""; return;
-      }
-      var rd = new FileReader();
-      rd.onload = function () {
-        var t = camTarget, i = camId;
-        camTarget = null; camId = null;
-        /* فوٹو ایڈیٹر میں کھولیں تاکہ کروپ/سائز درست ہو کر لگے */
-        startImageEdit(t, i, rd.result);
-      };
-      rd.onerror = function () { toast(isEN() ? "Could not read photo." : "فوٹو پڑھی نہیں جا سکی۔"); };
-      rd.readAsDataURL(f);
-      this.value = "";
-    });
+    openImageEditor({ src: src, title: title, onSave: onSave });
   }
 
   /* ========================= خودکار بیک اپ ========================= */
@@ -2901,7 +2878,7 @@
         return '<div class="category-card" data-cat="' + esc(c.id) + '" data-ordkey="' + esc(c.id) +
           '" role="button" tabindex="0">' +
           icon + imgEditBtn("category", c.id) +
-          imgCamBtn("category", c.id) + imgSizeHint("category") +
+          imgSizeHint("category") +
           '<span class="cat-name" data-ed="cat' + (i + 1) + '">' + esc(c.name) + '</span>' +
           '</div>';
       }).join("");
@@ -3159,6 +3136,7 @@
     m.hidden = false;
     $("overlay").hidden = false;
     document.body.style.overflow = "hidden";
+    refreshEditLangLock(); /* مینجمنٹ کی تبدیلی کے دوران زبان قفل */
   }
 
   function closeModal(id) {
@@ -3169,7 +3147,48 @@
       $("overlay").hidden = true;
       document.body.style.overflow = "";
     }
+    refreshEditLangLock(); /* سب موڈل بند ہوں تو زبان دوبارہ آزاد */
   }
+
+  /* ========================= زبان لاک (تبدیلی کے دوران) ========================= */
+  /* مینجمنٹ جب کوئی تبدیلی کر رہی ہو (ایڈیٹ موڈل کھلا ہو یا متن لکھا جا رہا ہو) تو زبان اسی پر قفل ہو —
+     اردو موڈ میں انگلش نہ لکھی جائے اور انگلش موڈ میں اردو نہ لکھی جائے */
+  function refreshEditLangLock() {
+    try {
+      var editing = !!getSession() && (
+        !!document.querySelector(".modal:not([hidden])") ||
+        !!(document.activeElement && (document.activeElement.isContentEditable ||
+          (document.activeElement.closest && document.activeElement.closest("[contenteditable='true']"))))
+      );
+      if (editing) {
+        if (!window._uesEditLang) window._uesEditLang = isEN() ? "en" : "ur";
+      } else {
+        window._uesEditLang = null;
+      }
+    } catch (e) { window._uesEditLang = null; }
+  }
+
+  /* زبان بٹن پر کلک — تبدیلی کے دوران درست زبان پر ہی رہنا ہے۔
+     غیر درست زبان پر جانے کی کوشش روکیں + کاشن بتائے کہ کون سی زبان منتخب رکھیں۔
+     اگر زبان پہلے سے بدل چکی ہو تو واپس درست زبان پر جانے کی اجازت ہے۔ */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("#uesLangToggleBtn");
+    if (!b) return;
+    if (window._uesReverting) { window._uesReverting = false; return; } /* واپسی کے کلک کو جانے دیں */
+    var locked = window._uesEditLang;
+    if (!locked) return;
+    var cur = isEN() ? "en" : "ur";
+    if (cur !== locked) return; /* واپس درست زبان پر لانے کی اجازت */
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    toast(locked === "ur"
+      ? "⚠️ اردو زبان منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔"
+      : "⚠️ انگلش منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔");
+  }, true);
+
+  /* موڈل کھلنے/بند ہونے اور متن پر فوکس پر لاک تازہ کریں */
+  document.addEventListener("focusin", refreshEditLangLock);
+  document.addEventListener("focusout", function () { setTimeout(refreshEditLangLock, 0); });
 
   /* ========================= Auth / Roles ========================= */
   function getSession() { return ssGet(SS_SESSION, null); }
@@ -3460,6 +3479,7 @@
     var en = isEN();
     $("staffTitle").textContent = (en ? "Management Panel — " : "انتظامیہ پینل — ") + session.name;
     fillProductSelect();
+    purgeDecidedRequests(); /* پرانی فیصلہ شدہ درخواستیں حذف */
     renderMyRequests();
     /* اوقات: موجودہ سیٹنگز بھریں + چھٹیوں کی فہرست */
     var st = getSettings();
@@ -3678,7 +3698,7 @@
     if (!wrap) return;
     var session = getSession();
     if (!session) return;
-    var list = getRequests().filter(function (r) { return r.byUser === session.user; });
+    var list = getRequests().filter(function (r) { return r.byUser === session.user && reqVisible(r); });
     if (!list.length) {
       wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "You have no requests." : "آپ کی کوئی درخواست موجود نہیں۔") + '</div>';
       return;
@@ -3723,6 +3743,7 @@
   }
 
   function openOwnerDashboard() {
+    purgeDecidedRequests(); /* پرانی فیصلہ شدہ درخواستیں حذف */
     renderOwnerStats();
     renderPending();
     renderBackups();
@@ -3738,7 +3759,9 @@
     var en = isEN();
     var reqs = getRequests();
     var pending = reqs.filter(function (r) { return r.status === "pending"; }).length;
-    var approved = reqs.filter(function (r) { return r.status === "approved"; }).length;
+    /* منظور شدہ درخواستیں حذف ہو جاتی ہیں — کاؤنٹر سے کل شمار دکھائیں */
+    var approved = Math.max(Number(lsGet("ues_approved_total", 0)) || 0,
+      reqs.filter(function (r) { return r.status === "approved"; }).length);
     var traffic = lsGet(LS_TRAFFIC, {});
     var today = traffic[todayKey()] || 0;
     var totalVisits = Object.keys(traffic).reduce(function (sum, k) { return sum + traffic[k]; }, 0);
@@ -3753,7 +3776,7 @@
   function renderPending() {
     var wrap = $("pendingList");
     if (!wrap) return;
-    var list = getRequests();
+    var list = getRequests().filter(reqVisible);
     if (!list.length) {
       wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "No requests found." : "کوئی درخواست موجود نہیں۔") + '</div>';
       return;
@@ -3859,6 +3882,7 @@
     req.status = "approved";
     req.decidedAt = Date.now();
     saveRequests(reqs);
+    lsSet("ues_approved_total", (Number(lsGet("ues_approved_total", 0)) || 0) + 1);
     createBackup("منظور شدہ تبدیلی: " + (req.type === "hours" ? "دکان کے اوقات" :
       req.type === "change" ? (req.productName + " — " + req.fieldLabel) :
       req.type === "edit" ? (req.productName + " ایڈٹ") : "نیا آئٹم"), session.name);
@@ -3867,6 +3891,7 @@
     renderAllProducts();
     fillProductSelect();
     toast("✅ درخواست منظور ہو گئی — تبدیلی ویب سائٹ پر محفوظ ہو گئی۔");
+    scheduleRequestCleanup(); /* 3 سیکنڈ بعد درخواست خودبخود حذف */
   }
 
   function rejectRequest(id) {
@@ -3883,6 +3908,7 @@
     saveRequests(reqs);
     renderPending();
     toast("❌ درخواست مسترد کر دی گئی۔");
+    scheduleRequestCleanup(); /* 3 سیکنڈ بعد درخواست خودبخود حذف */
   }
 
   /* ========================= Traffic chart (canvas) ========================= */
@@ -4932,16 +4958,6 @@
       startImageEdit(b.getAttribute("data-imgtarget"), b.getAttribute("data-imgid"));
     }, true);
 
-    /* ---- 📷 ہر کارڈ پر کیمرہ → سیدھی فوٹو کھینچ کر لگائیں ---- */
-    document.addEventListener("click", function (e) {
-      var b = e.target.closest && e.target.closest("[data-camtarget]");
-      if (!b) return;
-      e.preventDefault();
-      e.stopPropagation();
-      openCardCamera(b.getAttribute("data-camtarget"), b.getAttribute("data-camid"));
-    }, true);
-    wireCardCamera();
-
     /* ---- ہر کارڈ پر ➕ نیا کارڈ / ✕ مستقل حذف / 👁 چھپائیں-دکھائیں ---- */
     document.addEventListener("click", handleCardCtrlClick, true);
 
@@ -5701,6 +5717,17 @@
     });
     /* زبان بدلنے پر گھڑی/تاریخ/اوقات/شمار فوراً تازہ ہوں + نئی زبان میں کارڈ دوبارہ */
     window.addEventListener("ues:langchange", function (e) {
+      /* تبدیلی کے دوران اگر غیر درست زبان آ جائے تو فوراً واپس درست زبان پر + کاشن */
+      var lockedL = window._uesEditLang;
+      if (lockedL && e.detail.lang !== lockedL) {
+        toast(lockedL === "ur"
+          ? "⚠️ اردو زبان منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔"
+          : "⚠️ انگلش منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔");
+        window._uesReverting = true;
+        var _tb = document.getElementById("uesLangToggleBtn");
+        if (_tb) _tb.click(); /* واپس درست زبان پر */
+        return;
+      }
       setAppLang(e.detail.lang);
       updateHoursText();
       updateOccNav();
