@@ -1006,6 +1006,19 @@
       if (st.css) el.style.cssText = st.css;
     });
     applyOrder(); /* محفوظ ترتیب (drag & drop) دوبارہ لگائیں */
+    /* پاس 2: جس باکس پر رنگ محفوظ ہو اس کے اندر کے متن پر بھی لگے — باہر کے
+       باکس پہلے، پھر اندر کے تاکہ اندر کا اپنا رنگ آخر میں برقرار رہے */
+    var cPaths = Object.keys(all).sort(function (a, b) {
+      return a.split(">").length - b.split(">").length;
+    });
+    cPaths.forEach(function (path) {
+      var st = all[path];
+      if (!st || st.hidden || st.deleted || !st.css) return;
+      var m = st.css.match(/(?:^|;)color:([^;]+)/);
+      if (!m) return;
+      var el = dsQuery(path);
+      if (el) propagateTextColor(el, m[1].trim(), all);
+    });
   }
 
   function rgbToHex(rgb) {
@@ -1092,6 +1105,32 @@
     return css.join(";");
   }
 
+  /* باکس پر رنگ لگائیں تو اس کے اندر کے متن پر بھی لگے — CSS کے اپنے رنگ
+     (نیوی ہیڈنگ / سلت متن) ورثے کو روکتے ہیں، اس لیے الگ سے لگانا پڑتا ہے */
+  function propagateTextColor(el, color, all) {
+    if (!el || el.nodeType !== 1) return;
+    var marked = el.querySelectorAll("[data-ds-kidcolor]");
+    for (var i = 0; i < marked.length; i++) {
+      marked[i].style.color = "";
+      marked[i].removeAttribute("data-ds-kidcolor");
+    }
+    if (!color) return;
+    var store = all || designStore();
+    var list = el.querySelectorAll(
+      "p,h1,h2,h3,h4,h5,h6,span,li,a,b,strong,em,u,s,small,label,td,th,button,div,figcaption,blockquote,dt,dd"
+    );
+    for (var j = 0; j < list.length; j++) {
+      var k = list[j];
+      /* جس عنصر پر الگ سے رنگ محفوظ ہو — اس پر باکس کا رنگ نہ لگائیں */
+      var kp = "";
+      try { kp = dsPath(k); } catch (e) { kp = ""; }
+      var own = kp ? store[kp] : null;
+      if (own && own.css && /(?:^|;)color:/.test(own.css)) continue;
+      k.style.color = color;
+      k.setAttribute("data-ds-kidcolor", "1");
+    }
+  }
+
   function updateDesignLive() {
     if (!dsSelected || !dsState) return;
     if (!dsPathSel) dsPathSel = dsPath(dsSelected);
@@ -1104,6 +1143,7 @@
       deleted: !!dsState.deleted,
       label: dsLabel(dsSelected)
     };
+    propagateTextColor(dsSelected, dsState.color || "");
     renderHiddenList();
   }
 
@@ -1115,7 +1155,9 @@
     var body = $("dpBody");
     if (body) body.hidden = true;
     var tgt = $("dpTarget");
-    if (tgt) tgt.textContent = "کسی بھی باکس یا کارڈ پر کلک کریں — پھر نیچے سائز، جگہ، فونٹ بدلیں";
+    if (tgt) tgt.textContent = isEN()
+      ? "Double-click any item to open the design panel here"
+      : "کسی بھی چیز پر ڈبل کلک کریں — ڈیزائن پینل یہاں کھلے گا";
   }
 
   function fillDesignPanel() {
@@ -1124,8 +1166,9 @@
     function set(id, v) { var e = $(id); if (e) e.value = v; }
     function txt(id, v) { var e = $(id); if (e) e.textContent = v; }
     set("dpZoom", st.zoom); txt("dpZoomV", st.zoom + "%");
-    set("dpW", st.w); txt("dpWV", st.w === 100 ? "خودکار" : st.w + "%");
-    set("dpH", st.h); txt("dpHV", st.h ? st.h + "px" : "خودکار");
+    var auto = isEN() ? "Auto" : "خودکار";
+    set("dpW", st.w); txt("dpWV", st.w === 100 ? auto : st.w + "%");
+    set("dpH", st.h); txt("dpHV", st.h ? st.h + "px" : auto);
     set("dpRadius", st.radius); txt("dpRadiusV", st.radius + "px");
     set("dpPad", st.pad); txt("dpPadV", st.pad + "px");
     set("dpBorderW", st.borderW); txt("dpBorderWV", st.borderW + "px");
@@ -1133,7 +1176,8 @@
     set("dpX", st.x); txt("dpXV", st.x + "px");
     set("dpY", st.y); txt("dpYV", st.y + "px");
     set("dpFontSize", st.fontSize || st._computedFont);
-    txt("dpFontSizeV", st.fontSize ? st.fontSize + "px" : "خودکار (" + st._computedFont + "px)");
+    txt("dpFontSizeV", st.fontSize ? st.fontSize + "px"
+      : (isEN() ? "Auto (" : "خودکار (") + st._computedFont + "px)");
     set("dpWeight", st.weight || "");
     var famSel = $("dpFont");
     if (famSel) {
@@ -1152,9 +1196,9 @@
     set("dpColor", st.color || st._computedColor);
     set("dpBg", st.bg || st._computedBg);
     set("dpLineH", st.lh ? Math.round(st.lh * 100) : 0);
-    txt("dpLineHV", st.lh ? st.lh : "خودکار");
+    txt("dpLineHV", st.lh ? String(st.lh) : auto);
     var hideBtn = $("dpHide");
-    if (hideBtn) hideBtn.textContent = "🙈 چھپائیں";
+    if (hideBtn) hideBtn.textContent = isEN() ? "🙈 Hide" : "🙈 چھپائیں";
     renderLinesList();
   }
 
@@ -1167,8 +1211,10 @@
       return c.nodeType === 1 && c.tagName !== "BR";
     });
     if (!kids.length) {
-      wrap.innerHTML = '<p class="dp-no-line">اس باکس میں الگ الگ لائنیں موجود نہیں — ' +
-        'نیچے "✏️ متن بدلیں" سے متن بدلیں، یا "🎯 یہی عنصر" سے براہِ راست لائن منتخب کریں۔</p>';
+      wrap.innerHTML = isEN()
+        ? '<p class="dp-no-line">This box has no separate lines — use "✏️ Edit text" below to change text, or "🎯 This exact element" to select a line directly.</p>'
+        : '<p class="dp-no-line">اس باکس میں الگ الگ لائنیں موجود نہیں — ' +
+          'نیچے "✏️ متن بدلیں" سے متن بدلیں، یا "🎯 یہی عنصر" سے براہِ راست لائن منتخب کریں۔</p>';
       return;
     }
     wrap.innerHTML = kids.map(function (c, i) {
@@ -1179,7 +1225,7 @@
     }).join("");
   }
 
-  function selectDesignEl(el) {
+  function selectDesignEl(el, openPanel) {
     if (!el || el === document.body || el === document.documentElement) return;
     if (dsSelected && dsSelected !== el) dsSelected.classList.remove("ds-selected");
     dsSelected = el;
@@ -1189,9 +1235,16 @@
     var body = $("dpBody");
     if (body) body.hidden = false;
     var tgt = $("dpTarget");
-    if (tgt) tgt.textContent = "منتخب: " + dsLabel(el);
+    if (tgt) tgt.textContent = (isEN() ? "Selected: " : "منتخب: ") + dsLabel(el);
     var panel = $("designPanel");
-    if (panel) panel.hidden = false;
+    /* پینل صرف ڈبل کلک پر کھلے — اور صرف ڈویلپر لاگ اِن میں */
+    if (panel && openPanel && isDeveloper()) {
+      panel.hidden = false;
+      panel.classList.remove("dp-pop");
+      void panel.offsetWidth; /* reflow for animation replay */
+      panel.classList.add("dp-pop");
+      applyPanelPos(); /* محفوظ جگہ بحال کریں */
+    }
     fillDesignPanel();
     renderHiddenList();
   }
@@ -1207,7 +1260,7 @@
       var st = all[path];
       return '<div class="dp-hidden-item">' +
         '<span class="hi-label">' + (st.deleted ? "🗑 " : "🙈 ") + esc(st.label || path.substring(0, 40)) + '</span>' +
-        '<button type="button" data-ds-restore="' + esc(path) + '">واپس لائیں</button>' +
+        '<button type="button" data-ds-restore="' + esc(path) + '">' + (isEN() ? "Restore" : "واپس لائیں") + '</button>' +
         '</div>';
     }).join("");
   }
@@ -1221,7 +1274,7 @@
     if (el) {
       el.style.cssText = next.css || "";
       el.style.display = "";
-      selectDesignEl(el);
+      selectDesignEl(el, true);
     }
     renderHiddenList();
     toast("✅ واپس لایا گیا — ✅ محفوظ کریں پر تصدیق ہو جائے گا");
@@ -1310,21 +1363,24 @@
     var hint = $("edHint");
     if (hint) {
       hint.textContent = arrangeModeOn
-        ? "🔀 ترتیب موڈ: کسی سیکشن یا کارڈ کو پکڑ کر کھینچیں — یا منتخب کر کے ⬆️⬇️ بٹن دبائیں"
+        ? (isEN() ? "🔀 Arrange mode: drag any section or card — or select it and press the ⬆️⬇️ buttons"
+                  : "🔀 ترتیب موڈ: کسی سیکشن یا کارڈ کو پکڑ کر کھینچیں — یا منتخب کر کے ⬆️⬇️ بٹن دبائیں")
         : designModeOn
-        ? "🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر کلک کر کے سائز، جگہ، فونٹ بدلیں — یا کھینچ کر جگہ ہٹائیں"
-        : "✏️ ایڈٹ موڈ: کسی بھی ٹیکسٹ پر کلک کر کے بدلیں — جو بھی صفحے پر موجود ہے قابلِ ایڈٹ ہے";
+        ? (isEN() ? "🎨 Design mode: double-click any box/card to open the design panel — drag to move it"
+                  : "🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر ڈبل کلک کریں — ڈیزائن پینل کھلے گا (کھینچ کر جگہ بھی بدل سکتے ہیں)")
+        : (isEN() ? "✏️ Edit mode: click any text to change it — everything on the page is editable"
+                  : "✏️ ایڈٹ موڈ: کسی بھی ٹیکسٹ پر کلک کر کے بدلیں — جو بھی صفحے پر موجود ہے قابلِ ایڈٹ ہے");
     }
     if (designModeOn) {
       document.querySelectorAll("[data-ed]").forEach(function (el) {
         el.removeAttribute("contenteditable");
       });
+      /* پینل اب ڈبل کلک پر کھلے گا (صرف ڈویلپر) — خود بخود نہیں */
       var panel = $("designPanel");
-      if (panel) {
-        panel.hidden = false;
-        applyPanelPos(); /* محفوظ جگہ بحال کریں */
-      }
-      toast("🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر کلک کریں");
+      if (panel) panel.hidden = true;
+      toast(isEN()
+        ? "🎨 Design mode: double-click any box/card to open the design panel"
+        : "🎨 ڈیزائن موڈ: کسی بھی باکس/کارڈ پر ڈبل کلک کریں — ڈیزائن پینل کھل جائے گا");
     } else {
       document.querySelectorAll("[data-ed]").forEach(function (el) {
         el.setAttribute("contenteditable", arrangeModeOn ? "false" : "true");
@@ -2759,7 +2815,13 @@
 
   function getBackups() {
     var b = lsGet(LS_BACKUP, null);
-    return Array.isArray(b) ? b : [];
+    if (!Array.isArray(b)) return [];
+    /* صرف 5 تازہ ترین بیک اپ برقرار رکھیں — پرانے خود بخود ہٹائے جائیں */
+    if (b.length > 5) {
+      b = b.slice(0, 5);
+      lsSet(LS_BACKUP, b);
+    }
+    return b;
   }
 
   function createBackup(reason, by) {
@@ -2783,7 +2845,7 @@
     };
     var list = getBackups();
     list.unshift(snap);
-    if (list.length > 30) list = list.slice(0, 30); /* 30 تک ریکارڈ برقرار */
+    if (list.length > 5) list = list.slice(0, 5); /* صرف 5 تازہ بیک اپ — پرانے خود بخود حذف */
     lsSet(LS_BACKUP, list);
     return snap;
   }
@@ -3249,6 +3311,10 @@
 
   /* ========================= Auth / Roles ========================= */
   function getSession() { return ssGet(SS_SESSION, null); }
+  function isDeveloper() {
+    var s = getSession();
+    return !!(s && s.role === "owner");
+  }
 
   function updateAuthUI() {
     var session = getSession();
@@ -4705,6 +4771,19 @@
 
     /* ڈیزائن موڈ: کلک سے منتخب + کھینچ کر جگہ تبدیلی */
     document.addEventListener("pointerdown", onDesignPointerDown);
+    /* ڈیزائن پینل صرف ڈبل کلک پر کھلے (صرف ڈویلپر لاگ اِن) */
+    document.addEventListener("dblclick", function (e) {
+      if (!designModeOn || !editModeOn) return;
+      if (!isDeveloper()) return;
+      if (e.target.closest && (e.target.closest("#designPanel") || e.target.closest("#editBar"))) return;
+      if (e.target.closest && e.target.closest('[data-tx="1"]')) return;
+      lastRawTarget = e.target;
+      var el = (e.target.closest && e.target.closest(BLOCK_SELECTOR)) || e.target;
+      if (!el || el === document.body || el === document.documentElement) return;
+      selectDesignEl(el, true);
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
 
     /* ---- ڈیزائن پینل کے کنٹرولز ---- */
     function dp(id, fn) {
@@ -4752,6 +4831,15 @@
     dp("dpBorderColor", function () {
       if (!dsState) return;
       dsState.borderColor = this.value;
+      /* چوڑائی 0 ہو تو رنگ بدلنے سے کچھ نظر نہیں آتا — فوراً 2px کر دیں تاکہ براہِ راست نظر آئے */
+      if (!dsState.borderW) {
+        dsState.borderW = 2;
+        var _bw = $("dpBorderW"); if (_bw) _bw.value = 2;
+        dpVal("dpBorderWV", "2px");
+        toast(isEN()
+          ? "🟧 Border width set to 2px — use the slider to make it thicker or thinner"
+          : "🟧 بارڈر چوڑائی 2px کر دی — سلائیڈر سے اور موٹا/پتلا کریں");
+      }
       updateDesignLive();
     });
     dp("dpX", function () {
@@ -4825,11 +4913,11 @@
     });
     on($("dpParent"), "click", function () {
       if (dsSelected && dsSelected.parentElement && dsSelected.parentElement !== document.body) {
-        selectDesignEl(dsSelected.parentElement);
+        selectDesignEl(dsSelected.parentElement, true);
       }
     });
     on($("dpExact"), "click", function () {
-      if (lastRawTarget && lastRawTarget.nodeType === 1) selectDesignEl(lastRawTarget);
+      if (lastRawTarget && lastRawTarget.nodeType === 1) selectDesignEl(lastRawTarget, true);
     });
     on($("dpReset"), "click", function () {
       if (!dsSelected || !dsPathSel) return;
@@ -4837,6 +4925,7 @@
       dsSelected.style.cssText = "";
       dsSelected.style.display = "";
       pendingDesign[dsPathSel] = { css: "", hidden: false, deleted: false, label: dsLabel(dsSelected) };
+      propagateTextColor(dsSelected, "");
       fillDesignPanel();
       renderHiddenList();
       toast("↩️ یہ عنصر ڈیفالٹ پر آ گیا — ✅ محفوظ کریں دبائیں");
@@ -4933,7 +5022,7 @@
       if (!b || !dsSelected) return;
       var idx = Number(b.getAttribute("data-ds-line"));
       var kid = dsSelected.children[idx];
-      if (kid) selectDesignEl(kid);
+      if (kid) selectDesignEl(kid, true);
     });
     dp("setLineH", function () {
       if ($("setLineHVal")) $("setLineHVal").textContent = String((Number(this.value) || 170) / 100);

@@ -841,15 +841,29 @@ const EN_DICT = {
   "✅ واپس لایا گیا — ✅ محفوظ کریں پر تصدیق ہو جائے گا": "✅ Reverted — it will be confirmed when you press ✅ Save",
   "پہلے کوئی باکس یا لائن منتخب کریں، پھر ✏️ متن بدلیں دبائیں!": "Select a box or line first, then press ✏️ Edit Text!",
   "✏️ متن بدلیں — مکمل ہونے پر ✅ محفوظ کریں دبائیں": "✏️ Edit text — press ✅ Save when done",
+  /* ---- ✏️ ایڈٹ موڈ بار ---- */
+  "✏️ ایڈٹ موڈ: کسی بھی ٹیکسٹ پر کلک کر کے بدلیں — جو بھی صفحے پر موجود ہے قابلِ ایڈٹ ہے": "✏️ Edit mode: click any text to change it — everything on the page is editable",
+  "🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر کلک کر کے سائز، جگہ، فونٹ بدلیں — یا کھینچ کر جگہ ہٹائیں": "🎨 Design mode: click any box/card to change size, position, font — or drag to move it",
+  "🔀 ترتیب موڈ: کسی سیکشن یا کارڈ کو پکڑ کر کھینچیں — یا منتخب کر کے ⬆️⬇️ بٹن دبائیں": "🔀 Arrange mode: drag any section or card — or select it and press the ⬆️⬇️ buttons",
+  "📝 ٹیکسٹ": "📝 Text",
+  "🎨 سائز / ڈیزائن / جگہ": "🎨 Size / Design / Position",
+  "🔀 ترتیب / حرکت": "🔀 Arrange / Move",
+  "❌ منسوخ": "❌ Cancel",
+  "کسی سیکشن یا کارڈ پر کلک کر کے منتخب کریں": "Click any section or card to select it",
+  "⬆️ اوپر": "⬆️ Up",
+  "⬇️ نیچے": "⬇️ Down",
+  "منتخب:": "Selected:",
   "🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر کلک کریں": "🎨 Design mode: click any box/card",
+  "🎨 ڈیزائن موڈ: کسی بھی باکس/کارڈ پر ڈبل کلک کریں — ڈیزائن پینل کھل جائے گا": "🎨 Design mode: double-click any box/card to open the design panel",
+  "🎨 Design mode: double-click any box/card to open the design panel": "🎨 Design mode: double-click any box/card to open the design panel",
   "🔀 ترتیب موڈ: سیکشن یا کارڈ پکڑ کر کھینچیں": "🔀 Reorder mode: drag a section or card",
   "📍 جگہ بدلی — ✅ محفوظ کریں دبائیں": "📍 Position changed — press ✅ Save",
-  "کارٹ میں شامل ہو گیا: ": "Added to cart: ",
+  "کارٹ میں شامل ہو گیا: ": "Added to cart:",
   "پہلے کارٹ میں کچھ شامل کریں!": "Add something to the cart first!",
   "تصویر شامل کرنے کے لیے پہلے انتظامیہ کے طور پر لاگ ان کریں!": "Log in as management first to add an image!",
   "موقع / عنوان لکھنا لازمی ہے!": "Occasion / title is required!",
   "تصویر اپ لوڈ کریں یا لنک دیں!": "Upload an image or paste a link!",
-  "📸 تصویر شامل ہو گئی — عنوان: ": "📸 Image added — title: ",
+  "📸 تصویر شامل ہو گئی — عنوان: ": "📸 Image added — title:",
   "عنوان خالی نہیں ہو سکتا!": "Title cannot be empty!",
   "✏️ عنوان بدل دیا گیا۔": "✏️ Title changed.",
   "🗑 تصویر حذف ہو گئی۔": "🗑 Image deleted.",
@@ -887,8 +901,10 @@ const EN_DICT = {
   "لاگ آؤٹ ہو گیا — تمام انتظامی کنٹرولز بند ہو گئے۔": "Logged out — all management controls are closed.",
   "تصویر 5MB سے چھوٹی ہونی چاہیے!": "Image must be smaller than 5MB!",
   "نام اور درست نئی قیمت لازمی ہے!": "Name and a valid new price are required!",
-  "✅ محفوظ ہو گیا — رعایت ": "✅ Saved — discount ",
+  "✅ محفوظ ہو گیا — رعایت ": "✅ Saved — discount",
+  "% اب کارڈ پر نظر آئے گی۔": "% will now appear on the card.",
   "📤 درخواست جمع — پینڈنگ اپروول میں ہے (": "📤 Request submitted — pending approval (",
+  "% رعایت)۔": "% discount).",
   "نئی معلومات لازمی ہیں!": "New details are required!",
   "درخواست جمع ہو گئی — پینڈنگ اپروول میں ہے۔": "Request submitted — it is pending approval.",
   "کھلنے اور بند ہونے کا وقت لازمی ہے!": "Opening and closing times are required!",
@@ -909,11 +925,11 @@ const EN_DICT = {
   "یہ سیٹنگز صرف انتظامیہ کے لیے ہیں!": "These settings are for management only!",
   "💾 تمام سیٹنگز محفوظ ہو گئیں!": "💾 All settings saved!",
   "نام اور درست قیمت لازمی ہے!": "Name and a valid price are required!",
-  "✅ پروڈکٹ شامل ہو گیا — رعایت ": "✅ Product added — discount ",
+  "✅ پروڈکٹ شامل ہو گیا — رعایت ": "✅ Product added — discount",
   "🗑 پروڈکٹ حذف ہو گیا۔": "🗑 Product deleted.",
   "براہِ کرم نام اور پیغام لکھیں!": "Please enter a name and message!",
   "آپ کا پیغام تیار ہو گیا — واٹس ایپ پر بھیج دیں۔": "Your message is ready — send it on WhatsApp.",
-  "خوش آمدید، ": "Welcome, ",
+  "خوش آمدید، ": "Welcome,",
   "❌ ایڈٹ موڈ بند — تبدیلیاں منسوخ۔": "❌ Edit mode closed — changes cancelled.",
   "ڈیفالٹ رنگ منتخب ہو گئے — محفوظ کریں۔": "Default colors selected — save them.",
   "❌ تبدیلیاں منسوخ کر دی گئیں۔": "❌ Changes cancelled.",
@@ -942,7 +958,68 @@ const EN_DICT = {
   "پہلے تصویر اپ لوڈ یا منتخب کریں!": "Upload or select an image first!",
   "تصویر محفوظ نہیں ہو سکی — دوبارہ کوشش کریں۔": "Image could not be saved — please try again.",
   "✅ تصویر تیار ہے — اب تبدیلیاں محفوظ کریں": "✅ Image is ready — now save your changes",
-  "🇵🇰 پاکستان زندہ باد!": "🇵🇰 Long live Pakistan!"
+  "🇵🇰 پاکستان زندہ باد!": "🇵🇰 Long live Pakistan!",
+
+  /* ---- 🎨 ڈیزائن پینل (تمام لیبل، گروپ، بٹن، آپشنز، نوٹس) ---- */
+  "ڈیزائن پینل": "Design Panel",
+  "✋ ہیڈر کو کھینچ کر پینل کہیں بھی رکھیں — جگہ محفوظ رہے گی": "✋ Drag the header to move the panel anywhere — position is saved",
+  "پینل کی جگہ ری سیٹ کریں": "Reset panel position",
+  "کسی بھی باکس یا کارڈ پر کلک کریں — پھر نیچے سائز، جگہ، فونٹ بدلیں": "Click any box or card — then change size, position, font below",
+  "کسی بھی چیز پر ڈبل کلک کریں — ڈیزائن پینل یہاں کھلے گا": "Double-click any item to open the design panel here",
+  "والد عنصر": "Parent element",
+  "⬆️ باہر": "⬆️ Parent",
+  "اسی عنصر کو منتخب کریں": "Select this exact element",
+  "🎯 یہی عنصر": "🎯 This element",
+  "منتخب عنصر کا متن بدلیں": "Edit selected element's text",
+  "✏️ متن بدلیں": "✏️ Edit text",
+  "یہ عنصر ڈیفالٹ پر لاؤں": "Reset this element to default",
+  "↩️ ری سیٹ": "↩️ Reset",
+  "📐 سائز اور گولائی": "📐 Size & Corners",
+  "سائز (چھوٹا / بڑا)": "Size (small / large)",
+  "چوڑائی": "Width",
+  "اونچائی": "Height",
+  "گولائی (کونے)": "Corners (radius)",
+  "اندرونی خالی (پیڈنگ)": "Inner space (padding)",
+  "بارڈر چوڑائی": "Border width",
+  "بارڈر رنگ": "Border color",
+  "📍 جگہ تبدیلی": "📍 Position",
+  "بائیں / دائیں": "Left / Right",
+  "⬆️ ترتیب اوپر": "⬆️ Move up",
+  "⬇️ ترتیب نیچے": "⬇️ Move down",
+  "✋ کارڈ کو کھینچ کر بھی جگہ بدل سکتے ہیں": "✋ You can also drag the card to move it",
+  "📝 لائینیں (ہر لائن الگ الگ منتخب کریں)": "📝 Lines (select each line separately)",
+  "کسی لائن پر کلک کریں تو سائز، جگہ، رنگ، فونٹ صرف اسی لائن پر لگے گا۔ \"⬆️ باہر\" سے واپس باکس پر جائیں۔": "Click a line to apply size, position, color and font to that line only. Use \"⬆️ Parent\" to go back to the box.",
+  "اس باکس میں الگ الگ لائنیں موجود نہیں — نیچے \"✏️ متن بدلیں\" سے متن بدلیں، یا \"🎯 یہی عنصر\" سے براہِ راست لائن منتخب کریں۔": "This box has no separate lines — use \"✏️ Edit text\" below to change text, or \"🎯 This exact element\" to select a line directly.",
+  "🔤 فونٹ ڈیزائن": "🔤 Font Design",
+  "فونٹ فیملی": "Font family",
+  "ڈیفالٹ": "Default",
+  "اردو نستعلیق": "Urdu Nastaliq",
+  "اردو سادہ": "Urdu Simple",
+  "انگریزی سیرف": "English Serif",
+  "انگریزی سنس": "English Sans",
+  "میری اپ لوڈ فونٹ": "My uploaded font",
+  "فونٹ سائز": "Font size",
+  "لائنوں کے درمیان فاصلہ": "Line spacing",
+  "فونٹ وزن": "Font weight",
+  "نارمل": "Normal",
+  "نیم بولد": "Semi bold",
+  "بولڈ": "Bold",
+  "بہت بولد": "Extra bold",
+  "ٹیکسٹ رنگ": "Text color",
+  "پس منظر": "Background",
+  "➡️ راست": "➡️ Right",
+  "↔️ درمیان": "↔️ Center",
+  "⬅️ بائیں": "⬅️ Left",
+  "👁️ ظاہر / چھپا / حذف": "👁️ Show / Hide / Delete",
+  "🙈 چھپائیں": "🙈 Hide",
+  "🗑️ حذف کریں": "🗑️ Delete",
+  "چھپائیں/حذف کرنے پر وہ حصہ گاہکوں کو نظر نہیں آئے گا۔ نیچے سے واپس لایا جا سکتا ہے۔": "Hidden/deleted parts will not be visible to customers. You can restore them from below.",
+  "🗑️ چھپی ہوئی / حذف شدہ اشیاء": "🗑️ Hidden / deleted items",
+  "واپس لائیں": "Restore",
+  "📍 جگہ بدلی — ✅ محفوظ کریں دبائیں": "📍 Position changed — press ✅ Save",
+  "✅ واپس لایا گیا — ✅ محفوظ کریں پر تصدیق ہو جائے گا": "✅ Restored — it will be confirmed when you press ✅ Save",
+  "پہلے کوئی باکس یا لائن منتخب کریں، پھر ✏️ متن بدلیں دبائیں!": "Select a box or line first, then press ✏️ Edit text!",
+  "🟧 بارڈر چوڑائی 2px کر دی — سلائیڈر سے اور موٹا/پتلا کریں": "🟧 Border width set to 2px — use the slider to make it thicker or thinner"
 };
 
 /* الفاظ کے لیے الگ لغت — جملے کے درمیان بقایا الفاظ بھی انگلش میں بدلیں */
@@ -1374,6 +1451,23 @@ function applyLanguage(lang) {
       node.nodeValue = node._origUr;
     }
   }
+
+  /* ٹول ٹپس (title) اور aria-label بھی زبان کے مطابق — ڈیزائن پینل کے بٹن وغیرہ */
+  document.querySelectorAll("[title], [aria-label]").forEach(el => {
+    if (el.id === "uesLangToggleBtn") return;
+    var cur = el.getAttribute("title");
+    if (cur && /[\u0600-\u06FF]/.test(cur)) el._origTitle = cur;
+    var curA = el.getAttribute("aria-label");
+    if (curA && /[\u0600-\u06FF]/.test(curA)) el._origAria = curA;
+    if (el._origTitle) {
+      var t = lang === "en" ? translateToEnglish(el._origTitle) : el._origTitle;
+      if (el.getAttribute("title") !== t) el.setAttribute("title", t);
+    }
+    if (el._origAria) {
+      var a = lang === "en" ? translateToEnglish(el._origAria) : el._origAria;
+      if (el.getAttribute("aria-label") !== a) el.setAttribute("aria-label", a);
+    }
+  });
 }
 
 // 7. Firebase Cloud Auto-Sync
