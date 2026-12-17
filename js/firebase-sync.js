@@ -27,8 +27,8 @@ const UES_KEYS = [
 ];
 
 let isSyncingFromCloud = false;
-/* اردو ہمیشہ ڈیفالٹ ہے — ویب سائٹ کبھی بھی اردو سے کھلتی ہے (پہلے سے محفوظ انگلش بھی نظر انداز) */
-let currentLang = "ur";
+/* انگلش ڈیفالٹ ہے — ویب سائٹ انگریزی سے کھلتی ہے (پہلے سے محفوظ اردو بھی نظر انداز) */
+let currentLang = "en";
 
 // 1. Enable Mobile Pinch Zoom In / Zoom Out
 function enableMobileZoom() {
@@ -550,7 +550,399 @@ const EN_DICT = {
   "صبح 9:00": "9:00 AM",
   "رات 10:00": "10:00 PM",
   "مثلاً: یومِ تریاقوم پر دکان بند رہے گی": "e.g. Shop will stay closed on Eid",
-  "مثلاً: آج سامان کی ڈلیوری نہیں ہوگی": "e.g. No delivery of goods today"
+  "مثلاً: آج سامان کی ڈلیوری نہیں ہوگی": "e.g. No delivery of goods today",
+  /* ---- ✏️ پروڈکٹ ایڈٹ موڈل ---- */
+  "✏️ پروڈکٹ ایڈٹ کریں": "✏️ Edit Product",
+  "پرانی اور نئی قیمت لکھتے ہی رعایتی فیصد خود بخود حساب ہو جائے گا۔": "Discount percentage is calculated automatically as you type the old and new price.",
+  "پروڈکٹ کا نام": "Product Name",
+  "پرانی قیمت (اصل قیمت)": "Old Price (Original Price)",
+  "نئی قیمت (رعایتی قیمت)": "New Price (Discounted Price)",
+  "زمرہ": "Category",
+  "\"نمایاں مصنوعات\" میں دکھائیں": "Show in \"Featured Products\"",
+  "خریداری پر رعایت:": "Discount on purchase:",
+  "0٪": "0%",
+  "مثلاً: 5900": "e.g. 5900",
+  "مثلاً: 5200": "e.g. 5200",
+  "تصویر اپلوڈ کریں (نئی تصویر)": "Upload Image (New Image)",
+  "یا تصویر کا لنک": "Or Image Link",
+  "🎨 موجودہ تصویر ایڈٹ کریں": "🎨 Edit Existing Image",
+  "✖ منسوخ": "✖ Cancel",
+  /* ---- 🎨 تصویر ایڈٹر موڈل ---- */
+  "🎨 تصویر ایڈٹ کریں": "🎨 Edit Image",
+  "تصویر اپ لوڈ کریں، کروپ کریں، زوم/گردش کریں اور روشنی و رنگ درست کر کے محفوظ کریں۔": "Upload the image, crop, zoom/rotate, adjust brightness and color, then save.",
+  "تصویر یہاں چھوڑیں یا کلک کریں": "Drop image here or click",
+  "JPG • PNG • WebP — زیادہ سے زیادہ 8MB": "JPG • PNG • WebP — max 8MB",
+  "📂 تصویر منتخب کریں": "📂 Select Image",
+  "زوم": "Zoom",
+  "📂 تصویر اپ لوڈ / تبدیل کریں": "📂 Upload / Change Image",
+  "فائل منتخب کرتے ہی نیچے پیش منظر میں نظر آئے گی۔": "The file will appear as a preview below once selected.",
+  "✂️ کروپ": "✂️ Crop",
+  "آزاد": "Free",
+  "🔍 زوم، گردش اور پوزیشن": "🔍 Zoom, Rotate & Position",
+  "گردش": "Rotate",
+  "بائیں / دائیں": "Left / Right",
+  "اوپر / نیچے": "Up / Down",
+  "🎨 روشنی اور رنگ": "🎨 Brightness & Color",
+  "روشنی": "Brightness",
+  "کنتراسٹ": "Contrast",
+  "رنگ": "Color",
+  "↺ ری سیٹ": "↺ Reset",
+  "✅ تصویر محفوظ کریں": "✅ Save Image",
+  "محفوظ کرنے سے پہلے تبدیلیاں پیش منظر میں دیکھ لیں — یہی تصویر ویب سائٹ میں لگے گی۔": "Preview the changes before saving — this exact image will be used on the website.",
+  /* ---- 🔑 لاگ اِن موڈل ---- */
+  "انتظامیہ لاگ ان": "Management Login",
+  "یہ پینل صرف": "This panel is only for",
+  "،": ",",
+  "کے لیے ہے۔ عام گاہکوں کے لیے لاگ ان کا کوئی آپشن نہیں۔": " is for. There is no login option for regular customers.",
+  "صارف نام": "User Name",
+  "غلط صارف نام یا پاس ورڈ!": "Invalid username or password!",
+  "لاگ ان کریں": "Log In",
+  "ڈیمو لاگ اِن (صرف اشارے):": "Demo login (hints only):",
+  "ویب ڈویلپر:": "Web Developer:",
+  "چیف ایگزیکیوٹو:": "Chief Executive:",
+  "مینیجر:": "Manager:",
+  /* ---- ⚙️ سیٹنگز موڈل ---- */
+  "⚙️ اونر سیٹنگز": "⚙️ Owner Settings",
+  "یہاں سے آپ ویب سائٹ کے": "From here you can change the",
+  "کسی بھی حصے": "any section",
+  "کا ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ اور دکان کے اوقات جب اور جہاں چاہیں تبدیل کر سکتے ہیں۔": "'s text, password, price, number, color, card and shop hours whenever and wherever you want.",
+  "ٹیکسٹ": "Text",
+  "پروڈکٹس": "Products",
+  "🗂 کیٹیگریز": "🗂 Categories",
+  "نمبرز": "Numbers",
+  "فونٹ ڈیزائن": "Font Design",
+  "جیز کیش کارڈ": "JazzCash Card",
+  "دکان کے اوقات": "Shop Hours",
+  "سیکشنز (چھپائیں/دکھائیں)": "Sections (Hide / Show)",
+  "📸 مواقع کی تصاویر": "📸 Occasion Images",
+  "نمائندگی": "Dealership",
+  "کاریگرز": "Electricians",
+  "ہیرو بیک گراؤنڈ": "Hero Background",
+  "دکان کا نام (ہیڈر، فٹر، ٹائٹل)": "Shop Name (Header, Footer, Title)",
+  "ہیرو ٹائٹل": "Hero Title",
+  "ہیرو میں ہول سیل/پرچون کا پیغام": "Hero Wholesale / Retail Message",
+  "ہیرو مزید معلومات": "Hero More Info",
+  "کمیشن پالیسی کا متن": "Commission Policy Text",
+  "چائینہ سامان کا نوٹ": "China Goods Note",
+  "ہول سیل/پرچون بینر کا متن": "Wholesale / Retail Banner Text",
+  "دکان کا مکمل پتہ": "Full Shop Address",
+  "ڈویلپر (Owner) پاس ورڈ": "Developer (Owner) Password",
+  "چیف ایگزیکیوٹو پاس ورڈ": "Chief Executive Password",
+  "مینیجر پاس ورڈ": "Manager Password",
+  "تبدیلی کے بعد اگلی بار نئے پاس ورڈ سے لاگ ان ہوگا۔": "After the change, log in with the new password next time.",
+  "نیا پروڈکٹ شامل کریں": "Add New Product",
+  "نام": "Name",
+  "نئی قیمت": "New Price",
+  "پرانی قیمت": "Old Price",
+  "کیٹیگری": "Category",
+  "پنکھے": "Fans",
+  "لائٹس": "Lights",
+  "وائرنگ": "Wiring",
+  "ہوم اپلائنسز": "Home Appliances",
+  "سوئچز اور پلگ": "Switches & Plugs",
+  "کولنگ": "Cooling",
+  "رعایت:": "Discount:",
+  "تصویر اپلوڈ": "Image Upload",
+  "تصویر اپ لوڈ": "Upload Image",
+  /* ---- ایڈٹ موڈل کی ڈائنامک پنکھاں ---- */
+  "کوئی تصویر نہیں — فائل اپلوڈ کریں یا لنک دیں۔": "No image — upload a file or paste a link.",
+  "کوئی تصویر نہیں — فائل اپلوڈ یا لنک دیں۔": "No image — upload a file or paste a link.",
+  "موجودہ تصویر (تبدیل نہیں ہوگی)": "Existing image (will not change)",
+  "منتخب تصویر": "Selected image",
+  "آپ ویب ڈویلپر ہیں — تبدیلی فوراً محفوظ ہو جائے گی۔": "You are the Web Developer — the change is saved instantly.",
+  "آپ متن، قیمت اور تصویر بدل سکتے ہیں — تبدیلی پینڈنگ اپروول میں جائے گی اور ویب ڈویلپر کی اپروول کے بعد سب لوگوں کے لیے لائیو ہوگی۔": "You can change text, price and image — the change goes into pending approval and goes live for everyone after the Developer's approval.",
+  "✅ فوراً محفوظ کریں": "✅ Save Now",
+  "📤 درخواست جمع کریں (اپروول کے لیے)": "📤 Submit Request (For Approval)",
+  "پہلے انتظامیہ کے طور پر لاگ ان کریں!": "Log in as management first!",
+  "https://... (ویڈیو لنک)": "https://... (Video Link)",
+  "اپنا پیغام یہاں لکھیں...": "Write your message here...",
+  "مثلاً: Universal Electric Store": "e.g. Universal Electric Store",
+  "➕ پروڈکٹ شامل کریں": "➕ Add Product",
+  "موجودہ پروڈکٹس (ایڈٹ / حذف)": "Existing Products (Edit / Delete)",
+  "➕ نئی کیٹیگری شامل کریں": "➕ Add New Category",
+  "آئیکن (ایموجی)": "Icon (Emoji)",
+  "➕ کیٹیگری شامل کریں": "➕ Add Category",
+  "موجودہ کیٹیگریز (ایڈٹ / حذف)": "Existing Categories (Edit / Delete)",
+  "کیٹیگری حذف کرنے سے اس کے پروڈکٹس \"دیگر\" میں نظر آئیں گے۔ ہر سیکشن کے کارڈز یہاں سے کم/زیادہ ہو سکتے ہیں۔": "Deleting a category moves its products to \"Other\". Cards of each section can be increased or decreased from here.",
+  "چیف ایگزیکیوٹو کا نام": "Chief Executive Name",
+  "چیف ایگزیکیوٹو فون نمبر": "Chief Executive Phone Number",
+  "چیف ایگزیکیوٹو واٹس ایپ (مثلاً 923006492387)": "Chief Executive WhatsApp (e.g. 923006492387)",
+  "مینیجر کا نام": "Manager Name",
+  "مینیجر فون نمبر": "Manager Phone Number",
+  "مینیجر واٹس ایپ (آرڈر اور فیڈ بیک یہیں جائیں گے)": "Manager WhatsApp (orders and feedback go here)",
+  "مین رنگ (ہیڈر/فٹر)": "Primary Color (Header / Footer)",
+  "ثانوی رنگ (لنکس/قیمتیں)": "Secondary Color (Links / Prices)",
+  "ایکسینٹ (بٹن/لوگو بارڈر)": "Accent (Button / Logo Border)",
+  "صفحے کا پس منظر": "Page Background",
+  "ڈیفالٹ رنگ بحال کریں": "Restore Default Colors",
+  "فونٹ فیملی (پوری ویب سائٹ کا ٹیکسٹ)": "Font Family (Whole Website Text)",
+  "اردو نستعلیق (ڈیفالٹ)": "Urdu Nastaliq (Default)",
+  "اردو سادہ / نسخ (سنس)": "Urdu Simple / Naskh (Sans)",
+  "عربی نسخ": "Arabic Naskh",
+  "پرانا انگلش طرز (شیف)": "Old English Style (Serif)",
+  "جدید انگلش طرز (سادہ)": "Modern English Style (Sans)",
+  "ہاتھ لکھی طرز (ٹائپ رائٹر)": "Handwriting Style (Typewriter)",
+  "میری اپ لوڈ کی گئی فونٹ ↓": "My Uploaded Font ↓",
+  "بنیادی فونٹ سائز (پوری سائٹ کا سکیل) —": "Base Font Size (Whole Site Scale) —",
+  "فونٹ وزن (موٹائی)": "Font Weight (Boldness)",
+  "نارمل (400)": "Normal (400)",
+  "مدیوم (500)": "Medium (500)",
+  "نیم بولد (600)": "Semi Bold (600)",
+  "بولڈ (700)": "Bold (700)",
+  "بہت بولد (800)": "Extra Bold (800)",
+  "لائنوں کے درمیان فاصلہ (پوری ویب سائٹ) —": "Line Height (Whole Website) —",
+  "اپنی پسندیدہ فونٹ اپ لوڈ کریں (WOFF, WOFF2, TTF, OTF)": "Upload your favorite font (WOFF, WOFF2, TTF, OTF)",
+  "ابھی کوئی اپ لوڈ شدہ فونٹ نہیں۔ فائل منتخب کریں، پھر \"محفوظ کریں\" دبائیں (زیادہ سے زیادہ 2MB)۔": "No font uploaded yet. Select a file, then press \"Save\" (max 2MB).",
+  "🗑 اپ لوڈ شدہ فونٹ ہٹائیں": "🗑 Remove Uploaded Font",
+  "یا فونٹ کا لنک (Google Fonts CSS URL)": "Or font link (Google Fonts CSS URL)",
+  "فونٹ سائز 16px سے کم/زیادہ کر کے پوری ویب سائٹ کے ٹیکسٹ کو ایک ساتھ چھوٹا یا بڑا کر سکتے ہیں۔": "You can make the whole website's text smaller or larger together by changing the font size from 16px.",
+  "جیز کیش اکاؤنٹ کا عنوان": "JazzCash Account Title",
+  "جیز کیش اکاؤنٹ نمبر": "JazzCash Account Number",
+  "یہ معلومات فٹر کی \"ادائیگی کا ذریعہ\" اسٹریپ میں نظر آئیں گی۔ جیز کیش لوگو پر کلنک نہیں کھلتا — صرف تصویر ہے۔": "This information appears in the footer's \"Payment Method\" strip. The JazzCash logo does not open on click — it is only an image.",
+  "کھلنے کا وقت": "Opening Time",
+  "بند ہونے کا وقت": "Closing Time",
+  "کسی موقع / چھٹی کے باعث دکان بند رہے گی (اوپر نمایاں اطلاع لگے گی)": "Shop will stay closed on an occasion / holiday (a notice is shown on top)",
+  "بند ہونے کی اطلاع (نوٹس)": "Closing Notice",
+  "اہم ہدایات (ہیرو میں فوراً لائیو — خالی کرنے پر خودکار چھپ جائے گی)": "Important Instructions (Live in hero instantly — hides automatically when cleared)",
+  "چھٹیوں / تہواروں کے دن": "Holiday / Festival Days",
+  "تاریخ منتخب کریں": "Select Date",
+  "➕ یہ دن شامل کریں": "➕ Add This Day",
+  "کوئی چھٹی منتخب نہیں۔": "No holiday selected.",
+  "منتخب شدہ تاریخوں پر سائٹ پر خودکار طور پر \"آج دکان بند ہے\" نظر آئے گا۔ فٹر میں کھلنے اور بند ہونے کے اوقات اور آپ کا مقامی وقت/تاریخ خودکار دکھائی جاتی ہے۔": "On selected dates the site automatically shows \"Shop is closed today\". The footer automatically shows opening and closing times and your local time/date.",
+  "جن سیکشنز کو چھپائیں گے وہ گاہکوں کو بالکل نظر نہیں آئیں گے (ڈیلیٹ کی طرح)۔ نیویگیشن کے لنکس بھی خودکار چھپ جائیں گے۔": "Sections you hide will be completely invisible to customers (like delete). Navigation links also hide automatically.",
+  "ہیرو سیکشن (ہوم بینر)": "Hero Section (Home Banner)",
+  "پالیسی بینرز (کمیشن / چائینہ)": "Policy Banners (Commission / China)",
+  "خصوصی ڈسکاؤنٹ / آفرز": "Special Discount / Offers",
+  "مستند کاریگرز": "Certified Electricians",
+  "خاص مواقع کی تصاویر": "Special Occasion Images",
+  "سوالات و فیڈ بیک": "Questions & Feedback",
+  "ہمارے بارے میں": "About Us",
+  "➕ نئی تصویر شامل کریں (عنوان کے ساتھ)": "➕ Add New Image (with Title)",
+  "موقع / عنوان": "Occasion / Title",
+  "تاریخ (اختیاری — کارڈ پر نیچے نظر آئے گی)": "Date (optional — appears below on the card)",
+  "تفصیل (اختیاری — کارڈ کی تیسری پٹی پر نظر آئے گی)": "Details (optional — appears on the card's third strip)",
+  "تصویر اپ لوڈ کریں": "Upload Image",
+  "📸 تصویر شامل کریں": "📸 Add Image",
+  "موجودہ تصاویر (عنوان بدلیں / حذف)": "Existing Images (Change Title / Delete)",
+  "تصویر پر کلک کرنے سے وہ بڑی شکل میں کھلتی ہے۔": "Clicking an image opens it in full size.",
+  "➕ نیا ڈیلر کارڈ شامل کریں": "➕ Add New Dealer Card",
+  "عنوان": "Title",
+  "تفصیل": "Details",
+  "کارڈ شامل کریں": "Add Card",
+  "کم از کم 6 کارڈز تجویز کیے جاتے ہیں — آپ جتنے چاہیں کم یا زیادہ کر سکتے ہیں۔": "At least 6 cards are recommended — you can keep as many as you like, more or fewer.",
+  "موجودہ ڈیلر کارڈز (ایڈٹ / حذف)": "Existing Dealer Cards (Edit / Delete)",
+  "➕ نیا کاریگر شامل کریں": "➕ Add New Electrician",
+  "تجربہ": "Experience",
+  "قابلیت / مہارت": "Skill / Expertise",
+  "رابطہ نمبر": "Contact Number",
+  "واٹس ایپ نمبر (92 سے شروع)": "WhatsApp Number (starts with 92)",
+  "کاریگر شامل کریں": "Add Electrician",
+  "بنیادی طور پر 3 کاریگرز — آپ جتنے چاہیں کم یا زیادہ کر سکتے ہیں۔ ہر کاریگر کی تصویر میں کروپ، روشنی وغیرہ تبدیل کی جا سکتی ہے۔": "By default 3 electricians — you can keep as many as you like, more or fewer. Each electrician's image can be cropped, brightened etc.",
+  "موجودہ کاریگرز (ایڈٹ / حذف)": "Existing Electricians (Edit / Delete)",
+  "🖼️ ہیرو سیکشن کا بیک گراؤنڈ (اختیاری)": "🖼️ Hero Section Background (Optional)",
+  "اگر آپ چاہیں تو ہیرو کے پس منظر میں ہلکی سی تصویر لگا سکتے ہیں — ٹیکسٹ بالکل واضح رہے گا۔": "You can add a light image to the hero background if you like — the text stays fully clear.",
+  "تصویر کی شفافیت / ہلکا پن —": "Image Transparency / Lightness —",
+  "💾 بیک گراؤنڈ لگائیں": "💾 Apply Background",
+  "🎨 موجودہ بیک گراؤنڈ ایڈٹ کریں": "🎨 Edit Existing Background",
+  "🗑 بیک گراؤنڈ ہٹائیں": "🗑 Remove Background",
+  "زیادہ شفافیت = تصویر ہلکی، کم شفافیت = تصویر نمایاں۔": "More transparency = lighter image, less transparency = clearer image.",
+  "💾 تمام تبدیلیاں محفوظ کریں": "💾 Save All Changes",
+  "✏️ صفحے پر براہِ راست ایڈٹ موڈ": "✏️ Direct Edit Mode on Page",
+  "لاگ آؤٹ": "Log Out",
+  "مثلاً: سولر فین": "e.g. Solar Fan",
+  "مثلاً: سولر سامان": "e.g. Solar Goods",
+  "مثلاً: عیدالفطر مبارک 2026": "e.g. Eid-ul-Fitr Mubarak 2026",
+  "مثلاً: عید میلے میں ہمارے اسٹال کی تصویر": "e.g. Our stall image at the Eid fair",
+  "مثلاً: ہول سیل پارٹنرز": "e.g. Wholesale Partners",
+  "کارڈ کی تفصیل...": "Card details...",
+  "مثلاً: محمد علی": "e.g. Muhammad Ali",
+  "مثلاً: 12 سال": "e.g. 12 years",
+  "مثلاً: وائرنگ، فن، لائٹنگ، پینل ورک": "e.g. Wiring, fan, lighting, panel work",
+  /* ---- 📊 اونر ڈیش بورڈ ---- */
+  "اونر / سپر ایڈمن ڈیش بورڈ": "Owner / Super Admin Dashboard",
+  "پینڈنگ درخواستیں منظوری یا مسترد کریں، ٹریفک چارٹ دیکھیں اور لوگو تبدیل کریں۔": "Approve or reject pending requests, view the traffic chart and change the logo.",
+  "کل مصنوعات": "Total Products",
+  "پینڈنگ درخواستیں": "Pending Requests",
+  "منظور شدہ": "Approved",
+  "آج کی وزٹس": "Today's Visits",
+  "کل وزٹس": "Total Visits",
+  "📊 ٹریفک چارٹ": "📊 Traffic Chart",
+  "روزانہ (14 دن)": "Daily (14 days)",
+  "ہفتہ وار (8 ہفتے)": "Weekly (8 weeks)",
+  "ماہانہ (12 ماہ)": "Monthly (12 months)",
+  "سالانہ (5 سال)": "Yearly (5 years)",
+  "⚙️ مکمل سیٹنگز": "⚙️ Complete Settings",
+  "ٹیکسٹ، پاس ورڈ، قیمت، نمبر، رنگ، کارڈ، دکان کے اوقات — سب کچھ یہاں سے تبدیل کریں۔": "Text, password, price, number, color, card, shop hours — change everything from here.",
+  "✏️ صفحے پر ایڈٹ موڈ": "✏️ Edit Mode on Page",
+  "⏳ پینڈنگ اپروول درخواستیں": "⏳ Pending Approval Requests",
+  "چیف ایگزیکیوٹو یا مینیجر کی ہر تبدیلی (متن / تصویر) یہاں نظرِ ثانی کے لیے آتی ہے — ایک کلک سے منظور کریں تو وہ گاہکوں کو لائیو نظر آ جائے گی۔": "Every change by the Chief Executive or Manager (text / image) comes here for review — approve with one click and it goes live for customers.",
+  "کوئی درخواست موجود نہیں۔": "No requests found.",
+  "💾 خودکار بیک اپ": "💾 Automatic Backup",
+  "ہر منظور شدہ تبدیلی کا خودکار ریکارڈ (بیک اپ فائل) تیار ہوتا ہے — ڈاؤن لوڈ کر کے محفوظ رکھیں۔": "An automatic record (backup file) of every approved change is prepared — download and keep it safe.",
+  "ابھی کوئی بیک اپ نہیں — کوئی تبدیلی منظور ہوتے ہی خودکار بیک اپ بنے گا۔": "No backup yet — a backup is created automatically as soon as a change is approved.",
+  "⬇️ بیک اپ فائل ڈاؤن لوڈ کریں": "⬇️ Download Backup File",
+  "🐞 باگ نوٹیفکیشنز": "🐞 Bug Notifications",
+  "ویب سائٹ میں آنے والے کسی بھی ایرر یا مسئلے کی فوری اطلاع یہاں ملتی ہے تاکہ وہ جلد حل کیا جا سکے۔": "Get instant notice of any error or issue on the website here so it can be fixed quickly.",
+  "✅ کوئی باگ نوٹیفکیشن نہیں — ویب سائٹ بالکل درست چل رہی ہے۔": "✅ No bug notifications — the website is running perfectly.",
+  "🖼️ لوگو تبدیل کریں": "🖼️ Change Logo",
+  "لوگو محفوظ کریں": "Save Logo",
+  "🎨 موجودہ لوگو ایڈٹ کریں": "🎨 Edit Existing Logo",
+  "ڈیفالٹ لوگو بحال کریں": "Restore Default Logo",
+  /* ---- 🛠 انتظامیہ پینل (اسٹاف) ---- */
+  "انتظامیہ پینل": "Management Panel",
+  "چیف ایگزیکیوٹو اور مینیجر یہاں": "Chief Executive and Manager here",
+  "متن": "text",
+  "اور": "and",
+  "تصویر": "image",
+  "کی تبدیلی کی": " change",
+  "درخواست": "request",
+  "بھیج سکتے ہیں، اور": " can send, and ",
+  "فوراً تبدیل کر سکتے ہیں۔": " can change immediately.",
+  "متن / تصویر": "Text / Image",
+  "🕐 دکان کے اوقات": "🕐 Shop Hours",
+  "میری درخواستیں": "My Requests",
+  "📊 ویزیٹر چارٹ": "📊 Visitor Chart",
+  "پروڈکٹ منتخب کریں": "Select Product",
+  "کیا تبدیلی کرنی ہے؟": "What change do you want to make?",
+  "متن (پروڈکٹ کا نام)": "Text (Product Name)",
+  "نیا متن / تصویر کا لنک": "New text / image link",
+  "درخواست جمع کریں (پینڈنگ اپروول)": "Submit Request (Pending Approval)",
+  "ڈویلپر کے لیے تبدیلی فوراً لائیو ہوگی۔ CEO/Manager کی تبدیلی": "Developer's changes go live instantly. CEO/Manager changes",
+  "ڈویلپر اپروول": "Developer approval",
+  "کے بعد لائیو ہوگی۔": " go live after.",
+  "چھٹیوں / تہواروں کے دن منتخب کریں": "Select holiday / festival days",
+  "✅ محفوظ کریں": "✅ Save",
+  "گاہکوں کی وزٹس کا چارٹ — روزانہ، ہفتہ وار، ماہانہ اور سالانہ۔": "Chart of customer visits — daily, weekly, monthly and yearly.",
+  /* ---- 🚨 ہنگامی کنٹرول ---- */
+  "🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)": "🚨 Emergency Image / Video (before the website opens)",
+  "آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔": "When ON, every customer sees this image or video before the website (one at a time).",
+  "آن / آف": "ON / OFF",
+  "ویڈیو": "Video",
+  "🖼️ تصویر منتخب کریں": "🖼️ Select Image",
+  "🎬 ویڈیو منتخب کریں": "🎬 Select Video",
+  "ویڈیو لنک (URL)": "Video Link (URL)",
+  "نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔": "Note: A large video file can slow the website. It is better to use a video link.",
+  "✅ محفوظ کریں (لائیو)": "✅ Save (Live)",
+  "ہٹائیں": "Remove",
+  /* ---- 🔔 ٹوسٹ (Snackbar) پیغامات ---- */
+  "یہ صرف مینجمنٹ کے لیے ہے!": "This is for management only!",
+  "تصویر لوڈ نہیں ہو سکی!": "Image could not be loaded!",
+  "تصویر منتخب ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔": "Image selected — now press 'Save (Live)'.",
+  "ویڈیو فائل بڑی ہے (2.5MB سے زیادہ). براہ کرم ویڈیو لنک (URL) استعمال کریں۔": "Video file is too large (over 2.5MB). Please use a video link (URL).",
+  "ویڈیو منتخب ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔": "Video selected — now press 'Save (Live)'.",
+  "ویڈیو لوڈ نہیں ہو سکی!": "Video could not be loaded!",
+  "پہلے ویڈیو منتخب کریں یا ویڈیو لنک دیں!": "Select a video or enter a video link first!",
+  "پہلے تصویر منتخب کریں!": "Select an image first!",
+  "✅ ہنگامی نوٹس محفوظ ہو گیا — فوری طور پر لائیو۔": "✅ Emergency notice saved — live immediately.",
+  "ہنگامی نوٹس ہٹا دیا گیا۔": "Emergency notice removed.",
+  "ایڈٹ موڈ صرف اونر کے لیے ہے!": "Edit mode is for the owner only!",
+  "✏️ ایڈٹ موڈ: ٹیکسٹ بدلیں یا 🎨 سائز/ڈیزائن موڈ سے باکس بڑا-چھوٹا کریں": "✏️ Edit mode: change text or resize boxes with the 🎨 size/design mode",
+  "لاگ آؤٹ ہو گیا — تبدیلیاں منسوخ کر دی گئیں۔": "Logged out — changes were cancelled.",
+  "✅ واپس لایا گیا — ✅ محفوظ کریں پر تصدیق ہو جائے گا": "✅ Reverted — it will be confirmed when you press ✅ Save",
+  "پہلے کوئی باکس یا لائن منتخب کریں، پھر ✏️ متن بدلیں دبائیں!": "Select a box or line first, then press ✏️ Edit Text!",
+  "✏️ متن بدلیں — مکمل ہونے پر ✅ محفوظ کریں دبائیں": "✏️ Edit text — press ✅ Save when done",
+  "🎨 ڈیزائن موڈ: کسی باکس/کارڈ پر کلک کریں": "🎨 Design mode: click any box/card",
+  "🔀 ترتیب موڈ: سیکشن یا کارڈ پکڑ کر کھینچیں": "🔀 Reorder mode: drag a section or card",
+  "📍 جگہ بدلی — ✅ محفوظ کریں دبائیں": "📍 Position changed — press ✅ Save",
+  "کارٹ میں شامل ہو گیا: ": "Added to cart: ",
+  "پہلے کارٹ میں کچھ شامل کریں!": "Add something to the cart first!",
+  "تصویر شامل کرنے کے لیے پہلے انتظامیہ کے طور پر لاگ ان کریں!": "Log in as management first to add an image!",
+  "موقع / عنوان لکھنا لازمی ہے!": "Occasion / title is required!",
+  "تصویر اپ لوڈ کریں یا لنک دیں!": "Upload an image or paste a link!",
+  "📸 تصویر شامل ہو گئی — عنوان: ": "📸 Image added — title: ",
+  "عنوان خالی نہیں ہو سکتا!": "Title cannot be empty!",
+  "✏️ عنوان بدل دیا گیا۔": "✏️ Title changed.",
+  "🗑 تصویر حذف ہو گئی۔": "🗑 Image deleted.",
+  "کارڈ کا عنوان لازمی ہے!": "Card title is required!",
+  "کارڈ کی تفصیل لازمی ہے!": "Card details are required!",
+  "✏️ ڈیلر کارڈ اپ ڈیٹ ہو گیا۔": "✏️ Dealer card updated.",
+  "🤝 نیا ڈیلر کارڈ شامل ہو گیا۔": "🤝 New dealer card added.",
+  "🗑 ڈیلر کارڈ حذف ہو گیا۔": "🗑 Dealer card deleted.",
+  "یہ صرف ویب ڈویلپر / اونر کے لیے ہے!": "This is for the Web Developer / owner only!",
+  "کاریگر کا نام لازمی ہے!": "Electrician name is required!",
+  "رابطہ نمبر لازمی ہے!": "Contact number is required!",
+  "✏️ کاریگر اپ ڈیٹ ہو گیا۔": "✏️ Electrician updated.",
+  "🛠 نیا کاریگر شامل ہو گیا۔": "🛠 New electrician added.",
+  "🗑 کاریگر حذف ہو گیا۔": "🗑 Electrician deleted.",
+  "تصویر ایڈٹ صرف انتظامیہ کے لیے ہے!": "Image editing is for management only!",
+  "✅ پروڈکٹ کی تصویر اپ ڈیٹ ہو گئی۔": "✅ Product image updated.",
+  "✅ ڈیلر کارڈ کی تصویر اپ ڈیٹ ہو گئی۔": "✅ Dealer card image updated.",
+  "✅ کیٹیگری کی تصویر اپ ڈیٹ ہو گئی۔": "✅ Category image updated.",
+  "✅ تصویر اپ ڈیٹ ہو گئی۔": "✅ Image updated.",
+  "✅ کاریگر کی تصویر اپ ڈیٹ ہو گئی۔": "✅ Electrician image updated.",
+  "✅ آئیکن کی تصویر بدل دی گئی۔": "✅ Icon image changed.",
+  "📤 تصویر کی تبدیلی درخواست جمع — ویب ڈویلپر کی اپروول کے بعد لائیو ہوگی۔": "📤 Image change request submitted — it will go live after the Web Developer's approval.",
+  "ابھی کوئی بیک اپ موجود نہیں!": "No backup exists yet!",
+  "⬇ بیک اپ فائل ڈاؤن لوڈ ہو گئی۔": "⬇ Backup file downloaded.",
+  "ڈاؤن لوڈ نہیں ہو سکی — دوبارہ کوشش کریں۔": "Download failed — please try again.",
+  "کیٹیگری کا نام لازمی ہے!": "Category name is required!",
+  "🗂 نئی کیٹیگری شامل ہو گئی — نیا کارڈ نظر آئے گا۔": "🗂 New category added — a new card will appear.",
+  "نام خالی نہیں ہو سکتا!": "Name cannot be empty!",
+  "✏️ کیٹیگری اپ ڈیٹ ہو گئی۔": "✏️ Category updated.",
+  "کم از کم ایک کیٹیگری رہنی چاہیے!": "At least one category must remain!",
+  "🗑 کیٹیگری حذف ہو گئی۔": "🗑 Category deleted.",
+  "کوئی تصویر موجود نہیں!": "No image available!",
+  "⬇ تصویر ڈاؤن لوڈ ہو گئی۔": "⬇ Image downloaded.",
+  "تصویر نئی ٹیب میں کھل گئی — وہاں سے محفوظ کریں۔": "Image opened in a new tab — save it from there.",
+  "لاگ آؤٹ ہو گیا — تمام انتظامی کنٹرولز بند ہو گئے۔": "Logged out — all management controls are closed.",
+  "تصویر 5MB سے چھوٹی ہونی چاہیے!": "Image must be smaller than 5MB!",
+  "نام اور درست نئی قیمت لازمی ہے!": "Name and a valid new price are required!",
+  "✅ محفوظ ہو گیا — رعایت ": "✅ Saved — discount ",
+  "📤 درخواست جمع — پینڈنگ اپروول میں ہے (": "📤 Request submitted — pending approval (",
+  "نئی معلومات لازمی ہیں!": "New details are required!",
+  "درخواست جمع ہو گئی — پینڈنگ اپروول میں ہے۔": "Request submitted — it is pending approval.",
+  "کھلنے اور بند ہونے کا وقت لازمی ہے!": "Opening and closing times are required!",
+  "🕐 اوقات محفوظ — اب سب لوگوں کے لیے لائیو ہیں۔": "🕐 Hours saved — now live for everyone.",
+  "📤 اوقات کی درخواست جمع ہو گئی — ڈویلپر کی اپروول کے بعد لائیو ہوگی۔": "📤 Hours request submitted — it will go live after the Developer's approval.",
+  "پہلے تاریخ منتخب کریں!": "Select a date first!",
+  "صرف اونر منظوری دے سکتا ہے!": "Only the owner can approve!",
+  "پروڈکٹ نہیں ملی!": "Product not found!",
+  "قیمت درست نہیں!": "Price is not valid!",
+  "منتخب آئٹم نہیں ملا!": "Selected item not found!",
+  "✅ درخواست منظور ہو گئی — تبدیلی ویب سائٹ پر محفوظ ہو گئی۔": "✅ Request approved — the change is saved on the website.",
+  "صرف اونر درخواست مسترد کر سکتا ہے!": "Only the owner can reject a request!",
+  "❌ درخواست مسترد کر دی گئی۔": "❌ Request rejected.",
+  "پہلے لوگو کی فائل منتخب کریں!": "Select the logo file first!",
+  "لوگو فائل 1.5MB سے چھوٹی ہونی چاہیے!": "Logo file must be smaller than 1.5MB!",
+  "✅ نیا لوگو محفوظ ہو گیا!": "✅ New logo saved!",
+  "ڈیفالٹ لوگو بحال ہو گیا۔": "Default logo restored.",
+  "یہ سیٹنگز صرف انتظامیہ کے لیے ہیں!": "These settings are for management only!",
+  "💾 تمام سیٹنگز محفوظ ہو گئیں!": "💾 All settings saved!",
+  "نام اور درست قیمت لازمی ہے!": "Name and a valid price are required!",
+  "✅ پروڈکٹ شامل ہو گیا — رعایت ": "✅ Product added — discount ",
+  "🗑 پروڈکٹ حذف ہو گیا۔": "🗑 Product deleted.",
+  "براہِ کرم نام اور پیغام لکھیں!": "Please enter a name and message!",
+  "آپ کا پیغام تیار ہو گیا — واٹس ایپ پر بھیج دیں۔": "Your message is ready — send it on WhatsApp.",
+  "خوش آمدید، ": "Welcome, ",
+  "❌ ایڈٹ موڈ بند — تبدیلیاں منسوخ۔": "❌ Edit mode closed — changes cancelled.",
+  "ڈیفالٹ رنگ منتخب ہو گئے — محفوظ کریں۔": "Default colors selected — save them.",
+  "❌ تبدیلیاں منسوخ کر دی گئیں۔": "❌ Changes cancelled.",
+  "پہلے سیٹنگز → فونٹ ڈیزائن میں فونٹ اپ لوڈ کریں!": "Upload a font in Settings → Font Design first!",
+  "⬆️ ترتیب اوپر ہو گئی": "⬆️ Moved up",
+  "⬇️ ترتیب نیچے ہو گئی": "⬇️ Moved down",
+  "↩️ یہ عنصر ڈیفالٹ پر آ گیا — ✅ محفوظ کریں دبائیں": "↩️ This element is back to default — press ✅ Save",
+  "🙈 چھپا دیا گیا — نیچے کی فہرست سے واپس لایا جا سکتا ہے": "🙈 Hidden — you can bring it back from the list below",
+  "🗑️ حذف کر دیا گیا — گاہکوں کو نظر نہیں آئے گا (واپس لانا ہو تو نیچے سے)": "🗑️ Deleted — customers will not see it (restore it from below if needed)",
+  "📍 پینل واپس اپنی ڈیفالٹ جگہ پر۔": "📍 Panel back to its default place.",
+  "✖ ایڈٹ منسوخ۔": "✖ Edit cancelled.",
+  "یہ صرف اونر کے لیے ہے!": "This is for the owner only!",
+  "🗑 بیک گراؤنڈ ہٹا دیا گیا۔": "🗑 Background removed.",
+  "فائل بہت بڑی ہے — 2MB سے کم کی فائل منتخب کریں!": "File is too large — select a file under 2MB!",
+  "🗑 اپ لوڈ شدہ فونٹ ہٹا دی گئی۔": "🗑 Uploaded font removed.",
+  "پہلے بیک گراؤنڈ لگائیں!": "Apply a background first!",
+  "✅ بیک گراؤنڈ اپ ڈیٹ ہو گیا۔": "✅ Background updated.",
+  "پہلے تصویر اپ لوڈ یا لنک دیں!": "Upload an image or paste a link first!",
+  "پہلے کسی سیکشن یا کارڈ پر کلک کر کے منتخب کریں!": "Click a section or card to select it first!",
+  "✅ ترتیب بدل گئی اور محفوظ ہو گئی": "✅ Order changed and saved",
+  "🖼️ تصویر لوڈ ہو گئی — ایڈٹ کریں": "🖼️ Image loaded — edit it",
+  "تصویر لوڈ نہیں ہو سکی — دوسری فائل آزمائیں۔": "Image could not be loaded — try another file.",
+  "براہِ کرم تصویر کی فائل منتخب کریں!": "Please select an image file!",
+  "تصویر 8MB سے چھوٹی ہونی چاہیے!": "Image must be smaller than 8MB!",
+  "فائل پڑھی نہیں جا سکی۔": "The file could not be read.",
+  "پہلے تصویر اپ لوڈ یا منتخب کریں!": "Upload or select an image first!",
+  "تصویر محفوظ نہیں ہو سکی — دوبارہ کوشش کریں۔": "Image could not be saved — please try again.",
+  "✅ تصویر تیار ہے — اب تبدیلیاں محفوظ کریں": "✅ Image is ready — now save your changes",
+  "🇵🇰 پاکستان زندہ باد!": "🇵🇰 Long live Pakistan!"
 };
 
 /* الفاظ کے لیے الگ لغت — جملے کے درمیان بقایا الفاظ بھی انگلش میں بدلیں */
@@ -866,7 +1258,7 @@ function translateToEnglish(val) {
     if (key.length < 4) continue; // skip tiny tokens to avoid mixed Urglish; exact match handled above
     if (out.includes(key)) out = out.split(key).join(EN_DICT_NORM[key]);
   }
-  if (!/[\u0600-\u06FF]/.test(out)) return fixRsOrder(out);
+  if (!/[\u0600-\u06FF]/.test(out)) return enPunct(fixRsOrder(out));
 
   /* 2) الفاظ کی سطح پر — الفاظ الگ الگ (نام/جملے نہیں بگڑتے) */
   const parts = out.split(/(\s+)/);
@@ -896,8 +1288,18 @@ function translateToEnglish(val) {
     }
   }
   let res2 = parts.join("");
-  return fixRsOrder(res2);
+  return enPunct(fixRsOrder(res2));
 }
+
+/* انگلش میں اردو نشانیات بدلیں — "،" "۔" "؟" "٪" → ",", ".", "?", "%" */
+function enPunct(s) {
+  if (!s) return s;
+  return s.replace(/،/g, ",").replace(/؛/g, ";").replace(/؟/g, "?").replace(/۔/g, ".").replace(/٪/g, "%");
+}
+/* ٹوسٹ وغیرہ کے لیے ترجمہ کاری کھولیں (app.js استعمال کرتا ہے) */
+window.UES_trEn = function (s) {
+  try { return translateToEnglish(s); } catch (e) { return s; }
+};
 
 /* "Rs. 5,200" / "5,200 Rs." → "Rs. 5,200" (قیمت ہمیشہ "Rs. نمبر" کی شکل میں) */
 function fixRsOrder(s) {
@@ -909,6 +1311,8 @@ function fixRsOrder(s) {
 function applyLanguage(lang) {
   document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
   document.documentElement.lang = lang;
+  /* ٹیبل ٹیٹل بھی زبان کے مطابق */
+  try { document.title = lang === "en" ? "Universal Electric Store" : "یونیورسل الیکٹرک سٹور"; } catch (e) {}
 
   const l1 = document.querySelector("#heroTitle .ues-title-l1");
   const l2 = document.querySelector("#heroTitle .ues-title-l2");
@@ -922,7 +1326,7 @@ function applyLanguage(lang) {
     devLbl.textContent = lang === "en" ? "Website Developer:" : "ویب سائٹ ڈویلپر:";
   }
 
-  document.querySelectorAll("input[placeholder]").forEach(inp => {
+  document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach(inp => {
     if (!inp._origPh) inp._origPh = inp.getAttribute("placeholder");
     inp.setAttribute("placeholder", lang === "en" ? (EN_DICT[inp._origPh] || translateToEnglish(inp._origPh) || "Search here...") : inp._origPh);
   });
@@ -943,7 +1347,12 @@ function applyLanguage(lang) {
     if (["liveClock", "hoursText", "heroHours", "occCounter", "closedBannerText", "visCount", "toast"].indexOf(parent.id) !== -1) continue;
     /* رعائت/قیمت کے نشانات ہمیشہ "٪13" تھیں — ترجمہ انہیں نہ بدلے (انگلش میں بھی ٪ ہی رہے) */
     if (parent.classList && (parent.classList.contains("product-disc") ||
-        parent.id === "editDiscount" || parent.id === "spDiscount")) continue;
+        parent.id === "editDiscount" || parent.id === "spDiscount")) {
+      var _pc = node.nodeValue;
+      if (lang === "en" && _pc.indexOf("٪") !== -1) node.nodeValue = _pc.replace(/٪/g, "%");
+      else if (lang !== "en" && _pc.indexOf("%") !== -1) node.nodeValue = _pc.replace(/%/g, "٪");
+      continue;
+    }
     var cur = node.nodeValue;
     var hasUrdu = /[\u0600-\u06FF]/.test(cur);
     /* only Urdu text is kept as the original Urdu copy - English text never becomes _origUr
@@ -974,10 +1383,10 @@ async function initSync() {
   setupHeroVideoAndLang();
   cleanCardsAndSvgs();
   renderDeveloperCredit();
-  /* اردو ہمیشہ ڈیفالٹ — انگلش صرف بٹن سے منتخب ہو */
-  currentLang = "ur";
-  try { localStorage.setItem("ues_lang", "ur"); } catch (e) {}
-  if (currentLang === "en") applyLanguage("en");
+  /* انگلش ڈیفالٹ — اردو صرف بٹن سے منتخب ہو */
+  currentLang = "en";
+  try { localStorage.setItem("ues_lang", "en"); } catch (e) {}
+  applyLanguage("en");
 
   setInterval(() => {
     fixSohaibContact();

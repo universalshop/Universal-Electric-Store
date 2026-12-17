@@ -155,11 +155,11 @@
   }
 
   /* مقامی وقت / تاریخ (گاہک کے موقع کے مطابق) */
-  let appLang = "ur";
+  let appLang = "en";
   function isEN() { return appLang === "en"; }
   function setAppLang(l) { appLang = l; try { localStorage.setItem("ues_lang", l); } catch (e) {} }
-  /* اردو ہمیشہ ڈیفالٹ — صفحہ کھلتے ہی اردو */
-  setAppLang("ur");
+  /* انگلش ڈیفالٹ — صفحہ کھلتے ہی انگریزی */
+  setAppLang("en");
   function localDateStr() {
     var d = new Date();
     var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1528,6 +1528,8 @@
   function toast(msg, ms) {
     var t = $("toast");
     if (!t) return;
+    /* انگلش موڈ میں ٹوسٹ بھی انگلش میں — ہر لفظ خودکار ترجمہ */
+    try { if (isEN() && window.UES_trEn) msg = window.UES_trEn(msg); } catch (e) {}
     t.textContent = msg;
     t.hidden = false;
     t.classList.add("show");
@@ -3455,9 +3457,11 @@
     fillEditPreview(null);
     if ($("editImageAdjust")) $("editImageAdjust").hidden = false;
     $("editNote").textContent = isOwner
-      ? "آپ ویب ڈویلپر ہیں — تبدیلی فوراً محفوظ ہو جائے گی۔"
-      : "آپ متن، قیمت اور تصویر بدل سکتے ہیں — تبدیلی پینڈنگ اپروول میں جائے گی اور ویب ڈویلپر کی اپروول کے بعد سب لوگوں کے لیے لائیو ہوگی۔";
-    $("editSaveBtn").textContent = isOwner ? "✅ فوراً محفوظ کریں" : "📤 درخواست جمع کریں (اپروول کے لیے)";
+      ? (isEN() ? "You are the Web Developer — the change is saved instantly." : "آپ ویب ڈویلپر ہیں — تبدیلی فوراً محفوظ ہو جائے گی۔")
+      : (isEN() ? "You can change text, price and image — the change goes into pending approval and goes live for everyone after the Developer's approval." : "آپ متن، قیمت اور تصویر بدل سکتے ہیں — تبدیلی پینڈنگ اپروول میں جائے گی اور ویب ڈویلپر کی اپروول کے بعد سب لوگوں کے لیے لائیو ہوگی۔");
+    $("editSaveBtn").textContent = isOwner
+      ? (isEN() ? "✅ Save Now" : "✅ فوراً محفوظ کریں")
+      : (isEN() ? "📤 Submit Request (For Approval)" : "📤 درخواست جمع کریں (اپروول کے لیے)");
     openModal("editModal");
   }
 
@@ -5817,6 +5821,8 @@
       }
       if (window.UES_applyLanguage) window.UES_applyLanguage();
     });
+    /* ڈیفالٹ زبان انگلش ہے — صفحہ کھلتے ہی data-en/data-ur والے عناصر (ڈیش بورڈ/پینل سرخیاں) بھی اپنی زبان میں چلیں */
+    try { applyDataLang(document); } catch (e) {}
   }
 
   if (document.readyState === "loading") {
