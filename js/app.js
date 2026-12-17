@@ -1098,8 +1098,8 @@
     if (st.fontSize) css.push("font-size:" + st.fontSize + "px");
     if (st.weight) css.push("font-weight:" + st.weight);
     if (st.family) css.push("font-family:" + st.family);
-    if (st.color) css.push("color:" + st.color);
-    if (st.bg) css.push("background-color:" + st.bg);
+    if (st.color) css.push("color:" + st.color + " !important");
+    if (st.bg) css.push("background-color:" + st.bg + " !important");
     if (st.align) css.push("text-align:" + st.align);
     if (st.lh) css.push("line-height:" + st.lh);
     return css.join(";");
@@ -1111,7 +1111,7 @@
     if (!el || el.nodeType !== 1) return;
     var marked = el.querySelectorAll("[data-ds-kidcolor]");
     for (var i = 0; i < marked.length; i++) {
-      marked[i].style.color = "";
+      marked[i].style.removeProperty("color");
       marked[i].removeAttribute("data-ds-kidcolor");
     }
     if (!color) return;
@@ -1125,8 +1125,9 @@
       var kp = "";
       try { kp = dsPath(k); } catch (e) { kp = ""; }
       var own = kp ? store[kp] : null;
-      if (own && own.css && /(?:^|;)color:/.test(own.css)) continue;
-      k.style.color = color;
+      if (own && own.css && /(?:^|;)\s*color\s*:/.test(own.css)) continue;
+      /* !important تاکہ CSS کے !important رنگ (جیسے policy-alert-inline) کو بھی اوور رائیڈ کرے */
+      k.style.setProperty("color", color, "important");
       k.setAttribute("data-ds-kidcolor", "1");
     }
   }
