@@ -1468,7 +1468,12 @@
   function lsSet(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) { /* storage full or blocked */ }
+      return true;
+    } catch (e) {
+      /* storage full or blocked */
+      try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+      return false;
+    }
   }
   function ssGet(key, fallback) {
     try {
@@ -1961,15 +1966,25 @@
     });
   }
 
+  function isDealProduct(p) {
+    return !!(p.deal || (p.oldPrice && Number(p.oldPrice) > Number(p.price)));
+  }
+
   function renderProducts() {
     var grid = $("productGrid");
     var empty = $("emptyMsg");
     if (!grid) return;
     var list = filteredProducts();
-    var feat = list.filter(function (p) { return p.featured !== false; });
+    /* نمایاں مصنوعات میں وہی آئٹمز جو "خصوصی رعایت" سیکشن میں نہیں — تاکہ ایک ہی پروڈکٹ/تصویر دونوں جگہ دہرائی نہ جائے */
+    var feat = list.filter(function (p) { return p.featured !== false && !isDealProduct(p); });
     /* چپ/تلاش فعال ہو تو صرف وہی نتائج — خالی ہو تو خالی پیغام (سب دکھانے کی بجائے) */
     var filtering = activeCat !== "all" || !!searchTerm.trim();
-    var show = (!filtering && feat.length) ? feat : list;
+    var show;
+    if (filtering) {
+      show = list;
+    } else {
+      show = feat.length ? feat : list.filter(function (p) { return !isDealProduct(p); });
+    }
     grid.innerHTML = show.map(function (p) { return productCardHTML(p, false); }).join("");
     if (empty) empty.hidden = show.length > 0;
     syncChips();
@@ -3398,8 +3413,8 @@
   /* ========================= تصویر: فائل کو چھوٹا کر کے data URL ========================= */
   function resizeImage(file, callback) {
     if (!file) { callback(""); return; }
-    if (file.size > 5 * 1024 * 1024) {
-      toast("تصویر 5MB سے چھوٹی ہونی چاہیے!");
+    if (file.size > 8 * 1024 * 1024) {
+      toast(isEN() ? "Image must be under 8MB!" : "تصویر 8MB سے چھوٹی ہونی چاہیے!");
       callback(null);
       return;
     }
@@ -3409,7 +3424,7 @@
       var img = new Image();
       img.onerror = function () { callback(null); };
       img.onload = function () {
-        var maxDim = 700;
+        var maxDim = 1200;
         var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         var w = Math.round(img.width * scale);
         var h = Math.round(img.height * scale);
@@ -3417,12 +3432,35 @@
         canvas.width = w;
         canvas.height = h;
         var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
+        function enc(c, q) {
+          var d = "";
+          try { d = c.toDataURL("image/webp", q); } catch (e) { d = ""; }
+          if (!d || d.indexOf("data:image/webp") !== 0) {
+            try { d = c.toDataURL("image/jpeg", q); } catch (e2) { d = ""; }
+          }
+          return d;
+        }
         try {
-          /* خودکار ہلکا WebP فارمیٹ (پرانے براؤزر میں جی پی جی) */
-          var webp = canvas.toDataURL("image/webp", 0.8);
-          if (webp && webp.indexOf("data:image/webp") === 0) callback(webp);
-          else callback(canvas.toDataURL("image/jpeg", 0.75));
+          /* کوئی بھی فارمیٹ → WebP، بصری کوالٹی یکساں، سائز خودکار کم */
+          var data = enc(canvas, 0.92);
+          if (data && data.length > 480000) {
+            var d2 = enc(canvas, 0.84);
+            if (d2 && d2.length < data.length) data = d2;
+          }
+          if (data && data.length > 480000) {
+            var c2 = document.createElement("canvas");
+            var sc2 = 1000 / Math.max(canvas.width, canvas.height);
+            c2.width = Math.max(1, Math.round(canvas.width * Math.min(1, sc2)));
+            c2.height = Math.max(1, Math.round(canvas.height * Math.min(1, sc2)));
+            var x2 = c2.getContext("2d"); x2.fillStyle = "#ffffff"; x2.fillRect(0,0,c2.width,c2.height);
+            x2.drawImage(canvas, 0, 0, c2.width, c2.height);
+            var d3 = enc(c2, 0.82);
+            if (d3 && d3.length < data.length) data = d3;
+          }
+          callback(data || enc(canvas, 0.82));
         } catch (e) {
           callback(ev.target.result);
         }
@@ -5679,17 +5717,54 @@
     var canvas = $("ieCanvas");
     if (!canvas) return;
     var out = document.createElement("canvas");
-    out.width = canvas.width;
-    out.height = canvas.height;
+    /* کوئی بھی فارمیٹ (JPG/PNG/GIF/BMP/WebP) → WebP آؤٹ پٹ، کوالٹی بصری طور پر یکساں */
+    var maxOut = 1200;
+    var w = canvas.width, h = canvas.height;
+    var scale = Math.max(w, h) > maxOut ? (maxOut / Math.max(w, h)) : 1;
+    out.width = Math.max(1, Math.round(w * scale));
+    out.height = Math.max(1, Math.round(h * scale));
     var ctx = out.getContext("2d");
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, 0, 0);
+    ctx.drawImage(canvas, 0, 0, out.width, out.height);
+
+    function toWebp(c, q) {
+      var d = "";
+      try { d = c.toDataURL("image/webp", q); } catch (e) { d = ""; }
+      if (!d || d.indexOf("data:image/webp") !== 0) {
+        try { d = c.toDataURL("image/jpeg", q); } catch (e2) { d = ""; }
+      }
+      return d;
+    }
+    function shrinkCanvas(src, maxSide, q) {
+      var c = document.createElement("canvas");
+      var sc = Math.max(src.width, src.height) > maxSide ? (maxSide / Math.max(src.width, src.height)) : 1;
+      c.width = Math.max(1, Math.round(src.width * sc));
+      c.height = Math.max(1, Math.round(src.height * sc));
+      var x = c.getContext("2d");
+      x.fillStyle = "#ffffff";
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(src, 0, 0, c.width, c.height);
+      return toWebp(c, q);
+    }
+
     var data;
     try {
-      /* خودکار ہلکا WebP ری سائزر — ویب سائٹ ہیوی نہ ہو */
-      data = out.toDataURL("image/webp", 0.82);
-      if (!data || data.indexOf("data:image/webp") !== 0) data = out.toDataURL("image/jpeg", 0.84);
+      /* پہلے اعلیٰ کوالٹی (ویزولی یکساں) — پھر ضرورت پڑے تو سائز کم */
+      data = toWebp(out, 0.92);
+      if (data && data.length > 480000) {
+        var d2 = toWebp(out, 0.84);
+        if (d2 && d2.length < data.length) data = d2;
+      }
+      if (data && data.length > 480000) {
+        var d3 = shrinkCanvas(out, 1000, 0.82);
+        if (d3 && d3.length < data.length) data = d3;
+      }
+      if (data && data.length > 480000) {
+        var d4 = shrinkCanvas(out, 800, 0.78);
+        if (d4 && d4.length < data.length) data = d4;
+      }
+      if (!data) throw new Error("no data");
     } catch (err) {
       toast("تصویر محفوظ نہیں ہو سکی — دوبارہ کوشش کریں۔");
       return;

@@ -1501,17 +1501,35 @@ async function initSync() {
 
     const origSetItem = localStorage.setItem.bind(localStorage);
     let lastPushedAt = 0; /* اپنے آخری push کا وقت — تاکہ اپنا ہی data واپس آنے پر دوبارہ لگے نہ */
+    let lastPushedPayload = ""; /* اپنا بھیجا ہوا payload — echo پہچاننے کے لیے */
+    let pushTimer = null;
+    function doPush() {
+      const payload = {};
+      UES_KEYS.forEach(k => {
+        const v = localStorage.getItem(k);
+        if (v) payload[k] = v;
+      });
+      let json = "";
+      try { json = JSON.stringify(payload); } catch (e) { return; }
+      /* Firestore document limit ~1MB — بہت بڑا payload (بڑی base64 تصاویر) نہ بھیجیں
+         ورنہ push خاموشی سے fail ہو کر پرانا cloud data لوکل فوٹو مٹا دیتا ہے */
+      if (json.length > 950000) {
+        console.warn("[UES sync] payload too large, skip cloud push:", json.length);
+        return;
+      }
+      const ts = Date.now();
+      lastPushedAt = ts;
+      lastPushedPayload = json;
+      setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).catch((e) => {
+        console.warn("[UES sync] push failed:", e && e.message ? e.message : e);
+      });
+    }
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
       if (!isSyncingFromCloud && UES_KEYS.includes(key)) {
-        const payload = {};
-        UES_KEYS.forEach(k => {
-          const v = localStorage.getItem(k);
-          if (v) payload[k] = v;
-        });
-        const ts = Date.now();
-        lastPushedAt = ts;
-        setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).catch(() => {});
+        /* تھوڑا debounce — ایک ایکشن کی متعدد keys ایک ہی push میں جائیں */
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(doPush, 400);
       }
     };
 
@@ -1521,6 +1539,12 @@ async function initSync() {
       const changedKeys = [];
       UES_KEYS.forEach(k => {
         if (cloudData[k] && localStorage.getItem(k) !== cloudData[k]) {
+          const localVal = localStorage.getItem(k) || "";
+          /* لوکل میں تصویر (base64) ہو مگر کلاؤڈ ورژن میں نہ ہو — کلاؤڈ پرانا ہے، لوکل نہ مٹائیں */
+          if (localVal.length > cloudData[k].length + 200 && /data:image/.test(localVal) && !/data:image/.test(cloudData[k])) {
+            console.warn("[UES sync] skip cloud rollback for image-rich local key:", k);
+            return;
+          }
           changedKeys.push(k);
         }
       });
@@ -1554,11 +1578,19 @@ async function initSync() {
           const d = snap.data();
           if (!d || !d.payload) return;
           /* اپنا ہی push واپس آیا ہو تو نظر انداز (تیزی سے ایک کے بعد دوسرا push بھی) */
-          if (lastPushedAt && d.updatedAt &&
-              (Math.abs(d.updatedAt - lastPushedAt) < 50 ||
-               (d.updatedAt < lastPushedAt && Date.now() - lastPushedAt < 3000))) return;
+          if (lastPushedAt && (Date.now() - lastPushedAt < 8000)) return;
+          try {
+            if (lastPushedPayload && JSON.stringify(d.payload) === lastPushedPayload) return;
+          } catch (e) {}
           const changed = UES_KEYS.filter(function (k) {
-            return d.payload[k] && localStorage.getItem(k) !== d.payload[k];
+            if (!(d.payload[k] && localStorage.getItem(k) !== d.payload[k])) return false;
+            var localVal = localStorage.getItem(k) || "";
+            /* لوکل میں تصویر ہو مگر کلاؤڈ میں نہ ہو — پرانا کلاؤڈ لوکل فوٹو نہ مٹائے */
+            if (localVal.length > d.payload[k].length + 200 && /data:image/.test(localVal) && !/data:image/.test(d.payload[k])) {
+              console.warn("[UES live] skip cloud rollback for image-rich local key:", k);
+              return false;
+            }
+            return true;
           });
           if (!changed.length) return; /* کوئی فرق نہیں — کچھ نہ کریں */
           console.warn("[UES live] cloud change from another device:", JSON.stringify(changed));
