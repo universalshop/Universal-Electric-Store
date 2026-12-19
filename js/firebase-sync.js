@@ -292,6 +292,14 @@ const EN_DICT = {
   "بڑی دیکھیں": "View Large",
   "🔍 بڑی دیکھیں": "🔍 View Large",
   "تصویر ڈاؤن لوڈ": "Download Image",
+  /* --- مشہور باقیات جو پہلے نقصان تھیں (خفیہ پنل/پاپ اپ میں ظاہر ہوتے تھے) --- */
+  "اہم ہدایات": "Important Notice",
+  "نمبر منتخب کریں": "Choose number",
+  "آپشن منتخب کریں": "Choose option",
+  "لوگو صرف نمائش کے لیے": "Logo for display only",
+  "ڈاؤن لوڈ": "Download",
+  "خودکار": "Auto",
+  "🔍 تصویر پر کلک یا ماؤس وہیل سے زوم • گھسیٹ کر حرکت دیں • ⬇ ڈاؤن لوڈ بٹن سے محفوظ کریں": "🔍 Click image or use mouse wheel to zoom • Drag to move • Click Download to save",
   "گیلری": "Gallery",
   /* --- Feedback / About --- */
   "سوالات و فیڈ بیک": "Questions & Feedback",

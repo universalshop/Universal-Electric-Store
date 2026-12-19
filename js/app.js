@@ -312,7 +312,8 @@
     if (!overlay) return;
     var type = s.emergencyType === "video" ? "video" : "image";
     var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
-    var on = !!(s.emergencyEnabled && src);
+    /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے */
+    var on = !!(s.emergencyEnabled && src) && !editModeOn;
 
     if (!on) {
       if (img) { img.hidden = true; img.removeAttribute("src"); }
@@ -735,6 +736,7 @@
     closeModal("ownerModal");
     editModeOn = true;
     editSnapshot = {};
+    applyEmergencyNotice(); /* ہنگامی اوورلے ایڈٹ کے دوران خود چھپ جائے */
     assignEditUids();
     document.querySelectorAll("[data-ed]").forEach(function (el) {
       editSnapshot[el.getAttribute("data-ed-uid")] = el.innerHTML;
@@ -771,6 +773,7 @@
     $("editBar").hidden = true;
     $("designPanel").hidden = true;
     if ($("arrangeControls")) $("arrangeControls").hidden = true;
+    applyEmergencyNotice(); /* ایڈٹ ختم ہوئی تو ہنگامی نوٹس واپس (اگر سیٹنگز میں ON ہو) */
   }
 
   function saveEditMode() {
@@ -4582,7 +4585,7 @@
     var number = numEl.getAttribute("data-number");
     var wa = numEl.getAttribute("data-wa");
     var pop = $("numPop");
-    $("numPopTitle").textContent = number + " — آپشن منتخب کریں";
+    $("numPopTitle").textContent = number + (isEN() ? " — Choose option" : " — آپشن منتخب کریں");
     $("popCall").href = "tel:" + number.replace(/-/g, "");
     $("popWa").href = "https://wa.me/" + wa;
     pop.hidden = false;
@@ -4640,6 +4643,7 @@
 
     /* Categories + filter chips */
     on($("categoryGrid"), "click", function (e) {
+      if (editModeOn) return; /* ایڈٹ موڈ میں کیٹیگری فلٹر نہ بدلے (🖼️ بٹن کام کرے) */
       var card = e.target.closest(".category-card");
       if (!card) return;
       activeCat = card.getAttribute("data-cat");
@@ -4649,6 +4653,7 @@
     });
     on($("categoryGrid"), "keydown", function (e) {
       if (e.key !== "Enter" && e.key !== " ") return;
+      if (editModeOn) return;
       var card = e.target.closest(".category-card");
       if (!card) return;
       e.preventDefault();
@@ -4801,7 +4806,8 @@
     document.addEventListener("click", function (e) {
       if (!editModeOn) return;
       if (e.target.closest &&
-        (e.target.closest("#editBar") || e.target.closest("#designPanel") || e.target.closest(".modal"))) return;
+        (e.target.closest("#editBar") || e.target.closest("#designPanel") || e.target.closest(".modal") ||
+         e.target.closest("#emergencyOverlay"))) return;
       var a = e.target.closest ? e.target.closest("a") : null;
       if (a) { e.preventDefault(); e.stopPropagation(); return; }
       var b = e.target.closest ? e.target.closest("button") : null;
@@ -4840,13 +4846,13 @@
     dp("dpW", function () {
       if (!dsState) return;
       dsState.w = Number(this.value);
-      dpVal("dpWV", dsState.w === 100 ? "خودکار" : dsState.w + "%");
+      dpVal("dpWV", dsState.w === 100 ? (isEN() ? "Auto" : "خودکار") : dsState.w + "%");
       updateDesignLive();
     });
     dp("dpH", function () {
       if (!dsState) return;
       dsState.h = Number(this.value);
-      dpVal("dpHV", dsState.h ? dsState.h + "px" : "خودکار");
+      dpVal("dpHV", dsState.h ? dsState.h + "px" : (isEN() ? "Auto" : "خودکار"));
       updateDesignLive();
     });
     dp("dpRadius", function () {
@@ -4902,7 +4908,7 @@
     dp("dpLineH", function () {
       if (!dsState) return;
       dsState.lh = (Number(this.value) || 0) / 100;
-      dpVal("dpLineHV", dsState.lh ? String(dsState.lh) : "خودکار");
+      dpVal("dpLineHV", dsState.lh ? String(dsState.lh) : (isEN() ? "Auto" : "خودکار"));
       updateDesignLive();
     });
     dp("dpWeight", function () {

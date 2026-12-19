@@ -979,7 +979,6 @@ html[lang="ur"] .sp-item .sp-price { direction: rtl; }
 .edit-mode [data-ed]:hover { background: rgba(255, 179, 0, 0.18); }
 .edit-mode [data-ed]:focus { outline: 2px solid var(--green); background: #fff; }
 /* ایڈٹ موڈ میں باقی بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے */
-.edit-mode .category-card,
 .edit-mode .btn-cart,
 .edit-mode .btn-edit,
 .edit-mode .chip,
@@ -987,6 +986,9 @@ html[lang="ur"] .sp-item .sp-price { direction: rtl; }
 .edit-mode .icon-btn,
 .edit-mode .btn-login { pointer-events: none; }
 .edit-mode [data-ed] { pointer-events: auto; }
+/* کیٹیگری کارڈ ایڈٹ موڈ میں بھی کلک ہو سکے تاکہ 🖼️ تصویر بٹن اور ڈیزائن انتخاب چلے
+   (کیٹیگری فلٹر کلک JS میں editModeOn سے روکا ہوا ہے) */
+.edit-mode .category-card { pointer-events: auto; }
 .edit-mode .header-search,
 .edit-mode .cart-btn { pointer-events: none; }
 
@@ -3086,254 +3088,28 @@ body.ord-drag-active * { cursor: grabbing !important; }
   }
 }
 
-/* Custom Full-Box Card Image & Draggable Text (Mobile + Desktop Responsive) */
-.ues-card-media-box {
-  position: relative !important;
-  overflow: hidden !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-.ues-card-media-box.has-custom-img > *:not(.ues-draggable-label):not(.ues-img-upload-btn) {
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
-.ues-img-upload-btn {
-  display: none;
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 25;
-  background: rgba(10, 23, 51, 0.88);
-  color: #fff;
-  border: 1.5px solid #38bdf8;
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-family: inherit;
-  cursor: pointer;
-}
-body.edit-mode .ues-img-upload-btn,
-body.design-mode .ues-img-upload-btn,
-body.admin-mode .ues-img-upload-btn,
-.ues-edit-active .ues-img-upload-btn {
-  display: inline-block !important;
-}
-body.edit-mode .ues-draggable-label,
-body.design-mode .ues-draggable-label,
-body.admin-mode .ues-draggable-label,
-.ues-edit-active .ues-draggable-label {
-  cursor: move !important;
-  outline: 1.5px dashed #38bdf8 !important;
-  background: rgba(0, 0, 0, 0.35);
-  padding: 2px 8px;
-  border-radius: 6px;
-  user-select: none;
-  touch-action: none;
-}
-/* =========================================================
-   UNIVERSAL ELECTRIC STORE - COMPLETE MOBILE & DESKTOP FIX
-   Remove previous custom CSS additions at the bottom of
-   css/style.css and paste this entire block at the end.
-   ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap');
-
-/* 1. Fonts & Line Spacing */
-html[lang="ur"] body,
-html[lang="ur"] * {
-  font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif !important;
-  line-height: 2.0 !important;
-}
-
-html[lang="en"] body,
-html[lang="en"] * {
-  font-family: "EB Garamond", Georgia, serif !important;
-  line-height: 1.55 !important;
-}
-
-/* 2. Remove Duplicate Logos Everywhere */
-header img:not(.jazz-logo),
-nav img:not(.jazz-logo),
-.navbar .brand img,
-.brand-logo-wrap img,
-#home .hero-art img.hero-logo {
-  display: none !important;
-}
-
-/* 3. Hero Section Layout: Left Animated Video + Sky Blue Language Button */
-#home .hero-grid,
-#home > div:nth-of-type(2) {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 28px !important;
-}
-
-#home .hero-art {
-  position: relative !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transform: none !important;
-  width: auto !important;
-  max-width: 344px !important;
-}
-
-#uesLangToggleBtn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
-  color: #ffffff !important;
-  border: 2px solid #bae6fd !important;
-  border-radius: 50px !important;
-  padding: 6px 20px !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  box-shadow: 0 4px 15px rgba(56, 189, 248, 0.5) !important;
-  margin-bottom: 14px !important;
-  z-index: 25 !important;
-  font-family: "EB Garamond", "Noto Nastaliq Urdu", sans-serif !important;
-  line-height: 1.4 !important;
-}
-
-#uesHeroVideoBox {
-  width: 260px !important;
-  height: 260px !important;
-  border-radius: 22px !important;
-  overflow: hidden !important;
-  border: 2.5px solid rgba(56, 189, 248, 0.65) !important;
-  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45) !important;
-  background: #071126 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-#uesHeroVideoBox video {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  display: block !important;
-}
-
-/* Keep Assalam-o-Alaikum badge style identical in Urdu & English */
-#home .hero-badge,
-[data-ed="heroBadge"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  background: rgba(56, 189, 248, 0.16) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
-  color: #bae6fd !important;
-  padding: 6px 18px !important;
-  border-radius: 50px !important;
-  transform: none !important;
-}
-
-/* Two-Line Hero Title */
+/* Two-Line Hero Title (iceman !important removed → ڈیزائن پینل تبدیلیاں لاگو ہو سکیں) */
 #heroTitle {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-  transform: none !important;
-  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transform: none;
+  width: 100%;
 }
 
 #heroTitle .ues-title-l1 {
-  display: block !important;
-  font-size: 36px !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
+  display: block;
+  font-size: 36px;
+  font-weight: 800;
+  color: #ffffff;
 }
 
 #heroTitle .ues-title-l2 {
-  display: block !important;
-  font-size: 28px !important;
-  font-weight: 700 !important;
-  color: #38bdf8 !important;
-}
-
-#home .hero-content,
-#home .hero-points,
-#home .hero-buttons,
-#heroSub,
-#heroHighlight {
-  transform: none !important;
-  position: relative !important;
-}
-
-/* 4. Dealership & Categories: Clean SVG Icons, No English Sub-Labels */
-.ues-svg-icon-wrap {
-  width: 56px !important;
-  height: 56px !important;
-  margin: 0 auto 10px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(37, 99, 235, 0.12) !important;
-  border-radius: 16px !important;
-  color: #38bdf8 !important;
-}
-
-.ues-svg-icon-wrap svg {
-  width: 32px !important;
-  height: 32px !important;
-}
-
-/* 5. Featured Products (#products): Remove Discount Badges & Old Prices */
-#products .prod-badge,
-#products .discount-badge,
-#products .sale-badge,
-#products .badge-off,
-#products [class*="badge"],
-#products [class*="discount"],
-#products [class*="off"],
-#products del,
-#products s,
-#products .old-price,
-#products .price-old,
-#products [class*="old"] {
-  display: none !important;
-}
-
-/* 6. Special Discounts & Offers (#deals): Top Corner Badge Fix */
-#deals .wholesale-tag,
-#deals .deal-tag,
-#deals .sec-badge,
-#deals [class*="tag"] {
-  display: none !important;
-}
-
-#deals .prod-card,
-#deals .product-card {
-  padding-top: 0 !important;
-  position: relative !important;
-  overflow: hidden !important;
-}
-
-#deals .prod-card > *:first-child,
-#deals .product-card > *:first-child {
-  padding-top: 34px !important;
-  position: relative !important;
-}
-
-#deals .prod-badge,
-#deals .discount-badge,
-#deals .sale-badge,
-#deals .badge-off {
-  position: absolute !important;
-  top: 8px !important;
-  right: 8px !important;
-  margin: 0 !important;
-  font-size: 11px !important;
-  padding: 3px 9px !important;
-  z-index: 6 !important;
+  display: block;
+  font-size: 28px;
+  font-weight: 700;
+  color: #38bdf8;
 }
 
 /* 7. Developer Credit Strip with Blinking WhatsApp Icon (Hidden Phone Number) */
@@ -3393,34 +3169,6 @@ nav img:not(.jazz-logo),
   width: 20px !important;
   height: 20px !important;
   fill: #ffffff !important;
-}
-
-/* 8. Mobile & Tablet Responsive Consistency */
-@media (max-width: 768px) {
-  #home .hero-grid,
-  #home > div:nth-of-type(2) {
-    flex-direction: column !important;
-    text-align: center !important;
-  }
-  #home .hero-art {
-    order: -1 !important;
-    width: 100% !important;
-    margin-bottom: 10px !important;
-  }
-  #uesHeroVideoBox {
-    width: 200px !important;
-    height: 200px !important;
-  }
-  #heroTitle .ues-title-l1 {
-    font-size: 26px !important;
-  }
-  #heroTitle .ues-title-l2 {
-    font-size: 22px !important;
-  }
-  footer, footer > div {
-    display: flex !important;
-    flex-direction: column !important;
-  }
 }
 
 /* =========================================================
