@@ -1545,6 +1545,26 @@ async function initSync() {
     let lastPushedAt = 0; /* اپنے آخری push کا وقت — تاکہ اپنا ہی data واپس آنے پر دوبارہ لگے نہ */
     let lastPushedPayload = ""; /* اپنا بھیجا ہوا payload — echo پہچاننے کے لیے */
     let pushTimer = null;
+
+    /* ---- مقامی تبدیلی کا وقت: کلاؤڈ پرانا ہو تو صفحہ ری لوڈ نہ ہو ----
+       یہ شکایت تھی: سائٹ کھولتے ہی خودبخود ری سٹارٹ (restart) ہو جاتی تھی۔
+       وجہ: اپنی تبدیلیاں push حد سے بڑی ہونے کی وجہ کلاؤڈ نہیں پہنچتیں، پھر بھی
+       سنک ہر بار "کلاؤڈ مختلف ہے" کہہ کر ری لوڈ کر دیتا تھا۔ اب وقت (timestamp)
+       سے فیصلہ ہوتا ہے: جس کی تبدیلی نئی ہے وہی جیتے گا — پرانا کلاؤڈ نیا مقامی
+       ڈیٹا نہیں مٹاتا اور صفحہ ری لوڈ نہیں ہوتا۔ */
+    const LOCAL_TS_KEY = "ues_local_ts";
+    function getLocalTs(fallback) {
+      let t = Number(localStorage.getItem(LOCAL_TS_KEY) || 0);
+      if (!t) {
+        /* پہلی بار: مقامی ڈیٹا موجود ہے تو اسے "کلاؤڈ کے آخری وقت" کے برابر مانا جائے
+           (ورنہ پرانا کلاؤڈ مقامی صفائی/تبدیلیاں مٹا کر دوبارہ ری لوڈ کرواتا تھا) —
+           آئندہ کی نئی کلاؤڈ تبدیلی اس سے بعدوٹر ہو گی تو وہ لاگ ہو گی */
+        const hasLocal = UES_KEYS.some(k => { try { return !!localStorage.getItem(k); } catch (e) { return false; } });
+        if (hasLocal) { t = Number(fallback) || Date.now(); try { origSetItem(LOCAL_TS_KEY, String(t)); } catch (e) {} }
+      }
+      return t;
+    }
+    function noteLocalWrite() { try { origSetItem(LOCAL_TS_KEY, String(Date.now())); } catch (e) {} }
     function doPush() {
       const payload = {};
       UES_KEYS.forEach(k => {
@@ -1569,6 +1589,7 @@ async function initSync() {
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
       if (!isSyncingFromCloud && UES_KEYS.includes(key)) {
+        noteLocalWrite(); /* مقامی تبدیلی کا وقت یاد رکھیں */
         /* تھوڑا debounce — ایک ایکشن کی متعدد keys ایک ہی push میں جائیں */
         clearTimeout(pushTimer);
         pushTimer = setTimeout(doPush, 400);
@@ -1591,22 +1612,34 @@ async function initSync() {
         }
       });
       if (changedKeys.length) {
-        console.warn("[UES sync] cloud differs:", JSON.stringify(changedKeys));
-        /* ایک سیشن میں بار بار ری لوڈ سے بچیں — صرف ایک بار ری لوڈ */
-        let reloadGuard = 0;
-        try { reloadGuard = Number(sessionStorage.getItem("ues_reload_guard") || 0); } catch (e) {}
-        const now = Date.now();
-        if (!reloadGuard || now - reloadGuard > 30000) {
-          try { sessionStorage.setItem("ues_reload_guard", String(now)); } catch (e) {}
-          isSyncingFromCloud = true;
-          changedKeys.forEach(k => localStorage.setItem(k, cloudData[k]));
-          isSyncingFromCloud = false;
-          setTimeout(() => location.reload(), 600);
+        const cloudTs = Number(snap.data().updatedAt || 0);
+        const localTs = getLocalTs(cloudTs);
+        /* فیصلہ وقت کے بلیہ: کلاؤڈ نیا ہی تو لاگ ان/ری لوڈ — ورنہ مقامی نیا ہے،
+           کلاؤڈ پرانا مقامی ڈیٹا نہ مٹائے اور صفحہ خودبخود ری سٹارٹ نہ ہو */
+        if (cloudTs > localTs) {
+          console.warn("[UES sync] cloud is newer:", JSON.stringify(changedKeys));
+          /* ایک سیشن میں بار بار ری لوڈ سے بچیں — صرف ایک بار ری لوڈ */
+          let reloadGuard = 0;
+          try { reloadGuard = Number(sessionStorage.getItem("ues_reload_guard") || 0); } catch (e) {}
+          const now = Date.now();
+          if (!reloadGuard || now - reloadGuard > 30000) {
+            try { sessionStorage.setItem("ues_reload_guard", String(now)); } catch (e) {}
+            isSyncingFromCloud = true;
+            changedKeys.forEach(k => localStorage.setItem(k, cloudData[k]));
+            isSyncingFromCloud = false;
+            try { origSetItem(LOCAL_TS_KEY, String(cloudTs)); } catch (e) {}
+            setTimeout(() => location.reload(), 600);
+          } else {
+            console.warn("[UES sync] reload guard active — applying without reload:", JSON.stringify(changedKeys));
+            isSyncingFromCloud = true;
+            changedKeys.forEach(k => localStorage.setItem(k, cloudData[k]));
+            isSyncingFromCloud = false;
+            try { origSetItem(LOCAL_TS_KEY, String(cloudTs)); } catch (e) {}
+          }
         } else {
-          console.warn("[UES sync] reload guard active — applying without reload:", JSON.stringify(changedKeys));
-          isSyncingFromCloud = true;
-          changedKeys.forEach(k => localStorage.setItem(k, cloudData[k]));
-          isSyncingFromCloud = false;
+          /* مقامی نیا ہے (یا برابر) — کلاؤڈ نہ لگائیں، ری لوڈ نہ کریں، بس اپنا نیا ڈیٹا بھیجنے کی کوشش */
+          console.warn("[UES sync] local is newer — keep local, no reload:", JSON.stringify(changedKeys));
+          doPush();
         }
       }
     }
@@ -1635,10 +1668,19 @@ async function initSync() {
             return true;
           });
           if (!changed.length) return; /* کوئی فرق نہیں — کچھ نہ کریں */
+          /* وقت کا فیصلہ: کلاؤڈ نیا ہی تو لگائیں — پرانا کلاؤڈ مقامی نیا ڈیٹا نہ مٹائے
+             اور صفحہ خودبخود ری سٹارٹ نہ ہو */
+          const cloudTs2 = Number(d.updatedAt || 0);
+          const localTs2 = getLocalTs(cloudTs2);
+          if (cloudTs2 && cloudTs2 <= localTs2) {
+            console.warn("[UES live] cloud older than local — ignored:", JSON.stringify(changed));
+            return;
+          }
           console.warn("[UES live] cloud change from another device:", JSON.stringify(changed));
           isSyncingFromCloud = true; /* اپنی طرف دوبارہ push نہ ہو */
           changed.forEach(function (k) { localStorage.setItem(k, d.payload[k]); });
           isSyncingFromCloud = false;
+          try { origSetItem(LOCAL_TS_KEY, String(cloudTs2 || localTs2)); } catch (e) {}
           /* اگر کوئی ایڈیٹ/پینل موڈل کھلا ہو تو ری لوڈ نہ کریں — تاکہ چل رہی تبدیلی ختم نہ ہو؛
              صرف ڈیٹا اپ ڈیٹ ہو جائے اور اگلی بار سائٹ تازہ نظر آئے */
           if (document.querySelector(".modal:not([hidden])")) return;
