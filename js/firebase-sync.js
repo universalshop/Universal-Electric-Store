@@ -18,6 +18,8 @@ const UES_KEYS = [
   "ues_categories_v1", "ues_dealers_v1", "ues_design_v1", "ues_edits_v1",
   "ues_products_v1", "ues_settings_v1", "ues_texts_v1", "ues_orders_v1",
   "ues_custom_imgs_v1", "ues_occasions_v1", "ues_electricians_v1",
+  /* ہر سیکشن (نمایاں + رعایت) کی الگ کٹریگری بٹن فہرست */
+  "ues_catbars_v1",
   /* پینڈنگ درخواستیں (CEO/Manager → ڈویلپر منظوری) بھی کلاؤڈ سے sync ہوں */
   "ues_requests_v1",
   /* کل منظور شدہ درخواستوں کا شمار — فیصلے کے بعد درخواستیں حذف ہوتی ہیں */
@@ -609,6 +611,10 @@ const EN_DICT = {
   "ویب ڈویلپر:": "Web Developer:",
   "چیف ایگزیکیوٹو:": "Chief Executive:",
   "مینیجر:": "Manager:",
+  /* ---- کٹریگری بٹن +/− (بلینکنگ) ---- */
+  "کٹریگری بٹن شامل کریں": "Add category button",
+  "کٹریگری بٹن ہٹائیں": "Remove category button",
+  "کٹریگری": "Category",
   /* ---- ⚙️ سیٹنگز موڈل ---- */
   "⚙️ اونر سیٹنگز": "⚙️ Owner Settings",
   "یہاں سے آپ ویب سائٹ کے": "From here you can change the",
@@ -1330,6 +1336,28 @@ function normSpace(s) {
 const EN_DICT_NORM = {};
 Object.keys(EN_DICT).forEach(k => { EN_DICT_NORM[normSpace(k)] = EN_DICT[k]; });
 const EN_KEYS_SORTED = Object.keys(EN_DICT_NORM).sort((a, b) => b.length - a.length);
+/* انگلش → اردو الٹ نقشہ: جب کسی متن کا اردو اصل محفوظ نہ ہو (پرانی محفوظ
+   ایڈٹ / ایڈٹ منسوخی کی وجہ سے) تو اردو موڈ میں یہیں سے اصل واپس آئے */
+const EN_TO_UR = {};
+Object.keys(EN_DICT_NORM).forEach(k => {
+  const e = EN_DICT_NORM[k];
+  if (typeof e === "string" && e) { const ne = normSpace(e); if (!EN_TO_UR[ne]) EN_TO_UR[ne] = k; }
+});
+try {
+  Object.keys(WORD_DICT).forEach(u => {
+    const e = WORD_DICT[u];
+    if (typeof e === "string" && e) { const ne = normSpace(e); if (!EN_TO_UR[ne]) EN_TO_UR[ne] = normSpace(u); }
+  });
+} catch (e) {}
+/* بالکل مطابقت ہی پر انگلش → اردو — کنارے کی خالی جگہیں (whitespace) بحال رکھیں */
+function enToUrExact(txt) {
+  const raw = String(txt == null ? "" : txt);
+  const core = normSpace(raw);
+  if (!core || !EN_TO_UR[core]) return null;
+  const lead = (raw.match(/^\s*/) || [""])[0];
+  const trail = (raw.match(/\s*$/) || [""])[0];
+  return lead + EN_TO_UR[core] + trail;
+}
 function translateToEnglish(val) {
   if (!val || !/[\u0600-\u06FF]/.test(val)) return val;
 
@@ -1447,7 +1475,13 @@ function applyLanguage(lang) {
         node._origUr = cur;
       }
     } else if (!node._origUr) {
-      continue;
+      /* انگلش متن جس کا اردو اصل محفوظ نہیں (پرانی محفوظ ایڈٹ / ایڈٹ منسوخی) —
+         ڈکشنری الٹ تلاش سے اردو واپس لاؤ تاکہ اردو موڈ میں بھی ٹھیک رہے */
+      if (lang !== "en") {
+        var _urBack = enToUrExact(cur);
+        if (_urBack) { node._origUr = _urBack; node.nodeValue = _urBack; }
+      }
+      if (!node._origUr) continue;
     }
 
     if (lang === "en") {

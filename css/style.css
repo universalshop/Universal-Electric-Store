@@ -371,6 +371,71 @@ h1, h2, h3, .brand-name, .cat-name {
 }
 .chip:hover { border-color: var(--blue); color: var(--blue); }
 .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* ============ کٹریگری بٹن شامل/ہٹانے والے بلینکنگ +/− بٹن (صرف ڈویلپر) ============ */
+@keyframes uesChipBtnBlink {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.5); }
+  50% { opacity: 0.45; transform: scale(1.16); box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.35); }
+}
+.cat-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px dashed currentColor;
+  background: #fff;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  animation: uesChipBtnBlink 1.2s infinite ease-in-out;
+  transition: transform 0.15s, background 0.15s;
+}
+.cat-btn:hover { transform: scale(1.18); animation-play-state: paused; }
+.cat-btn[hidden] { display: none !important; }
+.cat-add { color: #16a34a; background: #ecfdf5; }
+.cat-add:hover { background: #dcfce7; }
+.cat-del { color: #dc2626; background: #fef2f2; }
+.cat-del:hover { background: #fee2e2; }
+
+/* کٹریگری چوننے کا چھوٹا مینو */
+.cat-chooser {
+  position: fixed;
+  z-index: 1500;
+  min-width: 180px;
+  max-width: 240px;
+  background: #0f1b3d;
+  border: 1.5px solid var(--blue);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+}
+.cat-chooser .cc-head {
+  color: #9fd4ff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.cat-chooser button {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--navy);
+  transition: 0.15s;
+}
+.cat-chooser button:last-child { margin-bottom: 0; }
+.cat-chooser button:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
 .product-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -966,6 +1031,20 @@ html[lang="ur"] .sp-item .sp-price { direction: rtl; }
 .ed-save { background: var(--green); color: #fff; }
 .ed-cancel { background: #ff5a68; color: #fff; }
 .ed-save:hover, .ed-cancel:hover { filter: brightness(1.1); }
+/* ایڈٹ موڈ میں ڈویلپر کا نام ہمیشہ نظر آئے (ایڈٹ بار میں) */
+.ed-dev {
+  background: rgba(56, 189, 248, 0.16);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  color: #9fe4ff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ed-dev[hidden] { display: none !important; }
+/* ایڈٹ بار فکسڈ ہے — فوٹر کے ڈویلپر کریڈٹ بار اس کے نیچے نہ چھپے */
+body.edit-mode { padding-bottom: 96px; }
 
 .edit-mode [data-ed] {
   outline: 2px dashed var(--amber);
@@ -978,14 +1057,16 @@ html[lang="ur"] .sp-item .sp-price { direction: rtl; }
 }
 .edit-mode [data-ed]:hover { background: rgba(255, 179, 0, 0.18); }
 .edit-mode [data-ed]:focus { outline: 2px solid var(--green); background: #fff; }
-/* ایڈٹ موڈ میں باقی بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے */
+/* ایڈٹ موڈ میں باقی بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے
+   (چپ/کٹریگری بٹن کو چھوڑا ہے — ڈویلپر ایڈٹ موڈ میں بھی کٹریگری منتخب کر سکے) */
 .edit-mode .btn-cart,
 .edit-mode .btn-edit,
-.edit-mode .chip,
 .edit-mode .product-actions,
 .edit-mode .icon-btn,
 .edit-mode .btn-login { pointer-events: none; }
 .edit-mode [data-ed] { pointer-events: auto; }
+.edit-mode .cat-btn,
+.edit-mode .cat-chooser { pointer-events: auto; }
 /* کیٹیگری کارڈ ایڈٹ موڈ میں بھی کلک ہو سکے تاکہ 🖼️ تصویر بٹن اور ڈیزائن انتخاب چلے
    (کیٹیگری فلٹر کلک JS میں editModeOn سے روکا ہوا ہے) */
 .edit-mode .category-card { pointer-events: auto; }
@@ -3976,6 +4057,10 @@ img, video, svg { max-width: 100%; }
   box-shadow: 0 12px 30px rgba(0,0,0,0.25);
 }
 .hero-emergency-ctrl[hidden] { display: none !important; }
+/* ہیرو لوگو (hero-art) کبھی ایمرجنسی کنٹرول پینل / گھڑی کے اوپر نہ آئے */
+.hero-side { position: relative; z-index: 4; }
+.hero-art { position: relative; z-index: 1; }
+.hero-emergency-ctrl { position: relative; z-index: 5; }
 .hec-head { font-weight: 800; color: #fff; margin-bottom: 4px; font-size: 0.98rem; }
 .hec-sub { font-size: 0.78rem; color: #c5d3f7; margin-bottom: 10px; line-height: 1.7; }
 .hec-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }

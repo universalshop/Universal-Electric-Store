@@ -288,6 +288,16 @@
             <p data-ed="dealP">تھوک خریداری کرنے والوں کے لیے مخصوص قیمیں — رعایت کے لیے ابھی رابطہ کریں۔</p>
           </div>
         </div>
+        <!-- خصوصی رعایت: اپنی الگ کٹریگری بٹن (نمایاں مصنوعات سے آزاد) -->
+        <div class="product-filter-bar deal-filter-bar" id="dealFilterBar">
+          <button class="chip active" data-cat="all" type="button" data-ed="dealChipAll">سب</button>
+          <button class="chip" data-cat="fans" type="button" data-ed="dealCat1">پنکھے</button>
+          <button class="chip" data-cat="lights" type="button" data-ed="dealCat2">لائٹس</button>
+          <button class="chip" data-cat="wiring" type="button" data-ed="dealCat3">وائرنگ</button>
+          <button class="chip" data-cat="appliances" type="button" data-ed="dealCat4">ہوم اپلائنسز</button>
+          <button class="chip" data-cat="switches" type="button" data-ed="dealCat5">سوئچز</button>
+          <button class="chip" data-cat="cooling" type="button" data-ed="dealCat6">کولنگ</button>
+        </div>
         <div class="deal-grid" id="dealGrid" data-ordtype="deals"></div>
       </div>
     </section>
@@ -363,9 +373,13 @@
         </div>
         <div class="about-text" data-reveal>
           <h2 data-ed="aboutH">ہمارے بارے میں</h2>
-          <p id="aboutIntro" data-ed="aboutIntro">
-            <strong>یونیورسل الیکٹرک سٹور</strong> تمام قسم کے برقی سامان کا مرکز ہے۔ ہمارے ہاں تمام برقی
-            سامان <strong>تھوک اور پرچون</strong> دونوں پر دستیاب ہے۔
+          <p id="aboutIntro">
+            <span id="aboutLine1" class="about-line" data-ed="aboutLine1" data-en="Universal Electric Store is the centre for all kinds of electrical goods." data-ur="یونیورسل الیکٹرک سٹور تمام قسم کے برقی سامان کا مرکز ہے۔">
+              <strong>یونیورسل الیکٹرک سٹور</strong> تمام قسم کے برقی سامان کا مرکز ہے۔
+            </span>
+            <span id="aboutLine2" class="about-line" data-ed="aboutLine2" data-en="We have all electrical goods available at both wholesale and retail prices." data-ur="ہماری ہاں تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے۔">
+              ہماری ہاں تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے۔
+            </span>
           </p>
           <p id="commissionTextAbout" data-ed="commissionAbout">
             <strong>ہماری خاص پہچان:</strong> یہاں کسی بھی الیکٹریشن یا کاریگر کو کمیشن نہیں دی جاتی، تاکہ صارفین کو
@@ -1081,6 +1095,7 @@
   <!-- ============ براہِ راست ایڈٹ موڈ بار ============ -->
   <div class="edit-bar" id="editBar" hidden>
     <span class="ed-hint" id="edHint">✏️ ایڈٹ موڈ: کسی بھی ٹیکسٹ پر کلک کر کے بدلیں — جو بھی صفحے پر موجود ہے قابلِ ایڈٹ ہے</span>
+    <span class="ed-dev" id="edDevName" hidden>👤 ویب ڈویلپر: Syed Nain Alvi</span>
     <div class="ed-modes">
       <button type="button" class="ed-mode active" id="modeText">📝 ٹیکسٹ</button>
       <button type="button" class="ed-mode" id="modeDesign">🎨 سائز / ڈیزائن / جگہ</button>
@@ -1112,6 +1127,12 @@
         <button type="button" id="dpExact" title="اسی عنصر کو منتخب کریں">🎯 یہی عنصر</button>
         <button type="button" id="dpEditText" title="منتخب عنصر کا متن بدلیں">✏️ متن بدلیں</button>
         <button type="button" id="dpReset" title="یہ عنصر ڈیفالٹ پر لاؤں">↩️ ری سیٹ</button>
+        <button type="button" id="dpSave" title="فوری محفوظ کریں — پنل بند نہ کریں">💾 محفوظ کریں</button>
+      </div>
+
+      <div class="dp-sel-row">
+        <button type="button" id="dpUndo" title="اخرین تبدیلی واپس کریں (اکثر 50 مرتبے)"><span title="واپس">↩️</span> واپس</button>
+        <button type="button" id="dpRedo" title="دوبارہ کریں"><span title="دوبارہ">↪️</span> دوبارہ</button>
       </div>
 
       <div class="dp-group">
@@ -1137,6 +1158,24 @@
         <label class="dp-color">بارڈر رنگ
           <input type="color" id="dpBorderColor" value="#ffb300">
         </label>
+      </div>
+
+      <div class="dp-group">
+        <h5>📏 مار्जن (باکس کے گرد خالی جگہ)</h5>
+        <div class="dp-margin-row" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+          <label>بائیں <span class="dp-val" id="dpMlV">0px</span>
+            <input type="range" id="dpMl" min="0" max="100" step="1" value="0">
+          </label>
+          <label>دائیں <span class="dp-val" id="dpMrV">0px</span>
+            <input type="range" id="dpMr" min="0" max="100" step="1" value="0">
+          </label>
+          <label>اوپر <span class="dp-val" id="dpMtV">0px</span>
+            <input type="range" id="dpMt" min="0" max="100" step="1" value="0">
+          </label>
+          <label>نیچے <span class="dp-val" id="dpMbV">0px</span>
+            <input type="range" id="dpMb" min="0" max="100" step="1" value="0">
+          </label>
+        </div>
       </div>
 
       <div class="dp-group">

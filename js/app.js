@@ -531,7 +531,15 @@
     setTxt("wholesaleNote", s.wholesale);
     setTxt("addressText", esc(s.address));
     setTxt("footerStoreName", esc(s.storeName));
-    setTxt("aboutIntro", "<strong>" + esc(s.storeName) + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔ ہمارے ہاں تمام برقی سامان <strong>تھوک اور پرچون</strong> دونوں پر دستیاب ہے۔");
+    /* ابوت اسیکشن —ہر لائن الگ عنصر ہے (ڈیزائن پینل میں علیحدہ منتخب کرنے کے لیے) */
+    var _aboutL1 = $("aboutLine1");
+    if (_aboutL1) {
+      var _sn = esc(s.storeName);
+      _aboutL1.setAttribute("data-en", "<strong>Universal Electric Store</strong> is the centre for all kinds of electrical goods.");
+      _aboutL1.setAttribute("data-ur", "<strong>" + _sn + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔");
+      _aboutL1.innerHTML = "<strong>" + _sn + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔";
+    }
+    setTxt("aboutLine2", "ہماری ہاں تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے۔");
     var brandName = document.querySelector(".brand-name");
     if (brandName) brandName.textContent = s.storeName;
     document.title = s.storeName;
@@ -686,6 +694,50 @@
     });
   }
 
+  /* محفوظ HTML میں ایڈٹر کے نشان (contenteditable / data-tx) نہ جائیں —
+     ورنہ عام گاہک کے لیے بھی متن قابلِ ایڈٹ ہو جائے گا */
+  function sanitizeEditHtml(html) {
+    return String(html == null ? "" : html)
+      .replace(/\scontenteditable\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\sspellcheck\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/\sdata-tx(-path)?\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+  }
+  /* ایڈٹ موڈ کے باہر کوئی بھی باقیّہ قابلِ ایڈٹ عنصر فوراً عام کر دیں */
+  function stripStrayEditable() {
+    if (editModeOn) return;
+    document.querySelectorAll('[contenteditable], [data-tx]').forEach(function (el) {
+      el.removeAttribute("contenteditable");
+      el.removeAttribute("data-tx");
+      el.removeAttribute("data-tx-path");
+      el.removeAttribute("spellcheck");
+    });
+  }
+
+  /* محفوظ HTML واپس لگاتے ہوئے زبان کی یاد بھی منتقل کریں:
+     تبدیلی نہ ہو تو پرانے ٹیکسٹ نوڈز (اردو یاد کے ساتھ) وہی رہیں؛ تبدیلی ہو تو
+     نئے نوڈز پر پرانے انگلش↔اردو نوڈز کا نقشہ لاگو کرو تاکہ بعد میں زبان بدلنے پر
+     متن درست ترجمہ ہو (ایڈٹ منسوخ کرنے کے بعد انگلش ہمیشہ کے لیے نہ پھنسے) */
+  function restoreHtmlKeepLang(el, snap) {
+    if (!el || snap === null || snap === undefined) return;
+    if (sanitizeEditHtml(el.innerHTML) === snap) return; /* بالکل وہی متن — DOM نہ ہلائیں */
+    var map = {};
+    try {
+      var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) {
+        if (n._origUr) map[String(n.nodeValue).replace(/\s+/g, " ").trim()] = n._origUr;
+      }
+    } catch (e) {}
+    el.innerHTML = snap;
+    try {
+      var w2 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), m;
+      while ((m = w2.nextNode())) {
+        if (m._origUr) continue;
+        var key = String(m.nodeValue).replace(/\s+/g, " ").trim();
+        if (map[key]) m._origUr = map[key];
+      }
+    } catch (e) {}
+  }
+
   function applyPageEdits() {
     assignEditUids();
     var edits = getPageEdits();
@@ -694,12 +746,13 @@
       /* خالی/صرف خالی جگہ والا محفوظ ایڈٹ نئے عنوان کو نہ مٹائے */
       if (typeof val === "string" && !val.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return;
       var el = document.querySelector('[data-ed-uid="' + uid + '"]');
-      if (el) el.innerHTML = val;
+      if (el) el.innerHTML = sanitizeEditHtml(val);
     });
     /* محفوظ ایڈٹس نئے شامل کردہ عناصر (مثلاً گھڑی) مٹا سکتے ہیں — بحال کریں */
     if (!$("liveClock")) tickClock();
     updateHoursText();
     applyPolicyIcons();
+    stripStrayEditable();
   }
 
   /* ---- پالیسی باکس کے آئیکن: انتظامیہ کی پسند کی تصویر (SVG / WebP) ---- */
@@ -726,6 +779,15 @@
     });
   }
 
+  /* ایڈٹ بار کی بلندی کے مطابق فوٹر نیچے جگہ — ڈویلپر کا نام ایڈٹ بار کے نیچے نہ چھپے */
+  function applyEditBarPad() {
+    try {
+      var bar = $("editBar");
+      var h = bar && !bar.hidden ? bar.offsetHeight : 0;
+      document.body.style.paddingBottom = h ? (h + 18) + "px" : "";
+    } catch (e) {}
+  }
+
   function startEditMode() {
     var session = getSession();
     if (!session || session.role !== "owner") {
@@ -739,12 +801,18 @@
     applyEmergencyNotice(); /* ہنگامی اوورلے ایڈٹ کے دوران خود چھپ جائے */
     assignEditUids();
     document.querySelectorAll("[data-ed]").forEach(function (el) {
-      editSnapshot[el.getAttribute("data-ed-uid")] = el.innerHTML;
+      editSnapshot[el.getAttribute("data-ed-uid")] = sanitizeEditHtml(el.innerHTML);
       el.setAttribute("contenteditable", "true");
       el.setAttribute("spellcheck", "false");
     });
     document.body.classList.add("edit-mode");
     $("editBar").hidden = false;
+    /* ایڈٹ بار میں ڈویلپر کا نام — ڈویلپر کو ہمیشہ نظر آئے کہ وہ کس کے زیرِ ایڈٹ ہے */
+    var edDev = $("edDevName");
+    if (edDev) {
+      edDev.textContent = isEN() ? "👤 Developer: Syed Nain Alvi" : "👤 ویب ڈویلپر: Syed Nain Alvi";
+      edDev.hidden = false;
+    }
     setEditMode("text");
     window.scrollTo({ top: 0, behavior: "smooth" });
     toast("✏️ ایڈٹ موڈ: ٹیکسٹ بدلیں یا 🎨 سائز/ڈیزائن موڈ سے باکس بڑا-چھوٹا کریں");
@@ -755,8 +823,9 @@
     document.querySelectorAll("[data-ed]").forEach(function (el) {
       el.removeAttribute("contenteditable");
       el.removeAttribute("spellcheck");
-      if (restore && editSnapshot && editSnapshot.hasOwnProperty(el.getAttribute("data-ed-uid"))) {
-        el.innerHTML = editSnapshot[el.getAttribute("data-ed-uid")];
+      var _uidR = el.getAttribute("data-ed-uid");
+      if (restore && editSnapshot && editSnapshot.hasOwnProperty(_uidR)) {
+        restoreHtmlKeepLang(el, editSnapshot[_uidR]);
       }
     });
     editModeOn = false;
@@ -771,6 +840,9 @@
     document.body.classList.remove("design-mode");
     document.body.classList.remove("arrange-mode");
     $("editBar").hidden = true;
+    var edDevStop = $("edDevName");
+    if (edDevStop) edDevStop.hidden = true;
+    document.body.style.paddingBottom = ""; /* فوٹر کی محفوظ جگہ واپس */
     $("designPanel").hidden = true;
     if ($("arrangeControls")) $("arrangeControls").hidden = true;
     applyEmergencyNotice(); /* ایڈٹ ختم ہوئی تو ہنگامی نوٹس واپس (اگر سیٹنگز میں ON ہو) */
@@ -792,8 +864,10 @@
     document.querySelectorAll("[data-ed]").forEach(function (el) {
       var uid = el.getAttribute("data-ed-uid");
       var key = el.getAttribute("data-ed");
-      var html = el.innerHTML;
+      var html = sanitizeEditHtml(el.innerHTML);
       if (editSnapshot && html === editSnapshot[uid]) return;
+      /* ایڈٹ کے دوران نئے شامل کردہ کٹریگری چپس کو پیج ایڈٹ میں نہ جمائیں */
+      if (editSnapshot && !editSnapshot.hasOwnProperty(uid) && el.closest("#filterBar, #dealFilterBar")) return;
       changed++;
 
       var mapKey = ED_SETTING_MAP[key];
@@ -861,6 +935,89 @@
   var pendingDesign = {};
   var lastRawTarget = null;
 
+  /* ================= ڈیزائن ہیستری (undo/redo) ================= */
+  var dpHistory = [];
+  var dpHistPtr = -1;
+  var dpHistMax = 50;
+  var dpHistLast = "";
+  var dpHistLock = false;
+
+  /* ڈیزائن کی موجودہ حالت کو ہیستری میں ڈالیں (پہلے سے موجود آخری حالت سے مختلف ہو تو) */
+  function dpHistPush() {
+    if (dpHistLock) return;
+    var s = JSON.stringify(pendingDesign);
+    if (s === dpHistLast) return;
+    if (dpHistPtr < dpHistory.length - 1) {
+      dpHistory = dpHistory.slice(0, dpHistPtr + 1); // redo stack کو ختم کریں
+    }
+    dpHistory.push(JSON.parse(s)); // گہری کاپی
+    dpHistPtr = dpHistory.length - 1;
+    dpHistLast = s;
+    if (dpHistory.length > dpHistMax) {
+      dpHistory = dpHistory.slice(-dpHistMax);
+      dpHistPtr = dpHistory.length - 1;
+      dpHistLast = JSON.stringify(dpHistory[dpHistPtr]);
+    }
+  }
+
+  /* ہیستری کے Snaphot کو لاگو کریں */
+  function dpHistApply(snap) {
+    dpHistLock = true;
+    pendingDesign = JSON.parse(JSON.stringify(snap));
+    applyDesign(); // تمام صفحے پر ڈیزائن دوبارہ لگائیں
+    if (dsSelected && dsPathSel) {
+      var st = pendingDesign[dsPathSel];
+      if (st && st.state) {
+        dsState = JSON.parse(JSON.stringify(st.state));
+        fillDesignPanel();
+        if (dsSelected) {
+          dsSelected.style.cssText = st.css || "";
+          if (st.hidden) dsSelected.style.display = "none";
+          else dsSelected.style.display = "";
+          propagateTextColor(dsSelected, st.color || "");
+        }
+      } else if (st) {
+        dsState = JSON.parse(JSON.stringify(st));
+        fillDesignPanel();
+        if (dsSelected) {
+          dsSelected.style.cssText = st.css || "";
+          if (st.hidden) dsSelected.style.display = "none";
+          else dsSelected.style.display = "";
+          propagateTextColor(dsSelected, st.color || "");
+        }
+      } else {
+        dsState = defaultDesignState();
+        fillDesignPanel();
+        if (dsSelected) {
+          dsSelected.style.cssText = "";
+          dsSelected.style.display = "";
+        }
+      }
+    }
+    renderHiddenList();
+    dpHistLock = false;
+  }
+
+  function dpHistUndo() {
+    if (dpHistPtr <= 0) {
+      toast(isEN() ? "Nothing to undo." : "واپس کرنے کے لیے کچھ نہیں ہے۔");
+      return;
+    }
+    dpHistPtr--;
+    dpHistApply(dpHistory[dpHistPtr]);
+    toast(isEN() ? "↩️ Undone." : "↩️ واپس کر دیا گیا۔");
+  }
+
+  function dpHistRedo() {
+    if (dpHistPtr >= dpHistory.length - 1) {
+      toast(isEN() ? "Nothing to redo." : "دوبارہ کرنے کے لیے کچھ نہیں ہے۔");
+      return;
+    }
+    dpHistPtr++;
+    dpHistApply(dpHistory[dpHistPtr]);
+    toast(isEN() ? "↪️ Redone." : "↪️ دوبارہ کر دیا گیا۔");
+  }
+
   var BLOCK_SELECTOR = [
     ".hero-content", ".hero-art", ".hero-buttons", ".hero-points", ".hero-badge",
     ".policy-box", ".section-head", ".category-card",
@@ -895,6 +1052,18 @@
         delete d[k];
         dirty = true;
         return;
+      }
+      /* ہیرو لوگو (hero-art) کا پرانا غلط transform جس سے لوگو بائیں طرف کھسک کر
+         ایمرجنسی/گھڑی پینل کے اوپر چلا جاتا تھا — ایسا ریکارڈ ہٹائیں */
+      if (st.css && st.css.indexOf("translate(-105px") !== -1) {
+        var heroArtEl = null;
+        try { heroArtEl = document.querySelector(k); } catch (e) { heroArtEl = null; }
+        if (heroArtEl && String(heroArtEl.className || "").indexOf("hero-art") !== -1) {
+          delete d[k];
+          dirty = true;
+          try { heroArtEl.style.transform = ""; } catch (e) {} /* فوراً بھی ہٹائیں (ری لوڈ کا انتظار نہیں) */
+          return;
+        }
       }
       /* پرانا "چھپا ہوا" ریکارڈ جو اب کسی اور عنصر پر لگ رہا ہو — مثلاً پہلے
          فلیگ (hero-flag-wrap) چھپائی گئی تھی، فلیگ ہٹنے کے بعد وہی سلیکٹر
@@ -1045,6 +1214,7 @@
       hidden: false, deleted: false,
       zoom: 100, w: 100, h: 0, radius: 0, pad: 0,
       borderW: 0, borderColor: "#ffb300",
+      mt: 0, mr: 0, mb: 0, ml: 0,
       x: 0, y: 0, order: 0,
       fontSize: 0, weight: "", family: "", color: "", bg: "", align: "", lh: 0
     };
@@ -1062,6 +1232,10 @@
     if (inline.padding) st.pad = Math.round(parseFloat(inline.padding)) || 0;
     if (inline.borderWidth) st.borderW = Math.round(parseFloat(inline.borderWidth)) || 0;
     if (inline.borderColor) st.borderColor = rgbToHex(inline.borderColor) || st.borderColor;
+    if (inline.marginTop) st.mt = Math.round(parseFloat(inline.marginTop)) || 0;
+    if (inline.marginRight) st.mr = Math.round(parseFloat(inline.marginRight)) || 0;
+    if (inline.marginBottom) st.mb = Math.round(parseFloat(inline.marginBottom)) || 0;
+    if (inline.marginLeft) st.ml = Math.round(parseFloat(inline.marginLeft)) || 0;
     var m = (inline.transform || "").match(/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/);
     if (m) { st.x = Math.round(parseFloat(m[1])); st.y = Math.round(parseFloat(m[2])); }
     if (inline.order) st.order = parseInt(inline.order, 10) || 0;
@@ -1095,6 +1269,10 @@
     if (st.h) css.push("height:" + st.h + "px");
     if (st.radius) css.push("border-radius:" + st.radius + "px");
     if (st.pad) css.push("padding:" + st.pad + "px");
+    if (st.mt) css.push("margin-top:" + st.mt + "px");
+    if (st.mr) css.push("margin-right:" + st.mr + "px");
+    if (st.mb) css.push("margin-bottom:" + st.mb + "px");
+    if (st.ml) css.push("margin-left:" + st.ml + "px");
     if (st.borderW) css.push("border:" + st.borderW + "px solid " + (st.borderColor || "#ffb300"));
     if (st.x || st.y) css.push("transform:translate(" + st.x + "px," + st.y + "px)");
     if (st.order) css.push("order:" + st.order);
@@ -1138,6 +1316,8 @@
   function updateDesignLive() {
     if (!dsSelected || !dsState) return;
     if (!dsPathSel) dsPathSel = dsPath(dsSelected);
+    /* ڈیزائن کی نئی حالت کو undo ہیستری میں محفوظ کریں (تبدیلی سے پہلے کا سنیپ شاٹ) */
+    dpHistPush();
     var css = buildDesignCss(dsState);
     dsSelected.style.cssText = css;
     if (dsState.hidden) dsSelected.style.display = "none";
@@ -1145,7 +1325,8 @@
       css: css,
       hidden: !!dsState.hidden,
       deleted: !!dsState.deleted,
-      label: dsLabel(dsSelected)
+      label: dsLabel(dsSelected),
+      state: JSON.parse(JSON.stringify(dsState)) // مکمل حالت — undo/redo کے لیے
     };
     propagateTextColor(dsSelected, dsState.color || "");
     renderHiddenList();
@@ -1175,6 +1356,10 @@
     set("dpH", st.h); txt("dpHV", st.h ? st.h + "px" : auto);
     set("dpRadius", st.radius); txt("dpRadiusV", st.radius + "px");
     set("dpPad", st.pad); txt("dpPadV", st.pad + "px");
+    set("dpMl", st.ml); txt("dpMlV", st.ml + "px");
+    set("dpMr", st.mr); txt("dpMrV", st.mr + "px");
+    set("dpMt", st.mt); txt("dpMtV", st.mt + "px");
+    set("dpMb", st.mb); txt("dpMbV", st.mb + "px");
     set("dpBorderW", st.borderW); txt("dpBorderWV", st.borderW + "px");
     set("dpBorderColor", st.borderColor || "#ffb300");
     set("dpX", st.x); txt("dpXV", st.x + "px");
@@ -1300,11 +1485,12 @@
       /* خالی محفوظ متن عنوان/متن کو نہ مٹائے */
       if (typeof val === "string" && !val.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return;
       var el = dsQuery(path);
-      if (el) el.innerHTML = val;
+      if (el) el.innerHTML = sanitizeEditHtml(val);
     });
     /* محفوظ متن پرانا فٹر HTML بحال کر سکتا ہے — اوقات/گھڑی دوبارہ لگائیں */
     updateHoursText();
     applyPolicyIcons();
+    stripStrayEditable();
   }
 
   function startLineEdit() {
@@ -1315,7 +1501,7 @@
     var el = dsSelected;
     var path = dsPathSel || dsPath(el);
     if (el.hasAttribute("data-tx")) { el.focus(); return; }
-    txSnapshot[path] = el.innerHTML;
+    txSnapshot[path] = sanitizeEditHtml(el.innerHTML);
     el.setAttribute("data-tx", "1");
     el.setAttribute("data-tx-path", path);
     el.setAttribute("contenteditable", "true");
@@ -1330,7 +1516,7 @@
     document.querySelectorAll("[data-tx]").forEach(function (el) {
       var path = el.getAttribute("data-tx-path") || dsPath(el);
       if (txSnapshot.hasOwnProperty(path) && el.innerHTML === txSnapshot[path]) return;
-      texts[path] = el.innerHTML;
+      texts[path] = sanitizeEditHtml(el.innerHTML);
       changed++;
     });
     if (changed) lsSet(LS_TEXTS, texts);
@@ -1340,7 +1526,7 @@
   function clearLineEdit(restore) {
     document.querySelectorAll("[data-tx]").forEach(function (el) {
       var path = el.getAttribute("data-tx-path");
-      if (restore && path && txSnapshot.hasOwnProperty(path)) el.innerHTML = txSnapshot[path];
+      if (restore && path && txSnapshot.hasOwnProperty(path)) restoreHtmlKeepLang(el, txSnapshot[path]);
       el.removeAttribute("data-tx");
       el.removeAttribute("data-tx-path");
       el.removeAttribute("contenteditable");
@@ -1398,6 +1584,7 @@
         toast("🔀 ترتیب موڈ: سیکشن یا کارڈ پکڑ کر کھینچیں");
       }
     }
+    applyEditBarPad(); /* ایڈٹ بار کی بلندی بدلے تو فوٹر کی جگہ بھی بدلے */
   }
 
   /* ڈیزائن موڈ: کلک سے منتخب + کھینچ کر جگہ تبدیلی */
@@ -1405,6 +1592,8 @@
     if (!designModeOn || !editModeOn) return;
     if (e.target.closest && (e.target.closest("#designPanel") || e.target.closest("#editBar"))) return;
     if (e.target.closest && e.target.closest('[data-tx="1"]')) return; // متن ایڈٹ: کیرٹ لگنے دیں
+    /* کٹریگری چپس / +/− بٹن: کلک سے فلٹر چلے — ڈریگ/ڈیزائن انتخاب نہیں (ڈبل کلک سے پینل کھلے گا) */
+    if (e.target.closest && e.target.closest(".chip, .cat-btn, .cat-chooser")) return;
     lastRawTarget = e.target;
     var el = (e.target.closest && e.target.closest(BLOCK_SELECTOR)) || e.target;
     if (!el || el === document.body || el === document.documentElement) return;
@@ -1762,7 +1951,8 @@
   }
 
   /* ========================= Products rendering ========================= */
-  var activeCat = "all";
+  var activeCat = "all";      /* نمایاں مصنوعات کا فلٹر */
+  var dealCat = "all";        /* خصوصی رعایت کا الگ فلٹر (نمایاں مصنوعات سے مستقل الگ) */
   var searchTerm = "";
 
   function discountPercent(oldPrice, price) {
@@ -1999,9 +2189,14 @@
     var hasSession = !!getSession();
     var deals = getProducts().filter(function (p) {
       if (p.hidden && !hasSession) return false;
-      return p.deal || (p.oldPrice && p.oldPrice > p.price);
+      if (!(p.deal || (p.oldPrice && p.oldPrice > p.price))) return false;
+      /* اپنا الگ کٹریگری فلٹر — نمایاں مصنوعات سے کوئی تعلق نہیں */
+      if (dealCat !== "all" && p.cat !== dealCat) return false;
+      return true;
     });
-    grid.innerHTML = deals.map(function (p) { return productCardHTML(p, true); }).join("");
+    grid.innerHTML = deals.length
+      ? deals.map(function (p) { return productCardHTML(p, true); }).join("")
+      : '<p class="empty-msg deal-empty">' + (isEN() ? "No items in this category yet." : "اس کٹریگری میں ابھی کوئی آئٹم موجود نہیں۔") + "</p>";
   }
 
   function renderAllProducts() {
@@ -3024,11 +3219,8 @@
 
     var bar = $("filterBar");
     if (bar) {
-      bar.innerHTML = '<button class="chip active" data-cat="all" type="button" data-ed="chipAll">سب</button>' +
-        list.map(function (c, i) {
-          return '<button class="chip" data-cat="' + esc(c.id) + '" type="button" data-ed="cat' + (i + 1) + '">' +
-            esc(c.name) + '</button>';
-        }).join("");
+      /* چپس + بلینکنگ +/− بٹن — نمایاں مصنوعات اور رعایت دونوں بر ایک ہی جگہ سے بنتے ہیں */
+      renderFilterBars();
     }
 
     var sel = $("spCat");
@@ -3363,6 +3555,8 @@
       hec.hidden = !(session && (session.role === "owner" || session.role === "ceo" || session.role === "manager"));
       if (!hec.hidden) syncEmergencyControl(true);
     }
+    /* کٹریگری +/− بٹن صرف ڈویلپر (owner) کو نظر آئیں */
+    syncCatBarBtns();
     /* لاگ ان / لاگ آؤٹ پر تمام کارڈ دوبارہ رینڈر ہوں تاکہ تصویر ایڈٹ بٹن
        صرف انتظامیہ کو نظر آئیں اور لاگ آؤٹ پر بالکل ختم ہو جائیں */
     renderAllProducts(); // ایڈٹ بٹن صرف انتظامیہ کو نظر آئیں
@@ -4671,6 +4865,42 @@
       renderProducts();
     });
 
+    /* خصوصی رعایت کا اپنا الگ کٹریگری فلٹر */
+    on($("dealFilterBar"), "click", function (e) {
+      var chip = e.target.closest(".chip");
+      if (!chip) return;
+      dealCat = chip.getAttribute("data-cat");
+      syncChips();
+      renderDeals();
+    });
+
+    /* کٹریگری بٹن +/− (صرف ڈویلپر) — شامل کرنے کا مینو + آخری بٹن ہٹانا */
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest) return;
+      var add = e.target.closest("[data-chipadd]");
+      if (add) {
+        e.stopPropagation();
+        if (add.hidden) return;
+        if (catChooser) { closeCatChooser(); return; }
+        openCatChooser(add.getAttribute("data-chipadd"), add);
+        return;
+      }
+      var del = e.target.closest("[data-chipdel]");
+      if (del) {
+        e.stopPropagation();
+        if (del.hidden) return;
+        removeLastChip(del.getAttribute("data-chipdel"));
+        return;
+      }
+      if (catChooser && !e.target.closest(".cat-chooser")) closeCatChooser();
+    });
+
+    /* ڈیزائن بار بنائیں (کٹریگری بٹن + بلینکنگ +/−) */
+    renderFilterBars();
+
+    /* ونڈو کی سائز بدلے تو ایڈٹ بار کی بلندی کے مطابق فوٹر کی جگہ دوبارہ ہو */
+    window.addEventListener("resize", function () { if (editModeOn) applyEditBarPad(); });
+
     /* Login */
     on($("loginBtn"), "click", function () {
       var session = getSession();
@@ -4802,12 +5032,16 @@
     wireLightbox();
     wireImageEditor();
 
-    /* ایڈٹ موڈ میں لنکس / بٹنز پر کلک سائٹ نہ کھلے (پینل اور ماڈل کے بٹن چلیں) */
+    /* ایڈٹ موڈ میں لنکس / بٹنز پر کلک سائٹ نہ کھلے (پینل اور ماڈل کے بٹن چلیں)
+       کٹریگری چپس، +/− بٹن اور کٹریگری مینو کو چھوڑا — ڈویلپر ایڈٹ موڈ میں بھی
+       کٹریگری منتخب/شامل/ہٹا سکے */
     document.addEventListener("click", function (e) {
       if (!editModeOn) return;
       if (e.target.closest &&
         (e.target.closest("#editBar") || e.target.closest("#designPanel") || e.target.closest(".modal") ||
-         e.target.closest("#emergencyOverlay"))) return;
+         e.target.closest("#emergencyOverlay") ||
+         e.target.closest("#filterBar") || e.target.closest("#dealFilterBar") ||
+         e.target.closest(".cat-chooser"))) return;
       var a = e.target.closest ? e.target.closest("a") : null;
       if (a) { e.preventDefault(); e.stopPropagation(); return; }
       var b = e.target.closest ? e.target.closest("button") : null;
@@ -4865,6 +5099,30 @@
       if (!dsState) return;
       dsState.pad = Number(this.value);
       dpVal("dpPadV", dsState.pad + "px");
+      updateDesignLive();
+    });
+    dp("dpMl", function () {
+      if (!dsState) return;
+      dsState.ml = Number(this.value);
+      dpVal("dpMlV", dsState.ml + "px");
+      updateDesignLive();
+    });
+    dp("dpMr", function () {
+      if (!dsState) return;
+      dsState.mr = Number(this.value);
+      dpVal("dpMrV", dsState.mr + "px");
+      updateDesignLive();
+    });
+    dp("dpMt", function () {
+      if (!dsState) return;
+      dsState.mt = Number(this.value);
+      dpVal("dpMtV", dsState.mt + "px");
+      updateDesignLive();
+    });
+    dp("dpMb", function () {
+      if (!dsState) return;
+      dsState.mb = Number(this.value);
+      dpVal("dpMbV", dsState.mb + "px");
       updateDesignLive();
     });
     dp("dpBorderW", function () {
@@ -4993,6 +5251,30 @@
       toast("🗑️ حذف کر دیا گیا — گاہکوں کو نظر نہیں آئے گا (واپس لانا ہو تو نیچے سے)");
       clearDesignSelection();
     });
+    /* ---- ڈیزائن پینل میں فوری محفوظ کریں (پنل بند نہ ہو) ---- */
+    on($("dpSave"), "click", function () {
+      var design = getDesign();
+      var changed = 0;
+      Object.keys(pendingDesign).forEach(function (path) {
+        var st = pendingDesign[path];
+        if (!st.css && !st.hidden && !st.deleted) { delete design[path]; return; }
+        design[path] = st;
+        changed++;
+      });
+      if (changed > 0) {
+        saveDesign(design);
+        var _sess = getSession ? getSession() : null;
+        createBackup("ڈیزائن پینل سے فوری محفوظ کیا", (_sess && _sess.name) || "system");
+        toast(isEN()
+          ? "✅ Design saved to storage — panel stays open."
+          : "✅ ڈیزائن سٹوریج میں محفوظ ہو گیا — پینل کھلا رہے گا۔");
+      } else {
+        toast(isEN() ? "No pending design changes to save." : "محفوظ کرنے کے لیے کوئی ڈیزائن تبدیلی موجود نہیں ہے۔");
+      }
+    });
+    /* ---- ڈیزائن ہیستری: واپس / دوبارہ ---- */
+    on($("dpUndo"), "click", dpHistUndo);
+    on($("dpRedo"), "click", dpHistRedo);
     on($("dpClose"), "click", function () {
       var p = $("designPanel");
       if (p) p.hidden = true;
@@ -5376,9 +5658,184 @@
     document.querySelectorAll("#filterBar .chip").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-cat") === activeCat);
     });
+    document.querySelectorAll("#dealFilterBar .chip").forEach(function (c) {
+      c.classList.toggle("active", c.getAttribute("data-cat") === dealCat);
+    });
     document.querySelectorAll(".category-card").forEach(function (c) {
       c.classList.toggle("active", c.getAttribute("data-cat") === activeCat);
     });
+  }
+
+  /* ========================= کٹریگری بٹن بر (نمایاں + رعایت — الگ الگ) =========================
+     ہر سیکشن کے اپنے کٹریگری بٹن، اپنی محفوظ فہرست، اپنا فلٹر۔
+     + بٹن: نئی کٹریگری شامل کریں، − بٹن: آخری کٹریگری ہٹائیں (صرف ڈویلپر کو نظر آئیں) */
+  var LS_CATBARS = "ues_catbars_v1";
+  var CAT_EN = {
+    all: "All", fans: "Fans", lights: "Lights", wiring: "Wiring",
+    appliances: "Home Appliances", switches: "Switches & Plugs", cooling: "Cooling"
+  };
+  var catChooser = null;
+
+  function catBarId(sec) { return sec === "products" ? "filterBar" : "dealFilterBar"; }
+
+  /* موجودہ کٹریگریوں کی آئیڈیاں (سیٹنگز سے نئی/حذف ہو سکتی ہیں) */
+  function catAvail() {
+    var list = getCategories();
+    return list.map(function (c) { return c.id; }).filter(Boolean);
+  }
+
+  /* ہر سیکشن کی اپنی محفوظ کٹریگری فہرست:
+     - نئی کٹریگری (نیا آئیڈی) خودکار دونوں برز میں شامل ہو جائے
+     - حذف کردہ کٹریگری برز سے اٹھ جائے
+     - +/- سے ہٹائی گئی کٹریگری دوبارہ خودکار واپس نہ آئے */
+  function getCatBars(avail) {
+    if (!Array.isArray(avail)) avail = catAvail();
+    var b = lsGet(LS_CATBARS, null);
+    if (!b || typeof b !== "object") b = {};
+    var before = JSON.stringify(b);
+    if (!Array.isArray(b.seen)) b.seen = [];
+    var fresh = avail.filter(function (id) { return b.seen.indexOf(id) === -1; });
+    ["products", "deals"].forEach(function (sec) {
+      var arr = Array.isArray(b[sec]) ? b[sec].slice() : ["all"].concat(avail);
+      arr = arr.filter(function (c) { return c === "all" || avail.indexOf(c) !== -1; });
+      fresh.forEach(function (id) { if (arr.indexOf(id) === -1) arr.push(id); });
+      if (arr.indexOf("all") === -1) arr.unshift("all");
+      if (!arr.length) arr = ["all"];
+      b[sec] = arr;
+    });
+    fresh.forEach(function (id) { b.seen.push(id); });
+    if (JSON.stringify(b) !== before) { try { lsSet(LS_CATBARS, b); } catch (e) {} }
+    return b;
+  }
+
+  function saveCatBars(b) { lsSet(LS_CATBARS, b); }
+
+  function catBtnsHTML(sec) {
+    return '<button type="button" class="cat-btn cat-add" data-chipadd="' + sec + '" hidden ' +
+      'title="کٹریگری بٹن شامل کریں" aria-label="کٹریگری بٹن شامل کریں">＋</button>' +
+      '<button type="button" class="cat-btn cat-del" data-chipdel="' + sec + '" hidden ' +
+      'title="کٹریگری بٹن ہٹائیں" aria-label="کٹریگری بٹن ہٹائیں">－</button>';
+  }
+
+  function renderFilterBars() {
+    var list = getCategories();
+    var avail = list.map(function (c) { return c.id; }).filter(Boolean);
+    var bars = getCatBars(avail);
+    ["products", "deals"].forEach(function (sec) {
+      var bar = document.getElementById(catBarId(sec));
+      if (!bar) return;
+      var cur = sec === "products" ? activeCat : dealCat;
+      var chips = bars[sec].map(function (cat) {
+        /* data-ed کلیدیں وہی رہیں جو پہلے تھیں (chipAll / cat1.. / dealChipAll / dealCat1..) */
+        var idx = avail.indexOf(cat) + 1;
+        var ed = cat === "all"
+          ? (sec === "products" ? "chipAll" : "dealChipAll")
+          : (sec === "products" ? "cat" : "dealCat") + idx;
+        var label = null;
+        if (cat !== "all") {
+          for (var j = 0; j < list.length; j++) {
+            if (list[j].id === cat) { label = list[j].name; break; }
+          }
+        }
+        if (!label) label = cat === "all" ? "سب" : (CAT_NAMES[cat] || cat);
+        return '<button class="chip' + (cat === cur ? " active" : "") + '" data-cat="' + esc(cat) +
+          '" type="button" data-ed="' + ed + '">' + esc(label) + "</button>";
+      }).join("");
+      bar.innerHTML = chips + catBtnsHTML(sec);
+    });
+    if (editModeOn) {
+      assignEditUids();
+      document.querySelectorAll("#filterBar [data-ed], #dealFilterBar [data-ed]").forEach(function (el) {
+        el.setAttribute("contenteditable", "true");
+        el.setAttribute("spellcheck", "false");
+      });
+    } else {
+      applyPageEdits();
+    }
+    syncChips();
+    syncCatBarBtns();
+    try { if (window.UES_applyLanguage) window.UES_applyLanguage(); } catch (e) {}
+  }
+
+  function syncCatBarBtns() {
+    var s = getSession();
+    var show = !!(s && s.role === "owner");
+    document.querySelectorAll(".cat-btn").forEach(function (b) { b.hidden = !show; });
+    if (!show) closeCatChooser();
+  }
+
+  function closeCatChooser() {
+    if (!catChooser) return;
+    try { catChooser.remove(); } catch (e) {}
+    catChooser = null;
+    window.removeEventListener("scroll", closeCatChooser, true);
+    window.removeEventListener("resize", closeCatChooser, true);
+  }
+
+  function openCatChooser(sec, anchor) {
+    closeCatChooser();
+    var avail = catAvail();
+    var bars = getCatBars(avail);
+    var have = bars[sec] || ["all"];
+    var missing = avail.filter(function (c) { return have.indexOf(c) === -1; });
+    if (!missing.length) {
+      toast(isEN() ? "All category buttons are already showing." : "تمام کٹریگری بٹن پہلے سے موجود ہیں۔");
+      return;
+    }
+    var menu = document.createElement("div");
+    menu.className = "cat-chooser";
+    menu.innerHTML = '<div class="cc-head">' + (isEN() ? "Add category button" : "کٹریگری بٹن شامل کریں") + "</div>" +
+      missing.map(function (c) {
+        var label = isEN() ? (CAT_EN[c] || c) : (c === "all" ? "سب" : (CAT_NAMES[c] || c));
+        return '<button type="button" data-pick="' + c + '">' + label + "</button>";
+      }).join("");
+    document.body.appendChild(menu);
+    var r = anchor.getBoundingClientRect();
+    var left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left));
+    var top = r.bottom + 8;
+    if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 8);
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+    catChooser = menu;
+    window.addEventListener("scroll", closeCatChooser, true);
+    window.addEventListener("resize", closeCatChooser, true);
+    menu.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-pick]");
+      if (!b) return;
+      ev.stopPropagation();
+      var cat = b.getAttribute("data-pick");
+      var all = getCatBars(catAvail());
+      if (all[sec].indexOf(cat) === -1) all[sec].push(cat);
+      saveCatBars(all);
+      closeCatChooser();
+      renderFilterBars();
+      renderProducts();
+      renderDeals();
+      var name = isEN() ? (CAT_EN[cat] || cat) : (cat === "all" ? "سب" : (CAT_NAMES[cat] || cat));
+      toast(isEN() ? ("Category button added: " + name) : ("کٹریگری بٹن شامل ہو گیا: " + name));
+    });
+  }
+
+  function removeLastChip(sec) {
+    var all = getCatBars(catAvail());
+    var arr = all[sec];
+    var idx = -1;
+    for (var i = arr.length - 1; i >= 0; i--) {
+      if (arr[i] !== "all") { idx = i; break; }
+    }
+    if (idx === -1) {
+      toast(isEN() ? "No category button left to remove." : "ہٹانے کے لیے کوئی کٹریگری بٹن باقی نہیں۔");
+      return;
+    }
+    var removed = arr.splice(idx, 1)[0];
+    saveCatBars(all);
+    if (sec === "products" && activeCat === removed) activeCat = "all";
+    if (sec === "deals" && dealCat === removed) dealCat = "all";
+    renderFilterBars();
+    renderProducts();
+    renderDeals();
+    var name = isEN() ? (CAT_EN[removed] || removed) : (CAT_NAMES[removed] || removed);
+    toast(isEN() ? ("Category button removed: " + name) : ("کٹریگری بٹن ہٹا دیا گیا: " + name));
   }
 
   /* ========================= 🔀 ترتیب / Drag & Drop (Owner) ========================= */
@@ -5967,6 +6424,18 @@
         return;
       }
       setAppLang(e.detail.lang);
+      /* لاگ ان بٹن کا متن بھی نئی زبان میں (پینل: ڈویلپر / Panel: Developer) */
+      try {
+        var _lb2 = $("loginBtn");
+        if (_lb2) {
+          var _se2 = getSession();
+          _lb2.textContent = _se2
+            ? (isEN()
+                ? ("Panel: " + (_se2.role === "owner" ? "Developer" : _se2.role === "ceo" ? "CEO" : "Manager"))
+                : ("پینل: " + (_se2.role === "owner" ? "ڈویلپر" : _se2.role === "ceo" ? "چیف" : "مینیجر")))
+            : (isEN() ? "Login" : "لاگ ان");
+        }
+      } catch (eLb) {}
       updateHoursText();
       updateOccNav();
       renderFestivalList();
