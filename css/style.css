@@ -752,10 +752,11 @@ html[lang="ur"] .cart-item-price { direction: rtl; }
 html[lang="ur"] .cart-total strong { direction: rtl; }
 
 /* ================= Modals ================= */
+/* 1500 = ایڈٹ بار (1400) سے اوپر تاکہ "نئی پروڈکٹ" فارم کا Save بٹن ہمیشہ نظر آئے */
 .modal {
   position: fixed;
   inset: 0;
-  z-index: 1100;
+  z-index: 1500;
   background: rgba(8, 14, 35, 0.65);
   display: grid;
   place-items: center;
@@ -844,6 +845,8 @@ html[lang="ur"] .cart-total strong { direction: rtl; }
 /* Edit modal */
 .price-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .price-row label { display: grid; gap: 6px; }
+/* پرانی قیمت چھپی ہو (نئی پروڈکٹ / نمایاں مصنوعات والا فارم) تو باقی فیلد پوری لمبائی لے */
+#stab-products .price-row:has(label[hidden]), #editForm .price-row:has(label[hidden]) { grid-template-columns: 1fr; }
 .discount-box {
   background: linear-gradient(135deg, #fff8e1, #fff3d0);
   border: 2px dashed var(--amber);
@@ -1765,7 +1768,7 @@ form .dp-group input[type="range"] { width: 100%; }
   color: #fff;
   padding: 13px 26px;
   border-radius: 999px;
-  z-index: 1300;
+  z-index: 1800; /* مڈل (1500) / لائٹ باکس (1600) / ایمیج ایڈیٹر (1700) سے اوپر — پیغام ہمیشہ نظر آئے */
   font-weight: 700;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
   border: 2px solid var(--amber);
@@ -3880,6 +3883,14 @@ img, video, svg { max-width: 100%; }
   border-radius: 999px;
   direction: ltr;
 }
+
+/* ============ ڈسکاؤنٹ فیصد: خوبصورت بلینکنگ (پلس + چمک) ============ */
+@keyframes uesDiscBlink {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); filter: brightness(1); }
+  50% { transform: scale(1.16); box-shadow: 0 0 12px 4px rgba(239, 68, 68, 0.75); filter: brightness(1.3); }
+}
+.deal-price-row .product-disc, .product-tag { animation: uesDiscBlink 1.3s ease-in-out infinite; }
+.deal-price-row .product-disc:hover, .product-tag:hover { animation-play-state: paused; }
 
 /* ============ مواقع کی تصاویر: یکساں کارڈ + نام درمیان + تاریخ نیچے + آگے/پیچھے ============ */
 .occ-grid.occ-carousel {

@@ -2005,13 +2005,13 @@
   }
 
   /* ---- ہر کارڈ پر انتظامیہ کنٹرولز: ➕ نیا کارڈ، ✕ مستقل حذف، 👁 چھپائیں/دکھائیں ---- */
-  function cardCtrls(type, id, hidden) {
+  function cardCtrls(type, id, hidden, src) {
     if (!getSession()) return "";
     var eyeTitle = hidden
       ? (isEN() ? "Show again" : "دوبارہ ظاہر کریں")
       : (isEN() ? "Hide temporarily" : "عوری طور پر چھپائیں");
     return '<span class="card-ctrls" data-ctrls="' + esc(type) + '">' +
-      '<button type="button" class="cc cc-add" data-cardadd="' + esc(type) + '" title="' +
+      '<button type="button" class="cc cc-add" data-cardadd="' + esc(type) + '" data-cardsrc="' + esc(src || "") + '" title="' +
         (isEN() ? "Add new card" : "نیا کارڈ شامل کریں") + '">➕</button>' +
       '<button type="button" class="cc cc-del" data-carddel="' + esc(type) + '|' + esc(id) + '" title="' +
         (isEN() ? "Delete permanently" : "مستقل طور پر حذف کریں") + '">✕</button>' +
@@ -2023,7 +2023,27 @@
   function cardHiddenClass(item) { return item && item.hidden ? " is-hidden-item" : ""; }
 
   /* سیٹنگز کا مخصوص ٹیب کھولیں (➕ بٹن سے نیا کارڈ شامل کرنے کے لیے) */
-  function openSettingsTab(stab) {
+  /* نئی پروڈکٹ فارم کا موڈ:
+     deal   = ڈسکاؤنٹ سیکشن کی اینٹری → "پرانی قیمت" + رعایت فیصد (لکھنا ضروری)
+     دیگر   = نمایاں مصنوعات کی اینٹری → صرف "قیمت" (پرانی قیمت بالکل نہیں) */
+  var spDealMode = false;
+  function setSpDealMode(on) {
+    spDealMode = !!on;
+    var oldLbl = $("spOldPrice") ? $("spOldPrice").closest("label") : null;
+    if (oldLbl) oldLbl.hidden = !on;
+    var box = document.querySelector("#stab-products .discount-box");
+    if (box) box.hidden = !on;
+    var pl = $("spPrice") ? $("spPrice").closest("label") : null;
+    if (pl && pl.firstChild && pl.firstChild.nodeType === 3) {
+      /* زبان واکر (_origUr) سے دوبارہ ترجمہ ہو سکے — اصل اردو لیبل بھی بدلیں */
+      pl.firstChild._origUr = on ? "نئی قیمت" : "قیمت";
+      pl.firstChild.textContent = on
+        ? (isEN() ? "New Price" : "نئی قیمت")
+        : (isEN() ? "Price" : "قیمت");
+    }
+  }
+
+  function openSettingsTab(stab, source) {
     var session = getSession();
     if (!session) {
       toast(isEN() ? "Log in first to add a card!" : "نیا کارڈ شامل کرنے کے لیے پہے لاگ ان کریں!");
@@ -2038,6 +2058,8 @@
       return;
     }
     btn.click();
+    /* خصوصی رعایت سے کھولے تو پرانی قیمت والا فارم، ورنہ نمایاں مصنوعات والا (بغیر پرانی قیمت) */
+    if (stab === "products") setSpDealMode(source === "deal");
     var pane = $("stab-" + stab);
     if (pane) {
       var inp = pane.querySelector("input, textarea");
@@ -2047,8 +2069,8 @@
 
   var CARD_ADD_TAB = { product: "products", dealer: "dealers", electrician: "electricians", occasion: "occasions" };
 
-  function cardAdd(type) {
-    openSettingsTab(CARD_ADD_TAB[type] || "products");
+  function cardAdd(type, src) {
+    openSettingsTab(CARD_ADD_TAB[type] || "products", src);
   }
 
   function cardDelete(type, id) {
@@ -2096,7 +2118,7 @@
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
-    if (b.hasAttribute("data-cardadd")) { cardAdd(b.getAttribute("data-cardadd")); return; }
+    if (b.hasAttribute("data-cardadd")) { cardAdd(b.getAttribute("data-cardadd"), b.getAttribute("data-cardsrc") || ""); return; }
     if (b.hasAttribute("data-carddel")) {
       var pd = b.getAttribute("data-carddel").split("|");
       cardDelete(pd[0], pd[1]);
@@ -2111,8 +2133,8 @@
       ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">'
       : '<span>' + esc(p.icon || "⚡") + '</span>';
     var pct = discountPercent(p.oldPrice, p.price);
-    /* نمایاں مصنوعات میں رعایتی باکس اور پرانی قیمت بالکل نہیں — صرف خصوصی ڈسکاؤنٹ سیکشن میں */
-    var tag = (!isDeal && pct > 0) ? "" : (pct > 0 ? '<span class="product-tag">' + pct + '% رعایت</span>' : "");
+    /* تصاویر کے دائیں کونے والی "X% رعایت" ٹیگ بالکل ختم — صرف قیمت کے ساتھ فیصد بلینک کرتی رہے گی */
+    var tag = "";
     var editBtn = canEditProducts()
       ? '<button type="button" class="btn-edit" data-edit="' + esc(p.id) + '" data-editsrc="' + (isDeal ? "deal" : "featured") + '" title="ایڈٹ">✏️</button>'
       : "";
@@ -2132,7 +2154,7 @@
       '<article class="product-card' + cardHiddenClass(p) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
         '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
           imgSizeHint("product") +
-          cardCtrls("product", p.id, p.hidden) + '</div>' +
+          cardCtrls("product", p.id, p.hidden, isDeal ? "deal" : "featured") + '</div>' +
         '<div class="product-body">' +
           '<h3 class="product-name">' + esc(p.name) + '</h3>' +
           '<div class="product-meta">زمرہ: ' + esc(CAT_NAMES[p.cat] || "دیگر") +
@@ -2167,17 +2189,8 @@
     var grid = $("productGrid");
     var empty = $("emptyMsg");
     if (!grid) return;
-    var list = filteredProducts();
-    /* نمایاں مصنوعات میں وہی آئٹمز جو "خصوصی رعایت" سیکشن میں نہیں — تاکہ ایک ہی پروڈکٹ/تصویر دونوں جگہ دہرائی نہ جائے */
-    var feat = list.filter(function (p) { return p.featured !== false && !isDealProduct(p); });
-    /* چپ/تلاش فعال ہو تو صرف وہی نتائج — خالی ہو تو خالی پیغام (سب دکھانے کی بجائے) */
-    var filtering = activeCat !== "all" || !!searchTerm.trim();
-    var show;
-    if (filtering) {
-      show = list;
-    } else {
-      show = feat.length ? feat : list.filter(function (p) { return !isDealProduct(p); });
-    }
+    /* نمایاں مصنوعات = مکمل فہرست — ڈسکاؤنٹ سیکشن سے بالکل آزاد (چاہے دونوں میں ایک ہی پروڈکٹ/تصویر ہو) */
+    var show = filteredProducts();
     grid.innerHTML = show.map(function (p) { return productCardHTML(p, false); }).join("");
     if (empty) empty.hidden = show.length > 0;
     syncChips();
@@ -3746,13 +3759,13 @@
     var catLabel = $("editCat") ? $("editCat").closest("label") : null;
     if (hideOld) {
       if (hint) hint.hidden = true;
-      if (newPriceLabel) { newPriceLabel.childNodes[0].textContent = isEN() ? "Price\n            " : "قیمت\n            "; }
+      if (newPriceLabel && newPriceLabel.childNodes[0]) { newPriceLabel.childNodes[0]._origUr = "قیمت\n            "; newPriceLabel.childNodes[0].textContent = isEN() ? "Price\n            " : "قیمت\n            "; }
       if (catLabel) catLabel.hidden = true;
       if ($("editSaveMsg")) $("editSaveMsg").textContent = "";
       if ($("editDiscount")) $("editDiscount").textContent = "0%";
     } else {
       if (hint) { hint.hidden = false; hint.textContent = isEN() ? "Discount will be calculated automatically when you enter old and new price." : "پرانی اور نئی قیمت لکھتے ہی رعایتی فیصد خود بخود حساب ہو جائے گا۔"; }
-      if (newPriceLabel) { newPriceLabel.childNodes[0].textContent = isEN() ? "New price (discounted)\n            " : "نئی قیمت (رعایتی قیمت)\n            "; }
+      if (newPriceLabel && newPriceLabel.childNodes[0]) { newPriceLabel.childNodes[0]._origUr = "نئی قیمت (رعایتی قیمت)\n            "; newPriceLabel.childNodes[0].textContent = isEN() ? "New price (discounted)\n            " : "نئی قیمت (رعایتی قیمت)\n            "; }
       if (catLabel) catLabel.hidden = false;
       updateEditDiscount();
     }
@@ -3801,6 +3814,8 @@
       products[idx].name = name;
       products[idx].price = price;
       products[idx].oldPrice = oldPrice;
+      /* رعایت ختم کر دی تو پروڈکٹ خود بخود خصوصی رعایت سیکشن سے نکل جائے */
+      products[idx].deal = oldPrice > price;
       if ($("editCat") && $("editCat").value) products[idx].cat = $("editCat").value;
       if ($("editFeatured")) products[idx].featured = $("editFeatured").checked;
       if (image) products[idx].image = image;
@@ -4729,7 +4744,10 @@
       renderSettingsProducts();
       renderAllProducts();
       fillProductSelect();
-      toast("✅ پروڈکٹ شامل ہو گیا — رعایت " + discountPercent(oldPrice, price) + "%");
+      var pctNew = discountPercent(oldPrice, price);
+      toast(pctNew > 0
+        ? (isEN() ? ("✅ Product added — " + pctNew + "% discount") : ("✅ پروڈکٹ شامل ہو گیا — رعایت " + pctNew + "%"))
+        : (isEN() ? "✅ Product added!" : "✅ پروڈکٹ شامل ہو گیا!"));
     }
 
     if (file) {
@@ -4991,6 +5009,8 @@
         document.querySelectorAll(".stab-pane").forEach(function (p) { p.classList.remove("active"); });
         btn.classList.add("active");
         $("stab-" + btn.getAttribute("data-stab")).classList.add("active");
+        /* ڈریکٹ ٹیب کلک = نمایاں مصنوعات والا فارم (بغیر پرانی قیمت) */
+        if (btn.getAttribute("data-stab") === "products") setSpDealMode(false);
       });
     });
     on($("spAdd"), "click", settingsAddProduct);
@@ -5041,7 +5061,10 @@
         (e.target.closest("#editBar") || e.target.closest("#designPanel") || e.target.closest(".modal") ||
          e.target.closest("#emergencyOverlay") ||
          e.target.closest("#filterBar") || e.target.closest("#dealFilterBar") ||
-         e.target.closest(".cat-chooser"))) return;
+         e.target.closest(".cat-chooser") ||
+         /* پروڈکٹ کارڈ کے کنٹرول + ✏️ ایڈٹ پنسل ایڈٹ موڈ میں بھی چلیں (دیگر صفحے کے بٹن بند) */
+         e.target.closest(".card-ctrls") || e.target.closest(".btn-edit") ||
+         e.target.closest(".ues-img-edit-btn"))) return;
       var a = e.target.closest ? e.target.closest("a") : null;
       if (a) { e.preventDefault(); e.stopPropagation(); return; }
       var b = e.target.closest ? e.target.closest("button") : null;
@@ -6412,9 +6435,10 @@
     });
     /* زبان بدلنے پر گھڑی/تاریخ/اوقات/شمار فوراً تازہ ہوں + نئی زبان میں کارڈ دوبارہ */
     window.addEventListener("ues:langchange", function (e) {
+      if (!e || !e.detail || !e.detail.lang) return; /* غیر مکمل واقعہ — مسترد */
       /* تبدیلی کے دوران اگر غیر درست زبان آ جائے تو فوراً واپس درست زبان پر + کاشن */
       var lockedL = window._uesEditLang;
-      if (lockedL && e.detail.lang !== lockedL) {
+      if (lockedL && e.detail && e.detail.lang !== lockedL) {
         toast(lockedL === "ur"
           ? "⚠️ اردو زبان منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔"
           : "⚠️ انگلش منتخب کریں — تبدیلی کے دوران زبان تبدیل نہیں ہو سکتی۔");
@@ -6424,6 +6448,8 @@
         return;
       }
       setAppLang(e.detail.lang);
+      /* نئی پروڈکٹ فارم کا قیمت لیبل بھی نئی زبان میں (قیمت / Price) */
+      try { setSpDealMode(spDealMode); } catch (eSp) {}
       /* لاگ ان بٹن کا متن بھی نئی زبان میں (پینل: ڈویلپر / Panel: Developer) */
       try {
         var _lb2 = $("loginBtn");

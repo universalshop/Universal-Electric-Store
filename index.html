@@ -733,10 +733,10 @@
             <h5>نیا پروڈکٹ شامل کریں</h5>
             <div class="price-row">
               <label>نام<input type="text" id="spName" placeholder="مثلاً: سولر فین"></label>
-              <label>نئی قیمت<input type="number" id="spPrice" min="0" placeholder="4500"></label>
+              <label>قیمت<input type="number" id="spPrice" min="0" placeholder="4500"></label>
             </div>
             <div class="price-row">
-              <label>پرانی قیمت<input type="number" id="spOldPrice" min="0" placeholder="5000"></label>
+              <label hidden>پرانی قیمت<input type="number" id="spOldPrice" min="0" placeholder="5000"></label>
               <label>کیٹیگری
                 <select id="spCat">
                   <option value="fans">پنکھے</option>
@@ -748,7 +748,7 @@
                 </select>
               </label>
             </div>
-            <div class="discount-box"><span>رعایت:</span><strong id="spDiscount">0%</strong></div>
+            <div class="discount-box" hidden><span>رعایت:</span><strong id="spDiscount">0%</strong></div>
             <label>تصویر اپلوڈ<input type="file" id="spImageFile" accept="image/*"></label>
             <label>یا تصویر کا لنک<input type="text" id="spImageURL" placeholder="https://..."></label>
             <button type="button" class="btn btn-primary" id="spAdd">➕ پروڈکٹ شامل کریں</button>
@@ -1052,7 +1052,7 @@
             <select id="editCat"></select>
           </label>
         </div>
-        <label class="check-label edit-feat-label">
+        <label class="check-label edit-feat-label" hidden>
           <input type="checkbox" id="editFeatured" checked>
           "نمایاں مصنوعات" میں دکھائیں
         </label>
