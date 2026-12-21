@@ -746,7 +746,12 @@
       /* خالی/صرف خالی جگہ والا محفوظ ایڈٹ نئے عنوان کو نہ مٹائے */
       if (typeof val === "string" && !val.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return;
       var el = document.querySelector('[data-ed-uid="' + uid + '"]');
-      if (el) el.innerHTML = sanitizeEditHtml(val);
+      if (!el) return;
+      /* ایڈٹ موڈ میں جو متن صارف نے ابھی لکھا ہے (محفوظ نہیں ہوا) — اسے واپس پرانی
+         محفوظ کاپی سے نہ مٹائے، ورنہ تحریر بیچ راستے میں غائب ہو جاتی تھی */
+      if (editModeOn && editSnapshot && el.getAttribute("contenteditable") === "true" &&
+          editSnapshot[el.getAttribute("data-ed-uid")] !== sanitizeEditHtml(el.innerHTML)) return;
+      el.innerHTML = sanitizeEditHtml(val);
     });
     /* محفوظ ایڈٹس نئے شامل کردہ عناصر (مثلاً گھڑی) مٹا سکتے ہیں — بحال کریں */
     if (!$("liveClock")) tickClock();
@@ -964,6 +969,7 @@
   function dpHistApply(snap) {
     dpHistLock = true;
     pendingDesign = JSON.parse(JSON.stringify(snap));
+    dpHistLast = JSON.stringify(pendingDesign); /* اگلی push درست فرق پہچانے کے لیے */
     applyDesign(); // تمام صفحے پر ڈیزائن دوبارہ لگائیں
     if (dsSelected && dsPathSel) {
       var st = pendingDesign[dsPathSel];
@@ -1318,6 +1324,7 @@
     if (!dsPathSel) dsPathSel = dsPath(dsSelected);
     /* ڈیزائن کی نئی حالت کو undo ہیستری میں محفوظ کریں (تبدیلی سے پہلے کا سنیپ شاٹ) */
     dpHistPush();
+    if (!dpHistory.length) dpHistPush(); /* پہلی تبدیلی سے پہلے کی بنیادی حالت — ورنہ پہلا Undo "Nothing to undo" دکھاتا تھا */
     var css = buildDesignCss(dsState);
     dsSelected.style.cssText = css;
     if (dsState.hidden) dsSelected.style.display = "none";
@@ -1328,6 +1335,7 @@
       label: dsLabel(dsSelected),
       state: JSON.parse(JSON.stringify(dsState)) // مکمل حالت — undo/redo کے لیے
     };
+    dpHistPush(); /* تبدیلی کے بعد کی حالت بھی — Undo واپس اسی پر جائے، Redo دوبارہ لائے */
     propagateTextColor(dsSelected, dsState.color || "");
     renderHiddenList();
   }
@@ -1485,6 +1493,8 @@
       /* خالی محفوظ متن عنوان/متن کو نہ مٹائے */
       if (typeof val === "string" && !val.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim()) return;
       var el = dsQuery(path);
+      /* لائن ایڈٹ جاری ہو تو محفوظ پرانا متن واپس نہ لگے */
+      if (el && el.getAttribute("contenteditable") === "true" && el.getAttribute("data-tx") === "1") return;
       if (el) el.innerHTML = sanitizeEditHtml(val);
     });
     /* محفوظ متن پرانا فٹر HTML بحال کر سکتا ہے — اوقات/گھڑی دوبارہ لگائیں */
@@ -5247,10 +5257,12 @@
     });
     on($("dpReset"), "click", function () {
       if (!dsSelected || !dsPathSel) return;
+      if (!dpHistory.length) dpHistPush();
       dsState = defaultDesignState();
       dsSelected.style.cssText = "";
       dsSelected.style.display = "";
       pendingDesign[dsPathSel] = { css: "", hidden: false, deleted: false, label: dsLabel(dsSelected) };
+      dpHistPush(); /* ری سیٹ بھی ہیسٹری میں — Undo واپس لے جائے */
       propagateTextColor(dsSelected, "");
       fillDesignPanel();
       renderHiddenList();
@@ -5276,6 +5288,10 @@
     });
     /* ---- ڈیزائن پینل میں فوری محفوظ کریں (پنل بند نہ ہو) ---- */
     on($("dpSave"), "click", function () {
+      /* ✏️ "متن بدلیں" سے بدلی گئی متن بھی یہیں محفوظ ہو — ورنہ صارف نے صرف
+         پینل والا سیو دبایا اور تبدیلی غائب ہو جاتی تھی */
+      var txChanged = 0;
+      try { txChanged = collectLineEdit(); } catch (e) {}
       var design = getDesign();
       var changed = 0;
       Object.keys(pendingDesign).forEach(function (path) {
@@ -5288,9 +5304,11 @@
         saveDesign(design);
         var _sess = getSession ? getSession() : null;
         createBackup("ڈیزائن پینل سے فوری محفوظ کیا", (_sess && _sess.name) || "system");
+      }
+      if (changed + txChanged > 0) {
         toast(isEN()
-          ? "✅ Design saved to storage — panel stays open."
-          : "✅ ڈیزائن سٹوریج میں محفوظ ہو گیا — پینل کھلا رہے گا۔");
+          ? "✅ Saved (design" + (txChanged ? " + text" : "") + ") — panel stays open."
+          : "✅ محفوظ ہو گیا (ڈیزائن" + (txChanged ? " + متن" : "") + ") — پینل کھلا رہے گا۔");
       } else {
         toast(isEN() ? "No pending design changes to save." : "محفوظ کرنے کے لیے کوئی ڈیزائن تبدیلی موجود نہیں ہے۔");
       }

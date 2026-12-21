@@ -1049,17 +1049,23 @@ html[lang="ur"] .sp-item .sp-price { direction: rtl; }
 /* ایڈٹ بار فکسڈ ہے — فوٹر کے ڈویلپر کریڈٹ بار اس کے نیچے نہ چھپے */
 body.edit-mode { padding-bottom: 96px; }
 
+/* اہوں: یہاں پس منظر (background) بالکل نہیں بدلایا جاتا — بہت سے عنصر کا
+   اپنا گریڈینٹ/تیرے رنگ کا پس منظر اور سفید متن ہوتا ہے۔ پس منظر ہٹانے یا
+   سفید کرنے سے "سفید پر سفید" ٹیکسٹ نظر آنے لگتا تھا۔ خوش رنگی صرف گھیر (outline) سے۔ */
 .edit-mode [data-ed] {
   outline: 2px dashed var(--amber);
   outline-offset: 3px;
   cursor: text;
   border-radius: 6px;
   min-height: 1em;
-  background: rgba(255, 179, 0, 0.07);
-  transition: background 0.15s;
+  transition: outline-color 0.15s, box-shadow 0.15s;
 }
-.edit-mode [data-ed]:hover { background: rgba(255, 179, 0, 0.18); }
-.edit-mode [data-ed]:focus { outline: 2px solid var(--green); background: #fff; }
+.edit-mode [data-ed]:hover { outline-color: #ff8a00; box-shadow: 0 0 0 4px rgba(255, 179, 0, 0.20); }
+.edit-mode [data-ed]:focus {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
 /* ایڈٹ موڈ میں باقی بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے
    (چپ/کٹریگری بٹن کو چھوڑا ہے — ڈویلپر ایڈٹ موڈ میں بھی کٹریگری منتخب کر سکے) */
 .edit-mode .btn-cart,
@@ -1105,7 +1111,10 @@ body.edit-mode { padding-bottom: 96px; }
   animation: dsSelectPulse 0.45s ease-out;
   transition: outline-color 0.2s ease;
 }
-body:not(.design-mode) .ds-selected { outline: none !important; box-shadow: none !important; background: none !important; animation: none !important; }
+/* ڈیزائن موڈ کے باہر نشان صرف ختم ہو — عنصر کا اپنا پس منظر/گریڈینٹ واپس نہ مٹے
+   (پہلے یہاں background:none !important تھا جس سے سفید متن والے عنصر کا تیرے
+   پس منظر ہٹ کر سفید پر سفید ٹیکسٹ نظر آنے لگتا تھا) */
+body:not(.design-mode) .ds-selected { outline: none !important; box-shadow: none !important; animation: none !important; }
 
 .design-panel {
   position: fixed;
@@ -1190,6 +1199,13 @@ body:not(.design-mode) .ds-selected { outline: none !important; box-shadow: none
   border-radius: 10px;
   cursor: pointer;
   font-weight: 800;
+  /* آئیکن (✕ / ⌖) ہمیشہ بٹن کے بالکل درمیان — پہلے 4-5px نیچے جھکا رہتا تھا */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  font-size: 1rem;
   transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 2px 8px rgba(0,0,0,0.18);
 }
@@ -1613,12 +1629,12 @@ form .dp-group input[type="range"] { width: 100%; }
 .dp-lines .dp-no-line { background: #f8fafc; border: 1px dashed #dbe3f3; color: #6b7a99; font-weight: 500; font-size: 0.75rem; white-space: normal; text-align: center; cursor: default; line-height: 1.7; padding: 10px; border-radius: 10px; }
 .dp-lines .dp-no-line:hover { background: #f8fafc; color: #6b7a99; transform: none; box-shadow: none; }
 #dpEditText { background: linear-gradient(180deg, #eef4ff, #dfeaff); border-color: #9bbcff; color: #1e5bd6; }
+/* لائن ایڈٹ کا نشان بھی صرف گھیر — اپنا پس منظر/گریڈینٹ برقرار رہے */
 .design-mode [data-tx="1"] {
   outline: 3px solid var(--blue) !important;
   outline-offset: 3px;
-  background: rgba(30, 91, 214, 0.08);
 }
-[data-tx="1"] { outline: none !important; background: none; }
+[data-tx="1"] { outline: none !important; }
 .pay-strip {
   display: flex;
   align-items: center;

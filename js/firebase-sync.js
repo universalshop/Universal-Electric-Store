@@ -1449,6 +1449,9 @@ function applyLanguage(lang) {
   while ((node = walker.nextNode())) {
     const parent = node.parentElement;
     if (!parent || ["SCRIPT", "STYLE"].includes(parent.tagName) || parent.id === "uesLangToggleBtn" || parent.closest("#heroTitle")) continue;
+    /* ایڈٹ کے دوران ٹائپ کی جا رہی متن کو واکر دوبارہ نہ لکھے — ورنہ 1.5 سیکنڈ
+       والے ٹرانسلیشن ٹکر میں تحریر واپس پرانے ترجمے میں مٹ جاتی تھی (ایڈٹ ناممکن) */
+    if (parent.closest && parent.closest('[contenteditable]:not([contenteditable="false"]), [data-tx]')) continue;
     /* data-en/data-ur والے عناصر applyDataLang خود سنبھالتا ہے — براہِ راست/واحد ٹیکسٹ نوڈ یہاں نہ بدلیں
        لیکن ان کے اندر کے نئے ڈائنامک عناصر (جیسے select کے options) کا ترجمہ ابھی بھی یہیں ہو */
     if (parent.closest) {
