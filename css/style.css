@@ -1066,11 +1066,9 @@ body.edit-mode { padding-bottom: 96px; }
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
 }
-/* ایڈٹ موڈ میں باقی بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے
-   (چپ/کٹریگری بٹن کو چھوڑا ہے — ڈویلپر ایڈٹ موڈ میں بھی کٹریگری منتخب کر سکے) */
+/* ایڈٹ موڈ میں عام بٹن غیر فعال تاکہ کلک سائٹ نہ کھلے — چپ/کٹریگری بٹن،
+   ✏️ ایڈٹ پنسل، 🖼️ تصویر بٹن اور ➕✕👁 کارڈ کنٹرول چلتے رہیں (JS میں بھی exempt) */
 .edit-mode .btn-cart,
-.edit-mode .btn-edit,
-.edit-mode .product-actions,
 .edit-mode .icon-btn,
 .edit-mode .btn-login { pointer-events: none; }
 .edit-mode [data-ed] { pointer-events: auto; }

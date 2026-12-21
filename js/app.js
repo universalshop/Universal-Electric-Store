@@ -531,15 +531,26 @@
     setTxt("wholesaleNote", s.wholesale);
     setTxt("addressText", esc(s.address));
     setTxt("footerStoreName", esc(s.storeName));
-    /* ابوت اسیکشن —ہر لائن الگ عنصر ہے (ڈیزائن پینل میں علیحدہ منتخب کرنے کے لیے) */
+    /* ابوت اسیکشن —ہر لائن الگ عنصر ہے (ڈیزائن پینل میں علیحدہ منتخب کرنے کے لیے)
+       data-en/data-ur عناصر پر واکر ترجمہ نہیں کرتا (applyDataLang صرف لینگ بدلنے پر
+       چلتا ہے) — اس لیے یہاں موجودہ زبان کے مطابق لکھنا ضروری ہے، ورنہ ایڈٹ سیو کے بعد
+       انگلش موڈ میں بھی یہ لائنیں اردو رہ جاتی تھیں */
     var _aboutL1 = $("aboutLine1");
     if (_aboutL1) {
       var _sn = esc(s.storeName);
-      _aboutL1.setAttribute("data-en", "<strong>Universal Electric Store</strong> is the centre for all kinds of electrical goods.");
-      _aboutL1.setAttribute("data-ur", "<strong>" + _sn + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔");
-      _aboutL1.innerHTML = "<strong>" + _sn + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔";
+      var _a1en = "<strong>Universal Electric Store</strong> is the centre for all kinds of electrical goods.";
+      var _a1ur = "<strong>" + _sn + "</strong> تمام قسم کے برقی سامان کا مرکز ہے۔";
+      _aboutL1.setAttribute("data-en", _a1en);
+      _aboutL1.setAttribute("data-ur", _a1ur);
+      _aboutL1.innerHTML = isEN() ? _a1en : _a1ur;
     }
-    setTxt("aboutLine2", "ہماری ہاں تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے۔");
+    var _aboutL2 = $("aboutLine2");
+    if (_aboutL2) {
+      var _a2ur = "ہماری ہاں تمام برقی سامان تھوک اور پرچون دونوں پر دستیاب ہے۔";
+      var _a2en = _aboutL2.getAttribute("data-en") || "We have all electrical goods available at both wholesale and retail prices.";
+      _aboutL2.setAttribute("data-ur", _a2ur);
+      _aboutL2.innerHTML = isEN() ? _a2en : _a2ur;
+    }
     var brandName = document.querySelector(".brand-name");
     if (brandName) brandName.textContent = s.storeName;
     document.title = s.storeName;
@@ -865,6 +876,9 @@
     var settingsDirty = false;
     var s = getSettings();
     var changed = 0;
+    /* کٹریگری کے نام کی تبدیلی (چپ / کیٹیگری کارڈ) — بعد میں اصل ڈیٹا میں منتقل کریںگے */
+    var catNameEdits = {};
+    var catDataDirty = false;
 
     document.querySelectorAll("[data-ed]").forEach(function (el) {
       var uid = el.getAttribute("data-ed-uid");
@@ -874,6 +888,10 @@
       /* ایڈٹ کے دوران نئے شامل کردہ کٹریگری چپس کو پیج ایڈٹ میں نہ جمائیں */
       if (editSnapshot && !editSnapshot.hasOwnProperty(uid) && el.closest("#filterBar, #dealFilterBar")) return;
       changed++;
+
+      /* کٹریگری کا نام: cat1..catN (چپ + کیٹیگری کارڈ) یا dealCat1.. (رعایت بار چپ) */
+      var catm = /^(?:dealCat|cat)(\d+)$/.exec(key);
+      if (catm) catNameEdits[catm[1]] = el.textContent.trim();
 
       var mapKey = ED_SETTING_MAP[key];
       if (mapKey) {
@@ -885,6 +903,25 @@
         edits[uid] = html;
       }
     });
+
+    /* کٹریگری کے نام کی تبدیلی → اصل کٹریگری ڈیٹا میں سیو — تاکہ چپ، کیٹیگری
+       کارڈ، "زمرہ" متن اور تلاش میں نام ہمیشہ یکساں رہے (پرانی ٹیکسٹ ایڈٹ بھی ہٹائیں) */
+    if (Object.keys(catNameEdits).length) {
+      var catList = getCategories();
+      Object.keys(catNameEdits).forEach(function (n) {
+        var nm = catNameEdits[n];
+        var idx = Number(n) - 1;
+        if (!nm) return;
+        if (catList[idx] && catList[idx].name !== nm) {
+          catList[idx].name = nm;
+          catDataDirty = true;
+        }
+        Object.keys(edits).forEach(function (uid) {
+          if (uid.indexOf("cat" + n + "#") === 0 || uid.indexOf("dealCat" + n + "#") === 0) delete edits[uid];
+        });
+      });
+      if (catDataDirty) saveCategories(catList);
+    }
 
     if (settingsDirty) saveSettings(s);
     lsSet(LS_EDITS, edits);
@@ -904,6 +941,13 @@
     if (designChanged) saveDesign(design);
 
     stopEditMode(false);
+    /* کٹریگری کا نام بدل ہو تو کارڈ/چپ/زمرہ تازہ کریں */
+    if (catDataDirty) {
+      renderCategories();
+      renderFilterBars();
+      renderProducts();
+      renderDeals();
+    }
     applySettings(); // ایک ساتھ سیٹنگز + ایڈٹ شدہ ٹیکسٹ + لائن متن + ڈیزائن اپلائی
     if (changed + designChanged + textChanges > 0) createBackup("صفحے پر ایڈٹ شدہ تبدیلیاں", session.name);
     var total = changed + designChanged + textChanges;
@@ -1604,6 +1648,10 @@
     if (e.target.closest && e.target.closest('[data-tx="1"]')) return; // متن ایڈٹ: کیرٹ لگنے دیں
     /* کٹریگری چپس / +/− بٹن: کلک سے فلٹر چلے — ڈریگ/ڈیزائن انتخاب نہیں (ڈبل کلک سے پینل کھلے گا) */
     if (e.target.closest && e.target.closest(".chip, .cat-btn, .cat-chooser")) return;
+    /* 🖼️ تصویر بٹن، ➕✕👁 کارڈ کنٹرول اور ✏️ ایڈٹ پنسل: ان پر pointerdown سے
+       click دبا نہ جائے — ورنہ ڈیزائن موڈ میں یہ بٹن مر جاتے تھے
+       (تصویر نہیں بدلتی تھی / ایڈٹ فارم نہیں کھلتا تھا) */
+    if (e.target.closest && e.target.closest(".ues-img-edit-btn, .card-ctrls, .btn-edit")) return;
     lastRawTarget = e.target;
     var el = (e.target.closest && e.target.closest(BLOCK_SELECTOR)) || e.target;
     if (!el || el === document.body || el === document.documentElement) return;
@@ -2139,8 +2187,10 @@
   }
 
   function productCardHTML(p, isDeal) {
+    /* data-fb: ٹوٹی/خراب تصویر پر یہ ایموجی لگ جائے (نیچے error listener) */
     var media = p.image
-      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">'
+      ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" data-fb="' + esc(p.icon || "⚡") +
+        '" loading="lazy" decoding="async">'
       : '<span>' + esc(p.icon || "⚡") + '</span>';
     var pct = discountPercent(p.oldPrice, p.price);
     /* تصاویر کے دائیں کونے والی "X% رعایت" ٹیگ بالکل ختم — صرف قیمت کے ساتھ فیصد بلینک کرتی رہے گی */
@@ -3229,7 +3279,8 @@
     if (grid) {
       grid.innerHTML = list.map(function (c, i) {
         var icon = c.image
-          ? '<span class="cat-icon cat-has-img"><img src="' + esc(c.image) + '" alt="' + esc(c.name) + '" loading="lazy"></span>'
+          ? '<span class="cat-icon cat-has-img"><img src="' + esc(c.image) + '" alt="' + esc(c.name) +
+            '" data-fb="' + esc(c.icon || "⚡") + '" loading="lazy"></span>'
           : '<span class="cat-icon" data-ed="catI' + (i + 1) + '">' + esc(c.icon) + '</span>';
         return '<div class="category-card" data-cat="' + esc(c.id) + '" data-ordkey="' + esc(c.id) +
           '" role="button" tabindex="0">' +
@@ -4888,6 +4939,9 @@
     on($("filterBar"), "click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
+      /* ایڈٹ موڈ: چپ پر کلک = نام ایڈٹ (کیرٹ لگے) — فلٹر نہیں بدلتا، ٹیب کا
+         رنگ نہیں بدلتا اور "اس زمرے میں کوئی مصنوعات نہیں" نہیں آتا */
+      if (editModeOn) return;
       activeCat = chip.getAttribute("data-cat");
       syncChips();
       renderProducts();
@@ -4897,9 +4951,22 @@
     on($("dealFilterBar"), "click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
+      if (editModeOn) return; /* ایڈٹ موڈ میں بھی فلٹر نہ بدلے (نام ایڈٹ کا وقت) */
       dealCat = chip.getAttribute("data-cat");
       syncChips();
       renderDeals();
+    });
+
+    /* Space کلید: ایڈٹ موڈ میں چپ/نام کے اندر خالی جگہ لکھی جائے۔
+       چپ <button> ہوتا ہے اس لیے Space اسے دبا کر فلٹر بدل دیتا تھا
+       (ٹیب کا رنگ + "کوئی مصنوعات نہیں" + نام میں خالی جگہ نہیں لکھی جاتی تھی) */
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== " " && e.code !== "Space") return;
+      if (e.isComposing) return;
+      var el = e.target;
+      if (!el || !el.isContentEditable) return;
+      e.preventDefault();
+      try { document.execCommand("insertText", false, " "); } catch (err) { }
     });
 
     /* کٹریگری بٹن +/− (صرف ڈویلپر) — شامل کرنے کا مینو + آخری بٹن ہٹانا */
@@ -5476,6 +5543,16 @@
       e.preventDefault();
       e.stopPropagation();
       startImageEdit(b.getAttribute("data-imgtarget"), b.getAttribute("data-imgid"));
+    }, true);
+
+    /* ---- ٹوٹی/خراب تصویر پر ایموجی جایہ (مثال: نمایاں مصنوعات کا تیسرا کارڈ) ----
+       error ببل نہیں کرتا اس لیے capture میں سننے والا ہینڈلر */
+    document.addEventListener("error", function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== "IMG" || !t.hasAttribute || !t.hasAttribute("data-fb")) return;
+      var s = document.createElement("span");
+      s.textContent = t.getAttribute("data-fb") || "⚡";
+      if (t.parentNode) t.parentNode.replaceChild(s, t);
     }, true);
 
     /* ---- ہر کارڈ پر ➕ نیا کارڈ / ✕ مستقل حذف / 👁 چھپائیں-دکھائیں ---- */
