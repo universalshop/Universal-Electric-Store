@@ -333,6 +333,7 @@
 
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     if (type === "video") {
       if (img) { img.hidden = true; img.removeAttribute("src"); }
       if (vid) { vid.hidden = false; vid.src = src; vid.load(); }
@@ -396,6 +397,7 @@
       if (vid) { vid.pause(); }
       if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
         document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
       }
       /* صارف کی گزارش: ایمرجنسی بند کرنے پر ویب سائٹ اوپر (Home) پر آئے —
          براؤزر کے کسی بھی سکریول/فوکس رجسٹریشن سے بچاؤ */
