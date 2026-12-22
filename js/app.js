@@ -498,7 +498,7 @@
       if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
         toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
       }
-      if (!confirm("کیا ہنگامی تصویر/ویڈیو ہٹانی ہے؟")) return;
+      if (!confirm(isEN() ? "Remove the emergency image/video?" : "کیا ہنگامی تصویر/ویڈیو ہٹانی ہے؟")) return;
       var s = getSettings();
       s.emergencyEnabled = false;
       s.emergencyImage = "";
@@ -2675,7 +2675,7 @@
     var list = getOccasions();
     var item = list.find(function (o) { return o.id === id; });
     if (!item) return;
-    var next = window.prompt("نئیا عنوان لکھیں:", item.title);
+    var next = window.prompt(isEN() ? "Enter new title:" : "نئیا عنوان لکھیں:", item.title);
     if (next === null) return;
     next = next.trim();
     if (!next) { toast("عنوان خالی نہیں ہو سکتا!"); return; }
@@ -2688,7 +2688,7 @@
   }
 
   function occasionsDelete(id) {
-    if (!window.confirm("یہ تصویر واقعی حذف کرنا چاہتے ہیں؟")) return;
+    if (!window.confirm(isEN() ? "Do you really want to delete this photo?" : "یہ تصویر واقعی حذف کرنا چاہتے ہیں؟")) return;
     var list = getOccasions().filter(function (o) { return o.id !== id; });
     saveOccasions(list);
     renderOccasions();
@@ -2867,7 +2867,7 @@
   }
 
   function dealersDelete(id) {
-    if (!window.confirm("یہ ڈیلر کارڈ واقعی حذف کرنا چاہتے ہیں؟")) return;
+    if (!window.confirm(isEN() ? "Do you really want to delete this dealer card?" : "یہ ڈیلر کارڈ واقعی حذف کرنا چاہتے ہیں؟")) return;
     saveDealers(getDealers().filter(function (x) { return x.id !== id; }));
     if (dlrEditId === id) resetDealerForm();
     renderDealers();
@@ -3047,7 +3047,7 @@
   function electriciansDelete(id) {
     var session = getSession();
     if (!session || session.role !== "owner") { toast("یہ صرف ویب ڈویلپر / اونر کے لیے ہے!"); return; }
-    if (!window.confirm("یہ کاریگر واقعی حذف کرنا چاہتے ہیں؟")) return;
+    if (!window.confirm(isEN() ? "Do you really want to delete this electrician?" : "یہ کاریگر واقعی حذف کرنا چاہتے ہیں؟")) return;
     saveElectricians(getElectricians().filter(function (x) { return x.id !== id; }));
     if (elecEditId === id) resetElecForm();
     renderElectricians();
@@ -3447,11 +3447,11 @@
     var list = getCategories();
     var c = list.find(function (x) { return x.id === id; });
     if (!c) return;
-    var name = window.prompt("کیٹیگری کا نیا نام:", c.name);
+    var name = window.prompt(isEN() ? "New category name:" : "کیٹیگری کا نیا نام:", c.name);
     if (name === null) return;
     name = name.trim();
     if (!name) { toast("نام خالی نہیں ہو سکتا!"); return; }
-    var icon = window.prompt("نیا آئیکن (ایموجی):", c.icon);
+    var icon = window.prompt(isEN() ? "New icon (emoji):" : "نیا آئیکن (ایموجی):", c.icon);
     if (icon !== null && icon.trim()) c.icon = icon.trim();
     c.name = name;
     saveCategories(list);
@@ -3468,7 +3468,9 @@
     /* ویب ڈویلپر (owner) کو آخری کارڈ تک حذف کرنے کی اجازت — صرف انتظامیہ پر پابندی */
     if (!isOwner && list.length <= 1) { toast("کم از کم ایک کیٹیگری رہنی چاہیے!"); return; }
     var c = list.find(function (x) { return x.id === id; });
-    if (!window.confirm('کیٹیگری "' + (c ? c.name : "") + '" حذف کریں؟ اس کے پروڈکٹس "دیگر" میں دکھائے جائیں گے۔')) return;
+    if (!window.confirm(isEN()
+      ? 'Delete category "' + (c ? c.name : "") + '"? Its products will be shown under "Others".'
+      : 'کیٹیگری "' + (c ? c.name : "") + '" حذف کریں؟ اس کے پروڈکٹس "دیگر" میں دکھائے جائیں گے۔')) return;
     saveCategories(list.filter(function (x) { return x.id !== id; }));
     if (activeCat === id) activeCat = "all";
     renderCategories();
@@ -4816,12 +4818,14 @@
     /* 💾 Save دبانے کے بعد ہنگامی نوٹس اس ٹیب میں واپس نہ آئے */
     emergencyHoldOff = true;
     try { sessionStorage.setItem("ues_emg_hold", "1"); } catch (eEmgHold) {}
-    /* "تمام تبدیلیاں محفوظ کریں" دبانے پر بھری ہوئی نئی پروڈکٹ / مواقع کی تصویر
-       فارم بھی خودکار طور پر جمع ہو جائے — ورنہ صارف بڑا Save دبا کر سمجھتا رہتا
-       تھا کہ نیا کارڈ/تصویر محفوظ ہو گئی ہے مگر وہ نہیں بنتی تھی */
+    /* "تمام تبدیلیاں محفوظ کریں" دبانے پر بھری ہوئی نئی پروڈکٹ / مواقع کی تصویر /
+       کاریگر / ڈیلر فارم بھی خودکار طور پر جمع ہو جائے — ورنہ صارف بڑا Save دبا کر
+       سمجھتا رہتا تھا کہ نیا کارڈ/تصویر محفوظ ہو گئی ہے مگر وہ نہیں بنتی تھی */
     try {
       if ($("spName") && $("spName").value.trim()) settingsAddProduct();
       if ($("occTitle") && $("occTitle").value.trim()) occasionsAdd();
+      if ($("elecName") && $("elecName").value.trim()) electriciansSave();
+      if ($("dlrTitle") && $("dlrTitle").value.trim()) dealersSave();
     } catch (eFlush) { /* فارم خالی ہو تو کچھ نہیں */ }
     var s = getSettings();
     s.storeName = $("setStoreName").value.trim() || s.storeName;
@@ -4949,7 +4953,7 @@
   function settingsDeleteProduct(id) {
     var session = getSession();
     if (!session || session.role !== "owner") return;
-    if (!window.confirm("کیا آپ واقعی یہ پروڈکٹ حذف کرنا چاہتے ہیں؟")) return;
+    if (!window.confirm(isEN() ? "Are you sure you want to delete this product?" : "کیا آپ واقعی یہ پروڈکٹ حذف کرنا چاہتے ہیں؟")) return;
     var products = getProducts().filter(function (p) { return p.id !== id; });
     saveProducts(products);
     renderSettingsProducts();
