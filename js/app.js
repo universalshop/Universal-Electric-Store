@@ -297,6 +297,11 @@
 
   /* ========================= Emergency Notice (image/video before website opens) ========================= */
   var emergencyPendingImage = null;
+  /* Save دبانے کے بعد اس ٹیب میں ہنگامی نوٹس دوبارہ نہ کھلے — صارف کی درخواست:
+     "Save پر کلک کیا جائے تو صفحہ ہنگامی تصویر سے شروع نہ ہو"۔ نئے ٹیب/ویزٹ پر
+     ہنگامی نوٹس ویسے ہی لائیو رہے گی (صرف اسی ٹیب کے لیے روک، جہاں Save ہوا) */
+  var emergencyHoldOff = false;
+  try { emergencyHoldOff = sessionStorage.getItem("ues_emg_hold") === "1"; } catch (eEmgHold) {}
   var emergencyPendingVideo = null;
 
   function emergencyTypeValue() {
@@ -312,8 +317,9 @@
     if (!overlay) return;
     var type = s.emergencyType === "video" ? "video" : "image";
     var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
-    /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے */
-    var on = !!(s.emergencyEnabled && src) && !editModeOn;
+    /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے
+       اور Save کے بعد اوورلی فوری واپس نہ آئے (صارف کی درخواست) */
+    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff;
 
     if (!on) {
       if (img) { img.hidden = true; img.removeAttribute("src"); }
@@ -480,6 +486,9 @@
       if ($("emergencyFile")) $("emergencyFile").value = "";
       if ($("emergencyVideoFile")) $("emergencyVideoFile").value = "";
       syncEmergencyControl(true);
+      /* ہنگامی نوٹس کی اپنی سیٹنگ سیو ہو رہی ہے — پرانی "Save کے بعد نہ دکھائیں" روک ہٹائیں تاکہ نتیجہ نظر آئے */
+      emergencyHoldOff = false;
+      try { sessionStorage.removeItem("ues_emg_hold"); } catch (eEmgHold) {}
       applyEmergencyNotice();
       toast("✅ ہنگامی نوٹس محفوظ ہو گیا — فوری طور پر لائیو۔");
     });
@@ -872,6 +881,9 @@
       toast("لاگ آؤٹ ہو گیا — تبدیلیاں منسوخ کر دی گئیں۔");
       return;
     }
+    /* ✅ Save دبانے کے بعد ہنگامی نوٹس اس ٹیب میں واپس نہ آئے */
+    emergencyHoldOff = true;
+    try { sessionStorage.setItem("ues_emg_hold", "1"); } catch (eEmgHold) {}
     var edits = getPageEdits();
     var settingsDirty = false;
     var s = getSettings();
@@ -2591,7 +2603,10 @@
 
     if (file) {
       resizeImage(file, function (dataUrl) {
-        if (dataUrl === null) return;
+        if (dataUrl === null) {
+          toast(isEN() ? "⚠️ Image could not be read — try another file." : "⚠️ تصویر لوڈ نہیں ہو سکی — دوسری فائل آزمائیں۔");
+          return;
+        }
         add(dataUrl);
       });
     } else {
@@ -4798,6 +4813,16 @@
   function saveSettingsFromForm() {
     var session = getSession();
     if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) return;
+    /* 💾 Save دبانے کے بعد ہنگامی نوٹس اس ٹیب میں واپس نہ آئے */
+    emergencyHoldOff = true;
+    try { sessionStorage.setItem("ues_emg_hold", "1"); } catch (eEmgHold) {}
+    /* "تمام تبدیلیاں محفوظ کریں" دبانے پر بھری ہوئی نئی پروڈکٹ / مواقع کی تصویر
+       فارم بھی خودکار طور پر جمع ہو جائے — ورنہ صارف بڑا Save دبا کر سمجھتا رہتا
+       تھا کہ نیا کارڈ/تصویر محفوظ ہو گئی ہے مگر وہ نہیں بنتی تھی */
+    try {
+      if ($("spName") && $("spName").value.trim()) settingsAddProduct();
+      if ($("occTitle") && $("occTitle").value.trim()) occasionsAdd();
+    } catch (eFlush) { /* فارم خالی ہو تو کچھ نہیں */ }
     var s = getSettings();
     s.storeName = $("setStoreName").value.trim() || s.storeName;
     s.heroTitle = $("setHeroTitle").value.trim();
@@ -4910,7 +4935,10 @@
 
     if (file) {
       resizeImage(file, function (dataUrl) {
-        if (dataUrl === null) return;
+        if (dataUrl === null) {
+          toast(isEN() ? "⚠️ Image could not be read — try another file." : "⚠️ تصویر لوڈ نہیں ہو سکی — دوسری فائل آزمائیں۔");
+          return;
+        }
         add(dataUrl);
       });
     } else {
