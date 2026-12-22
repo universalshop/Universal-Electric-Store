@@ -1539,12 +1539,54 @@
       var el = dsQuery(path);
       /* لائن ایڈٹ جاری ہو تو محفوظ پرانا متن واپس نہ لگے */
       if (el && el.getAttribute("contenteditable") === "true" && el.getAttribute("data-tx") === "1") return;
+      /* تصویر ہمیشہ ڈیٹا (data) سے آتی ہے — پرانا محفوظ ٹیکسٹ اسنیپ شٹ نئی تصویر نہ
+         مٹائے اور ہٹائی/بدلی گئی تصویر واپس نہ لائے۔ (یہی وجہ تھی کہ کارڈ کی نئی تصویر
+         سیو کے فوراً بعد رینڈر پر واپس پرانی/ایموجی ہو جاتی تھی — خاص طور پر کیٹیگریز،
+         نمایاں مصنوعات اور مواقع کی گیلری میں) */
+      if (el && el.querySelector) {
+        var _liveImg = el.querySelector("img");
+        var _mSaved = typeof val === "string" ? val.match(/<img[^>]*\ssrc="([^"]*)"/i) : null;
+        var _savedSrc = _mSaved ? _mSaved[1] : null;
+        var _liveSrc = _liveImg ? (_liveImg.getAttribute("src") || "") : null;
+        if (!!_liveSrc !== !!_savedSrc) return; /* ایک میں تصویر، دوسرے میں نہیں — تصویر جیتے */
+        if (_liveSrc && _savedSrc && _liveSrc !== _savedSrc) return; /* پرانی تصویر واپس نہ آئے */
+      }
       if (el) el.innerHTML = sanitizeEditHtml(val);
     });
     /* محفوظ متن پرانا فٹر HTML بحال کر سکتا ہے — اوقات/گھڑی دوبارہ لگائیں */
     updateHoursText();
     applyPolicyIcons();
     stripStrayEditable();
+  }
+
+  /* کارڈ کی تصویر/تفصیل/نام بدلنے پر — اس کارڈ یا اس کے اینسٹر پر محفوظ پرانا لائن-ایڈٹ
+     اسنیپ شٹ فوراً ہٹا دیں تاکہ اگلے رینڈر پر applyTexts نئی تصویر/تفصیل واپس نہ مٹائے */
+  function dropCardTexts(target, id) {
+    try {
+      var sel = "";
+      if (target === "product") sel = '[data-pid="' + id + '"]';
+      else if (target === "category") sel = '.category-card[data-cat="' + id + '"]';
+      else if (target === "occasion") sel = '[data-oid="' + id + '"]';
+      else if (target === "dealer") sel = '[data-did="' + id + '"]';
+      else if (target === "electrician") sel = '[data-eid="' + id + '"]';
+      else return;
+      var els = document.querySelectorAll(sel);
+      if (!els.length) return;
+      var texts = getTexts();
+      var dirty = false;
+      Object.keys(texts).forEach(function (path) {
+        var t = dsQuery(path);
+        if (!t) return;
+        for (var i = 0; i < els.length; i++) {
+          if (t === els[i] || (t.contains && t.contains(els[i]))) {
+            delete texts[path];
+            dirty = true;
+            return;
+          }
+        }
+      });
+      if (dirty) lsSet(LS_TEXTS, texts);
+    } catch (e) { /* ignore */ }
   }
 
   function startLineEdit() {
@@ -2078,6 +2120,19 @@
       '</span>';
   }
 
+  /* کیٹیگری کارڈ پر انتظامیہ کنٹرولز: ➕ نیا کارڈ، ✕ حذف — صرف ویب ڈویلپر (اونر)
+     (سیٹنگز → 🗂 کیٹیگریز ٹیب بھی صرف اونر کے لیے ہی کھلتا ہے) */
+  function categoryCardCtrls(id) {
+    var s = getSession();
+    if (!s || s.role !== "owner") return "";
+    return '<span class="card-ctrls" data-ctrls="category">' +
+      '<button type="button" class="cc cc-add" data-cardadd="category" title="' +
+        (isEN() ? "Add new category" : "نئی کیٹیگری شامل کریں") + '">➕</button>' +
+      '<button type="button" class="cc cc-del" data-carddel="category|' + esc(id) + '" title="' +
+        (isEN() ? "Delete category" : "کیٹیگری حذف کریں") + '">✕</button>' +
+      '</span>';
+  }
+
   function cardHiddenClass(item) { return item && item.hidden ? " is-hidden-item" : ""; }
 
   /* سیٹنگز کا مخصوص ٹیب کھولیں (➕ بٹن سے نیا کارڈ شامل کرنے کے لیے) */
@@ -2128,12 +2183,41 @@
   var CARD_ADD_TAB = { product: "products", dealer: "dealers", electrician: "electricians", occasion: "occasions" };
 
   function cardAdd(type, src) {
+    if (type === "category") { categoriesAddPrompt(); return; }
     openSettingsTab(CARD_ADD_TAB[type] || "products", src);
+  }
+
+  /* کیٹیگریز سیکشن کے ➕ بٹن سے براہِ راست نئی کیٹیگری (نام + آئیکن) */
+  function categoriesAddPrompt() {
+    var session = getSession();
+    if (!session || session.role !== "owner") {
+      toast(isEN() ? "Only the developer can add categories." : "کیٹیگری شامل کرنا صرف ویب ڈویلپر کے لیے ہے!");
+      return;
+    }
+    var name = window.prompt(isEN() ? "New category name:" : "نئی کیٹیگری کا نام:", "");
+    if (name === null) return;
+    name = String(name).trim();
+    if (!name) { toast(isEN() ? "Category name is required!" : "کیٹیگری کا نام لازمی ہے!"); return; }
+    var icon = window.prompt(isEN() ? "Icon emoji (optional):" : "آئیکن ایموجی (اختیاری):", "⚡");
+    if (icon !== null && String(icon).trim()) icon = String(icon).trim();
+    else icon = "⚡";
+    var list = getCategories();
+    list.push({ id: "c" + Date.now(), name: name, icon: icon });
+    saveCategories(list);
+    renderCategories();
+    renderCatsList();
+    applySettings();
+    toast(isEN() ? ("Category added: " + name) : ("🗂 نئی کیٹیگری شامل ہو گئی: " + name));
   }
 
   function cardDelete(type, id) {
     var session = getSession();
     if (!session) return;
+    if (type === "category") {
+      if (session.role !== "owner") { toast(isEN() ? "Only the developer can delete categories." : "کیٹیگری حذف کرنا صرف ویب ڈویلپر کے لیے ہے!"); return; }
+      categoriesDelete(id); /* اندر کنفرم + کم از کم ایک کیٹیگری کی پابندی موجود ہے */
+      return;
+    }
     if (type === "product") {
       if (session.role !== "owner") { toast(isEN() ? "Only the developer can delete products." : "صرف ویب ڈویلپر کے لیے پروڈکٹ حذف ہو سکتا ہے!"); return; }
       settingsDeleteProduct(id); /* اونر کی اجازت اندر موجود */
@@ -2565,6 +2649,7 @@
       if (x === null) return;
       o.desc = x.trim();
     }
+    dropCardTexts("occasion", id); /* پرانا اسنیپ شٹ — تفصیل/نام/تاریل مستقل رہے */
     saveOccasions(list);
     renderOccasions();
     renderOccasionsList();
@@ -2580,6 +2665,7 @@
     next = next.trim();
     if (!next) { toast("عنوان خالی نہیں ہو سکتا!"); return; }
     item.title = next;
+    dropCardTexts("occasion", id);
     saveOccasions(list);
     renderOccasions();
     renderOccasionsList();
@@ -3072,6 +3158,7 @@
     onSave = function (data) {
       var s = getSession();
       if (s && s.role === "owner") {
+        dropCardTexts(target, id); /* پرانا اسنیپ شٹ ہٹائیں — نئی تصویر مستقل رہے */
         applyChange(data);
         createBackup("تصویر کی تبدیلی: " + title, s.name);
         return;
@@ -3286,6 +3373,7 @@
           '" role="button" tabindex="0">' +
           icon + imgEditBtn("category", c.id) +
           imgSizeHint("category") +
+          categoryCardCtrls(c.id) +
           '<span class="cat-name" data-ed="cat' + (i + 1) + '">' + esc(c.name) + '</span>' +
           '</div>';
       }).join("");
@@ -4278,6 +4366,7 @@
       if (c.featured !== undefined) products[eidx].featured = !!c.featured;
       saveProducts(products);
     } else if (req.type === "cardImage") {
+      dropCardTexts(req.target, req.targetId); /* پرانا اسنیپ شٹ — منظوری پر نئی تصویر مستقل رہے */
       var ok = false;
       if (req.target === "product") {
         var pl = getProducts(); var pi = pl.findIndex(function (x) { return x.id === req.targetId; });
@@ -4329,6 +4418,14 @@
     renderBackups();
     renderAllProducts();
     fillProductSelect();
+    /* کارڈ تصویر کی درخواست منظور ہو تو اسی سیکشن کا کارڈ بھی فوراً تازہ ہو —
+       ورنہ کیٹیگری/ڈیلر/مواقع/کاریگر کی منظور شدہ تصویر ری لوڈ تک نظر نہیں آتی تھی */
+    if (req.type === "cardImage") {
+      if (req.target === "category") renderCategories();
+      else if (req.target === "dealer") renderDealers();
+      else if (req.target === "occasion") { renderOccasions(); renderOccasionsList(); }
+      else if (req.target === "electrician") renderElectricians();
+    }
     toast("✅ درخواست منظور ہو گئی — تبدیلی ویب سائٹ پر محفوظ ہو گئی۔");
     notifyDecision(req, "approved"); /* مینیجر/سی ای او کو اگلی لاگ ان پر اطلاع ملے */
     scheduleRequestCleanup(); /* 3 سیکنڈ بعد درخواست خودبخود حذف */
@@ -5896,17 +5993,16 @@
     var bars = getCatBars(avail);
     var have = bars[sec] || ["all"];
     var missing = avail.filter(function (c) { return have.indexOf(c) === -1; });
-    if (!missing.length) {
-      toast(isEN() ? "All category buttons are already showing." : "تمام کٹریگری بٹن پہلے سے موجود ہیں۔");
-      return;
-    }
     var menu = document.createElement("div");
     menu.className = "cat-chooser";
     menu.innerHTML = '<div class="cc-head">' + (isEN() ? "Add category button" : "کٹریگری بٹن شامل کریں") + "</div>" +
       missing.map(function (c) {
         var label = isEN() ? (CAT_EN[c] || c) : (c === "all" ? "سب" : (CAT_NAMES[c] || c));
         return '<button type="button" data-pick="' + c + '">' + label + "</button>";
-      }).join("");
+      }).join("") +
+      /* نئی کیٹیگری بنانے کا آپشن — نمایاں مصنوعات اور رعایت دونوں ٹیب بار میں */
+      '<button type="button" class="cc-newcat" data-newcat="1">➕ ' +
+      (isEN() ? "Add New Category" : "نئی کیٹیگری شامل کریں") + "</button>";
     document.body.appendChild(menu);
     var r = anchor.getBoundingClientRect();
     var left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left));
@@ -5918,9 +6014,14 @@
     window.addEventListener("scroll", closeCatChooser, true);
     window.addEventListener("resize", closeCatChooser, true);
     menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      /* نئی کیٹیگری بنائیں + اسی بار میں اس کا بٹن بھی شامل کریں */
+      if (ev.target.closest && ev.target.closest("[data-newcat]")) {
+        createCategoryFromBar(sec);
+        return;
+      }
       var b = ev.target.closest("[data-pick]");
       if (!b) return;
-      ev.stopPropagation();
       var cat = b.getAttribute("data-pick");
       var all = getCatBars(catAvail());
       if (all[sec].indexOf(cat) === -1) all[sec].push(cat);
@@ -5932,6 +6033,36 @@
       var name = isEN() ? (CAT_EN[cat] || cat) : (cat === "all" ? "سب" : (CAT_NAMES[cat] || cat));
       toast(isEN() ? ("Category button added: " + name) : ("کٹریگری بٹن شامل ہو گیا: " + name));
     });
+  }
+
+  /* ٹیب بار (نمایاں مصنوعات / رعایت) سے نئی کیٹیگری بنائیں اور اسی بار میں
+     اس کا بٹن بھی فوراً شامل کر دیں */
+  function createCategoryFromBar(sec) {
+    var session = getSession();
+    if (!session || session.role !== "owner") {
+      toast(isEN() ? "Only the developer can add categories." : "کیٹیگری شامل کرنا صرف ویب ڈویلپر کے لیے ہے!");
+      return;
+    }
+    var name = window.prompt(isEN() ? "New category name:" : "نئی کیٹیگری کا نام:", "");
+    if (name === null) { closeCatChooser(); return; }
+    name = String(name).trim();
+    if (!name) { toast(isEN() ? "Category name is required!" : "کیٹیگری کا نام لازمی ہے!"); return; }
+    var icon = window.prompt(isEN() ? "Icon emoji (optional):" : "آئیکن ایموجی (اختیاری):", "⚡");
+    if (icon !== null && String(icon).trim()) icon = String(icon).trim();
+    else icon = "⚡";
+    var list = getCategories();
+    var nc = { id: "c" + Date.now(), name: name, icon: icon };
+    list.push(nc);
+    saveCategories(list);
+    var all = getCatBars(catAvail());
+    if (!all[sec]) all[sec] = ["all"];
+    if (all[sec].indexOf(nc.id) === -1) all[sec].push(nc.id);
+    saveCatBars(all);
+    closeCatChooser();
+    renderCategories(); /* کیٹیگری کارڈ + ٹیب بار دونوں تازہ */
+    renderProducts();
+    renderDeals();
+    toast(isEN() ? ("Category added: " + name) : ("🗂 نئی کیٹیگری شامل ہو گئی: " + name));
   }
 
   function removeLastChip(sec) {

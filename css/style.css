@@ -513,6 +513,9 @@ html[lang="ur"] .product-old { direction: rtl; }
   padding: 24px;
   display: flex;
   align-items: center;
+  /* سرخ رعایت بٹن + تھوک خریداری والا پورا بلاک اسکرین کے بالکل درمیان */
+  justify-content: center;
+  text-align: center;
   gap: 22px;
   flex-wrap: wrap;
   color: #fff;
@@ -528,7 +531,7 @@ html[lang="ur"] .product-old { direction: rtl; }
   font-size: 1.15rem;
   letter-spacing: 2px;
 }
-.deal-info { flex: 1; min-width: 240px; }
+.deal-info { flex: 0 1 auto; min-width: 240px; max-width: 760px; text-align: center; }
 .deal-info h3 { font-size: 1.25rem; color: var(--amber); }
 .deal-info p { color: #d7defb; }
 .deal-grid {
