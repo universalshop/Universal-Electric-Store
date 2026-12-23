@@ -1776,15 +1776,80 @@
       return fallback;
     }
   }
-  function lsSet(key, value) {
+  function lsSet(key, value, silent) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (e) {
       /* storage full or blocked */
-      try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+      if (!silent) {
+        try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+      }
       return false;
     }
+  }
+
+  /* ---------- اسٹوریج بھر جائے تو تصویر خودکار چھوٹی (auto shrink) کر کے دوبارہ محفوظ ---------- */
+  function shrinkDataUrl(dataUrl, callback) {
+    var img = new Image();
+    img.onerror = function () { callback(""); };
+    img.onload = function () {
+      var scale = 0.7;
+      var w = Math.max(1, Math.round(img.width * scale));
+      var h = Math.max(1, Math.round(img.height * scale));
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      var d = "";
+      try { d = c.toDataURL("image/webp", 0.6); } catch (e) { d = ""; }
+      if (!d || d.indexOf("data:image/webp") !== 0) {
+        try { d = c.toDataURL("image/jpeg", 0.6); } catch (e2) { d = ""; }
+      }
+      callback(d && d.length < dataUrl.length ? d : "");
+    };
+    img.src = dataUrl;
+  }
+
+  function findBigImg(v, best) {
+    if (!v || typeof v !== "object") return best;
+    var i, k, val;
+    if (Array.isArray(v)) {
+      for (i = 0; i < v.length; i++) {
+        val = v[i];
+        if (typeof val === "string" && val.indexOf("data:image") === 0) {
+          if (!best || val.length > best.len) best = { arr: v, idx: i, len: val.length };
+        } else if (val && typeof val === "object") best = findBigImg(val, best);
+      }
+      return best;
+    }
+    for (k in v) {
+      if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+      val = v[k];
+      if (typeof val === "string" && val.indexOf("data:image") === 0) {
+        if (!best || val.length > best.len) best = { obj: v, key: k, len: val.length };
+      } else if (val && typeof val === "object") best = findBigImg(val, best);
+    }
+    return best;
+  }
+
+  /* محفوظ کرنے کی کوشش — ناکامی پر سب سے بڑی تصویر خودکار چھوٹی کر کے بار بار کوشش */
+  function lsSetShrink(key, value, done) {
+    if (lsSet(key, value, true)) { done(true); return; }
+    var tries = 0;
+    (function step() {
+      var slot = findBigImg(value, null);
+      if (!slot || tries >= 8) { done(false); return; }
+      tries++;
+      var cur = slot.arr ? slot.arr[slot.idx] : slot.obj[slot.key];
+      shrinkDataUrl(cur, function (next) {
+        if (!next) { done(false); return; }
+        if (slot.arr) slot.arr[slot.idx] = next; else slot.obj[slot.key] = next;
+        if (lsSet(key, value, true)) { done(true); return; }
+        step();
+      });
+    })();
   }
   function ssGet(key, fallback) {
     try {
@@ -3013,19 +3078,25 @@
           item.wa = wa || item.wa;
           if (image) item.image = image;
         }
-        toast("✏️ کاریگر اپ ڈیٹ ہو گیا۔");
       } else {
         list.push({
           id: "e" + Date.now(), name: name, skill: skill, exp: exp,
           phone: phone, wa: wa, image: image || url || ""
         });
-        toast("🛠 نیا کاریگر شامل ہو گیا۔");
       }
-      saveElectricians(list);
-      resetElecForm();
-      renderElectricians();
-      renderElectriciansList();
-      applyPageEdits();
+      /* اسٹوریج بھر ہو تو تصویر خودکار چھوٹی ہو کر محفوظ ہو جائے */
+      lsSetShrink(LS_ELECTRICIANS, list, function (ok) {
+        if (!ok) {
+          try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+          return;
+        }
+        if (elecEditId) toast("✏️ کاریگر اپ ڈیٹ ہو گیا۔");
+        else toast("🛠 نیا کاریگر شامل ہو گیا۔");
+        resetElecForm();
+        renderElectricians();
+        renderElectriciansList();
+        applyPageEdits();
+      });
     }
 
     if (file) {
@@ -6670,6 +6741,126 @@
     }
   }
 
+  /* ========================= Storage maintenance (page load par خودکار صفائی) ========================= */
+  function lsTotalBytes() {
+    var total = 0;
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        var v = localStorage.getItem(k) || "";
+        total += (k.length + v.length) * 2;
+      }
+    } catch (e) { /* ignore */ }
+    return total;
+  }
+
+  /* ایک کلید میں بڑی base64 تصاویر خودکار چھوٹی کر کے دوبارہ محفوظ */
+  function shrinkKeyImages(key, maxLen, done) {
+    var data = lsGet(key, null);
+    if (!data) { done(false); return; }
+    var slots = [];
+    collectImgSlots(data, maxLen, slots);
+    if (!slots.length) { done(false); return; }
+    var changed = false, i = 0;
+    (function nextSlot() {
+      if (i >= slots.length) {
+        if (changed) lsSet(key, data, true);
+        done(changed);
+        return;
+      }
+      var slot = slots[i++];
+      var tries = 0;
+      (function shrinkOnce() {
+        var cur = slot.arr ? slot.arr[slot.idx] : slot.obj[slot.key];
+        if (!cur || cur.length <= maxLen || tries >= 4) { nextSlot(); return; }
+        tries++;
+        shrinkDataUrl(cur, function (next) {
+          if (next && next.length < cur.length) {
+            if (slot.arr) slot.arr[slot.idx] = next; else slot.obj[slot.key] = next;
+            changed = true;
+            shrinkOnce();
+          } else {
+            nextSlot();
+          }
+        });
+      })();
+    })();
+  }
+
+  function collectImgSlots(v, minLen, out) {
+    if (!v || typeof v !== "object") return out;
+    var i, k, val;
+    if (Array.isArray(v)) {
+      for (i = 0; i < v.length; i++) {
+        val = v[i];
+        if (typeof val === "string" && val.indexOf("data:image") === 0 && val.length > minLen) {
+          out.push({ arr: v, idx: i, len: val.length });
+        } else if (val && typeof val === "object") collectImgSlots(val, minLen, out);
+      }
+      return out;
+    }
+    for (k in v) {
+      if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+      val = v[k];
+      if (typeof val === "string" && val.indexOf("data:image") === 0 && val.length > minLen) {
+        out.push({ obj: v, key: k, len: val.length });
+      } else if (val && typeof val === "object") collectImgSlots(val, minLen, out);
+    }
+    return out;
+  }
+
+  function storageMaintenance() {
+    var before = 0;
+    try {
+      /* 1) فیصلہ شدہ / پرانی درخواستیں حذف (decided 3 سیکنڈ بعد، پرانی pending بھی) */
+      var reqs = getRequests();
+      var keepReq = reqs.filter(function (r) {
+        if (!r) return false;
+        if (r.status === "pending") return Date.now() - (r.at || 0) < 30 * 24 * 3600 * 1000;
+        return reqVisible(r);
+      });
+      if (keepReq.length !== reqs.length) lsSet(LS_REQUESTS, keepReq, true);
+
+      /* 2) پرانی ٹریفک (90 دن سے زیادہ) خودکار حذف */
+      var tr = lsGet(LS_TRAFFIC, {});
+      var trKeys = Object.keys(tr);
+      if (trKeys.length) {
+        var minKey = (function () {
+          var d = new Date();
+          d.setDate(d.getDate() - 90);
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        })();
+        var dirty = false;
+        trKeys.forEach(function (k) { if (k < minKey) { delete tr[k]; dirty = true; } });
+        if (dirty) lsSet(LS_TRAFFIC, tr, true);
+      }
+
+      /* 3) بیک اپ 5 سے زیادہ نہ رہیں، اطلاعات/باگ لاگ کیپ */
+      getBackups();
+
+      before = lsTotalBytes();
+      /* 4) زیادہ جگہ لینے والی بڑی تصاویر خودکار چھوٹی (صرف بھری ہوئی اسٹوریج پر) */
+      if (before > 1500 * 1024) {
+        var IMG_KEYS = [LS_PRODUCTS, LS_DEALERS, LS_ELECTRICIANS, LS_OCCASIONS,
+                        LS_SETTINGS, LS_TEXTS, LS_DESIGN, LS_EDITS, LS_BACKUP, LS_LOGO];
+        var ki = 0;
+        (function nextKey() {
+          if (ki >= IMG_KEYS.length) {
+            try { applySettings(); } catch (e1) {}
+            try { applyEmergencyNotice(); } catch (e1) {}
+            try { loadLogo(); } catch (e1) {}
+            try { renderAllProducts(); } catch (e1) {}
+            try { renderElectricians(); } catch (e1) {}
+            try { renderDealers(); } catch (e1) {}
+            try { renderOccasions(); } catch (e1) {}
+            return;
+          }
+          shrinkKeyImages(IMG_KEYS[ki++], 160000, nextKey);
+        })();
+      }
+    } catch (e) { /* صفائی میں مسئلہ ہو تو صفحہ نہ رکے */ }
+  }
+
   /* ========================= Init ========================= */
   function init() {
     getProducts(); // ensure defaults saved
@@ -6678,6 +6869,8 @@
     applyEmergencyNotice();
     loadLogo();
     trackVisit();
+    /* اسٹوریج صفائی: پرانی درخواستیں/ٹریفک ہٹائیں + بڑی تصاویر خودکار چھوٹی (صفحہ کھلنے کے بعد) */
+    setTimeout(function () { try { storageMaintenance(); } catch (e) {} }, 2500);
     updateCartBadge();
     renderCart();
     renderCategories(); // ڈائنامک کیٹیگری کارڈز
