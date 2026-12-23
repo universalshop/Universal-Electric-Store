@@ -1776,17 +1776,78 @@
       return fallback;
     }
   }
+  var pendingWrites = [];   /* اسٹوریج بھری ہونے پر رکی ہوئی محفوظ کاریوں — صفائی کے بعد خودکار دوبارہ */
+  var cleanupRunning = false;
+
   function lsSet(key, value, silent) {
+    var json = "";
+    try { json = JSON.stringify(value); } catch (eJ) { return false; }
     try {
-      localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem(key, json);
       return true;
     } catch (e) {
-      /* storage full or blocked */
+      /* اسٹوریج بھری: پہلے فaltu ڈیٹا (پرانی درخواستیں/ٹریفک/بیک اپ) صاف کر کے فوری دوبارہ کوشش */
+      try {
+        purgeJunkSync();
+        localStorage.setItem(key, json);
+        return true;
+      } catch (e2) {}
+      /* ابھی بھری ہوئی — بڑی پرانی تصاویر خودکار چھوٹی کر کے یہ محفوظ کاری خودکار مکمل ہو */
+      var existing = -1;
+      for (var pi = 0; pi < pendingWrites.length; pi++) {
+        if (pendingWrites[pi].key === key) { existing = pi; break; }
+      }
+      if (existing >= 0) pendingWrites[existing] = { key: key, json: json };
+      else pendingWrites.push({ key: key, json: json });
+      scheduleStorageCleanup();
       if (!silent) {
-        try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+        try { toast(isEN() ? "⚠️ Storage full — cleaning old photos automatically, saving…" : "⚠️ اسٹوریج بھر گئی — پرانی تصاویر خودکار صاف ہو رہی ہیں، محفوظ ہو رہا ہے…"); } catch (e3) {}
       }
       return false;
     }
+  }
+
+  /* فaltu/پرانا ڈیٹا فوری صفائی — بنا کسی تصویر کے (sync) */
+  function purgeJunkSync() {
+    try {
+      var reqs = lsGet(LS_REQUESTS, null);
+      if (Array.isArray(reqs)) {
+        var keep = reqs.filter(function (r) {
+          if (!r) return false;
+          if (r.status === "pending") return Date.now() - (r.at || 0) < 30 * 24 * 3600 * 1000;
+          return reqVisible(r);
+        });
+        if (keep.length !== reqs.length) localStorage.setItem(LS_REQUESTS, JSON.stringify(keep));
+      }
+    } catch (e) {}
+    try {
+      var tr = lsGet(LS_TRAFFIC, null);
+      if (tr && typeof tr === "object") {
+        var minKey = (function () {
+          var d = new Date();
+          d.setDate(d.getDate() - 90);
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        })();
+        var dirty = false;
+        Object.keys(tr).forEach(function (k) { if (k < minKey) { delete tr[k]; dirty = true; } });
+        if (dirty) localStorage.setItem(LS_TRAFFIC, JSON.stringify(tr));
+      }
+    } catch (e) {}
+    try {
+      var b = lsGet(LS_BACKUP, null);
+      if (Array.isArray(b) && b.length > 5) localStorage.setItem(LS_BACKUP, JSON.stringify(b.slice(0, 5)));
+    } catch (e) {}
+    try {
+      var n = lsGet(LS_NOTIFS, null);
+      if (Array.isArray(n)) {
+        var nk = n.filter(function (x) { return x && Date.now() - (x.at || 0) < 7 * 24 * 3600 * 1000; }).slice(0, 30);
+        if (nk.length !== n.length) localStorage.setItem(LS_NOTIFS, JSON.stringify(nk));
+      }
+    } catch (e) {}
+    try {
+      var g = lsGet(LS_BUGS, null);
+      if (Array.isArray(g) && g.length > 40) localStorage.setItem(LS_BUGS, JSON.stringify(g.slice(0, 40)));
+    } catch (e) {}
   }
 
   /* ---------- اسٹوریج بھر جائے تو تصویر خودکار چھوٹی (auto shrink) کر کے دوبارہ محفوظ ---------- */
@@ -3087,7 +3148,8 @@
       /* اسٹوریج بھر ہو تو تصویر خودکار چھوٹی ہو کر محفوظ ہو جائے */
       lsSetShrink(LS_ELECTRICIANS, list, function (ok) {
         if (!ok) {
-          try { toast(isEN() ? "⚠️ Storage full — photo could not be saved. Try a smaller image." : "⚠️ اسٹوریج بھر گئی — تصویر محفوظ نہیں ہو سکی۔ چھوٹی تصویر آزمائیں۔"); } catch (e2) {}
+          /* پہلے سے خودکار صفائی + خودکار محفوظ کاری چل رہی ہے — صارف کو بتا دیں */
+          try { toast(isEN() ? "⏳ Storage full — saving automatically after cleanup…" : "⏳ اسٹوریج بھر گئی — صفائی کے بعد خودکار محفوظ ہو رہا ہے…"); } catch (e2) {}
           return;
         }
         if (elecEditId) toast("✏️ کاریگر اپ ڈیٹ ہو گیا۔");
@@ -6859,6 +6921,84 @@
         })();
       }
     } catch (e) { /* صفائی میں مسئلہ ہو تو صفحہ نہ رکے */ }
+  }
+
+  /* ---------- اسٹوریج بھری ہو تو فوری خودکار صفائی + رکی ہوئی محفوظ کاری دوبارہ ---------- */
+  var cleanupAttempts = 0;
+  function scheduleStorageCleanup() {
+    if (cleanupRunning) return;
+    if (cleanupAttempts >= 6) { cleanupAttempts = 0; return; } /* زیادہ کوششیں روکیں — انفینٹ لوپ سے بچاؤ */
+    cleanupRunning = true;
+    cleanupAttempts++;
+    setTimeout(function () {
+      try { purgeJunkSync(); } catch (e1) {}
+      /* سب سے بڑی تصاویر پہلے چھوٹی کرو — جب تک 2MB سے کم نہ ہو یا تصاویر ختم نہ ہوں */
+      var IMG_KEYS = [LS_PRODUCTS, LS_DEALERS, LS_ELECTRICIANS, LS_OCCASIONS,
+                      LS_SETTINGS, LS_TEXTS, LS_DESIGN, LS_EDITS, LS_BACKUP, LS_LOGO, LS_REQUESTS];
+      var ki = 0;
+      (function nextKey() {
+        var doneAll = function () {
+          /* رکی ہوئی محفوظ کاریاں دوبارہ */
+          var retry = pendingWrites.slice();
+          pendingWrites = [];
+          var stillFailing = false;
+          retry.forEach(function (w) {
+            try { localStorage.setItem(w.key, w.json); }
+            catch (e) { stillFailing = true; pendingWrites.push(w); }
+          });
+          cleanupRunning = false;
+          if (!stillFailing) cleanupAttempts = 0; /* کامیابی — کامیاب */
+          try { refreshAfterCleanup(); } catch (e2) {}
+          /* جو فارم بھرا ہوا رہ گیا تھا اور اب محفوظ ہو گیا — اسے صاف کریں (دوہری اینٹری سے بچاؤ) */
+          retry.forEach(function (w) {
+            try {
+              var arr = JSON.parse(w.json);
+              if (!Array.isArray(arr) || !arr.length) return;
+              var last = arr[arr.length - 1];
+              var nm = String(last.name || last.title || "");
+              if (w.key === LS_ELECTRICIANS && nm && $("elecName") && $("elecName").value.trim() === nm) resetElecForm();
+              if (w.key === LS_OCCASIONS && nm && $("occTitle") && $("occTitle").value.trim() === nm) {
+                if ($("occTitle")) $("occTitle").value = "";
+                if ($("occDate")) $("occDate").value = "";
+                if ($("occDesc")) $("occDesc").value = "";
+                if ($("occFile")) $("occFile").value = "";
+              }
+              if (w.key === LS_PRODUCTS && nm && $("spName") && $("spName").value.trim() === nm) {
+                ["spName", "spPrice", "spOldPrice", "spDesc", "spURL", "spIcon"].forEach(function (id) {
+                  if ($(id)) $(id).value = "";
+                });
+                if ($("spImageFile")) $("spImageFile").value = "";
+              }
+            } catch (eForm) {}
+          });
+          if (retry.length && !stillFailing) {
+            try { toast(isEN() ? "✅ Storage cleaned — your changes are saved!" : "✅ اسٹوریج صاف ہو گئی — آپ کی تبدیلیاں محفوظ ہو گئیں!"); } catch (e3) {}
+          } else if (stillFailing) {
+            try { toast(isEN() ? "⚠️ Storage is still full — delete some old photos in Settings." : "⚠️ اسٹوریج ابھی بھری ہے — سیٹنگز میں کچھ پرانی تصاویر حذف کریں۔"); } catch (e4) {}
+          }
+          /* ابھی بھی جگہ کم ہو تو ایک بار مزید صفائی */
+          if (stillFailing && pendingWrites.length) setTimeout(scheduleStorageCleanup, 1500);
+        };
+        if (ki >= IMG_KEYS.length) { doneAll(); return; }
+        var key = IMG_KEYS[ki++];
+        if (lsTotalBytes() <= 2 * 1024 * 1024) { doneAll(); return; } /* 2MB سے کم ہو گئی — کافی */
+        shrinkKeyImages(key, 80000, function () { nextKey(); });
+      })();
+    }, 100);
+  }
+
+  function refreshAfterCleanup() {
+    try { applySettings(); } catch (e) {}
+    try { applyEmergencyNotice(); } catch (e) {}
+    try { loadLogo(); } catch (e) {}
+    try { renderAllProducts(); } catch (e) {}
+    try { renderElectricians(); } catch (e) {}
+    try { renderDealers(); } catch (e) {}
+    try { renderOccasions(); } catch (e) {}
+    try { renderElectriciansList(); } catch (e) {}
+    try { renderDealersList(); } catch (e) {}
+    try { renderOccasionsList(); } catch (e) {}
+    try { renderCatsList(); } catch (e) {}
   }
 
   /* ========================= Init ========================= */
