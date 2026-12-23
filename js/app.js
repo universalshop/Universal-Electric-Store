@@ -2244,7 +2244,7 @@
       if (session.role !== "owner") { toast(isEN() ? "Only the developer can delete dealer cards." : "ڈیلر کارڈ حذف کرنا صرف ویب ڈویلپر کے لیے ہے!"); return; }
       dealersDelete(id);
     } else if (type === "electrician") {
-      if (session.role !== "owner") { toast(isEN() ? "Only the developer can delete electricians." : "کاریگر حذف کرنا صرف ویب ڈویلپر کے لیے ہے!"); return; }
+      if (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager") { toast(isEN() ? "This is for management only." : "یہ صرف مینجمنٹ کے لیے ہے!"); return; }
       electriciansDelete(id);
     } else if (type === "occasion") {
       if (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager") return;
@@ -2990,7 +2990,7 @@
 
   function electriciansSave() {
     var session = getSession();
-    if (!session || session.role !== "owner") { toast("یہ صرف ویب ڈویلپر / اونر کے لیے ہے!"); return; }
+    if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) { toast("یہ صرف مینجمنٹ کے لیے ہے!"); return; }
     var name = ($("elecName") ? $("elecName").value : "").trim();
     var skill = ($("elecSkill") ? $("elecSkill").value : "").trim();
     var exp = ($("elecExp") ? $("elecExp").value : "").trim();
@@ -3053,7 +3053,7 @@
 
   function electriciansDelete(id) {
     var session = getSession();
-    if (!session || session.role !== "owner") { toast("یہ صرف ویب ڈویلپر / اونر کے لیے ہے!"); return; }
+    if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) { toast("یہ صرف مینجمنٹ کے لیے ہے!"); return; }
     if (!window.confirm(isEN() ? "Do you really want to delete this electrician?" : "یہ کاریگر واقعی حذف کرنا چاہتے ہیں؟")) return;
     saveElectricians(getElectricians().filter(function (x) { return x.id !== id; }));
     if (elecEditId === id) resetElecForm();
@@ -4797,8 +4797,8 @@
       return;
     }
     var isOwner = session.role === "owner";
-    /* چیف ایگزیکیوٹو / مینیجر: صرف اوقات/چھٹیاں اور تصاویر (ٹیکسٹ/قیمت/تصویر درخواست کے ذریعے) */
-    var allowed = ["hours", "occasions"];
+    /* چیف ایگزیکیوٹو / مینیجر: اوقات/چھٹیاں، تصاویر اور کاریگر کارڈ (ایڈ / حذف) */
+    var allowed = ["hours", "occasions", "electricians"];
     document.querySelectorAll("#settingsTabs .tab-btn").forEach(function (b) {
       var t = b.getAttribute("data-stab");
       var ok = isOwner || allowed.indexOf(t) !== -1;
