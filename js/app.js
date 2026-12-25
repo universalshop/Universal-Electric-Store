@@ -9,6 +9,7 @@
   /* ========================= Constants ========================= */
   var LS_PRODUCTS = "ues_products_v1";
   var LS_REQUESTS = "ues_requests_v1";
+  var LS_REQ_DONE = "ues_requests_done_v1"; /* فیصلہ شدہ درخواستوں کی شناخت — دوبارہ نہ آئیں */
   var LS_NOTIFS = "ues_notifications_v1"; /* فیصلے کی اطلاعات (ڈویلپر → مینیجر/سی ای او) */
   var LS_CART = "ues_cart_v1";
   var LS_TRAFFIC = "ues_traffic_v1";
@@ -1812,11 +1813,8 @@
     try {
       var reqs = lsGet(LS_REQUESTS, null);
       if (Array.isArray(reqs)) {
-        var keep = reqs.filter(function (r) {
-          if (!r) return false;
-          if (r.status === "pending") return Date.now() - (r.at || 0) < 30 * 24 * 3600 * 1000;
-          return reqVisible(r);
-        });
+        var rdone = getDoneReqMap();
+        var keep = reqs.filter(function (r) { return reqKeepForStorage(r, rdone); });
         if (keep.length !== reqs.length) localStorage.setItem(LS_REQUESTS, JSON.stringify(keep));
       }
     } catch (e) {}
@@ -1940,20 +1938,67 @@
     return stored;
   }
   function saveProducts(list) { lsSet(LS_PRODUCTS, list); }
-  function getRequests() { return lsGet(LS_REQUESTS, []); }
+  function getRequests() {
+    var raw = lsGet(LS_REQUESTS, []);
+    if (!Array.isArray(raw)) return [];
+    var done = getDoneReqMap();
+    /* فیصلہ شدہ درخواست کی پرانی پینڈنگ کاپی (کلاؤڈ/پرانے ڈیوائس سے) ہمیشہ نظر انداز */
+    return raw.filter(function (r) {
+      if (!r) return false;
+      if (r.id && done[r.id] && r.status === "pending") return false;
+      return true;
+    });
+  }
   function saveRequests(list) { lsSet(LS_REQUESTS, list); }
 
   /* ========================= درخواستیں: فیصلے کے بعد خودکار حذف ========================= */
   /* منظور شدہ / مسترد درخواست صرف 3 سیکنڈ تک نظر آئے — پھر خودبخود حذف (اردو + انگلش دونوں موڈ میں) */
+  /* فیصلہ شدہ درخواستوں کی مستقل شناخت (tombstones): پرانا ڈیوائس/کلاؤڈ سنک وہی درخواست
+     واپس پینڈنگ بنا کر نہیں لا سکتا — نہ اونر پینل میں نہ مینیجر/سی ای او کے پینل میں */
+  function getDoneReqIds() {
+    var arr = lsGet(LS_REQ_DONE, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function getDoneReqMap() {
+    var arr = getDoneReqIds();
+    var m = {};
+    for (var i = 0; i < arr.length; i++) {
+      if (typeof arr[i] === "string") m[arr[i]] = true;
+    }
+    return m;
+  }
+  function markReqDone(id) {
+    if (!id) return;
+    var arr = getDoneReqIds();
+    if (arr.indexOf(id) === -1) {
+      arr.push(id);
+      if (arr.length > 300) arr = arr.slice(arr.length - 300);
+      lsSet(LS_REQ_DONE, arr);
+    }
+  }
   function reqVisible(r) {
     if (!r) return false;
-    if (r.status === "pending") return true;
+    if (r.status === "pending") {
+      /* جس درخواست کا فیصلہ ہو چکا — پرانی پینڈنگ کاپی دوبارہ ہرگز نہ دکھے */
+      return !(r.id && getDoneReqMap()[r.id]);
+    }
+    return !!(r.decidedAt && Date.now() - r.decidedAt < 3000);
+  }
+  /* اسٹوریج میں رکھنے کے قابل درخواست: پینڈنگ (30 دن تک، فیصلہ شدہ نہیں) یا تازہ فیصلہ شدہ (3 سیکنڈ) */
+  function reqKeepForStorage(r, done) {
+    if (!r) return false;
+    var isDone = !!(r.id && done && done[r.id]);
+    if (r.status === "pending") {
+      return !isDone && Date.now() - (r.at || 0) < 30 * 24 * 3600 * 1000;
+    }
     return !!(r.decidedAt && Date.now() - r.decidedAt < 3000);
   }
   function purgeDecidedRequests() {
-    var reqs = getRequests();
-    var keep = reqs.filter(reqVisible);
-    if (keep.length !== reqs.length) { saveRequests(keep); return true; }
+    var raw = lsGet(LS_REQUESTS, null);
+    if (!Array.isArray(raw)) raw = [];
+    var done = getDoneReqMap();
+    var keep = raw.filter(function (r) { return reqKeepForStorage(r, done); });
+    if (keep.length !== raw.length) { saveRequests(keep); return true; }
     return false;
   }
   function scheduleRequestCleanup() {
@@ -4382,6 +4427,7 @@
     if (!wrap) return;
     var session = getSession();
     if (!session) return;
+    try { purgeDecidedRequests(); } catch (e) {}
     var list = getRequests().filter(function (r) { return r.byUser === session.user && reqVisible(r); });
     if (!list.length) {
       wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "You have no requests." : "آپ کی کوئی درخواست موجود نہیں۔") + '</div>';
@@ -4460,6 +4506,7 @@
   function renderPending() {
     var wrap = $("pendingList");
     if (!wrap) return;
+    try { purgeDecidedRequests(); } catch (e) {}
     var list = getRequests().filter(reqVisible);
     if (!list.length) {
       wrap.innerHTML = '<div class="req-empty">' + (isEN() ? "No requests found." : "کوئی درخواست موجود نہیں۔") + '</div>';
@@ -4566,6 +4613,7 @@
 
     req.status = "approved";
     req.decidedAt = Date.now();
+    markReqDone(req.id); /* فیصلہ شدہ — دوبارہ کبھی پینڈنگ بن کر نہ آئے */
     saveRequests(reqs);
     lsSet("ues_approved_total", (Number(lsGet("ues_approved_total", 0)) || 0) + 1);
     createBackup("منظور شدہ تبدیلی: " + (req.type === "hours" ? "دکان کے اوقات" :
@@ -4599,6 +4647,7 @@
     if (!req || req.status !== "pending") return;
     req.status = "rejected";
     req.decidedAt = Date.now();
+    markReqDone(req.id); /* فیصلہ شدہ — دوبارہ کبھی پینڈنگ بن کر نہ آئے */
     saveRequests(reqs);
     renderPending();
     toast("❌ درخواست مسترد کر دی گئی۔");
@@ -5237,10 +5286,18 @@
     on($("filterBar"), "click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
-      /* ایڈٹ موڈ: چپ پر کلک = نام ایڈٹ (کیرٹ لگے) — فلٹر نہیں بدلتا، ٹیب کا
-         رنگ نہیں بدلتا اور "اس زمرے میں کوئی مصنوعات نہیں" نہیں آتا */
-      if (editModeOn) return;
-      activeCat = chip.getAttribute("data-cat");
+      var cat = chip.getAttribute("data-cat");
+      /* ایڈٹ موڈ: غیر منتخب ٹیب پر کلک = وہی ٹیب منتخب (اس سیکشن کا فلٹر بدلے)؛
+         منتخب ٹیب پر کلک = نام ایڈٹ (کیرٹ) — نمایاں اور رعایت الگ الگ آزاد ہیں */
+      if (editModeOn) {
+        if (cat === activeCat) return; /* منتخب ٹیب: نام ایڈٹ ہو سکتا ہے */
+        activeCat = cat;
+        if (document.activeElement === chip) { try { chip.blur(); } catch (errBlur) {} }
+        syncChips();
+        renderProducts();
+        return;
+      }
+      activeCat = cat;
       syncChips();
       renderProducts();
     });
@@ -5249,8 +5306,16 @@
     on($("dealFilterBar"), "click", function (e) {
       var chip = e.target.closest(".chip");
       if (!chip) return;
-      if (editModeOn) return; /* ایڈٹ موڈ میں بھی فلٹر نہ بدلے (نام ایڈٹ کا وقت) */
-      dealCat = chip.getAttribute("data-cat");
+      var cat = chip.getAttribute("data-cat");
+      if (editModeOn) {
+        if (cat === dealCat) return; /* منتخب ٹیب: نام ایڈٹ ہو سکتا ہے */
+        dealCat = cat;
+        if (document.activeElement === chip) { try { chip.blur(); } catch (errBlur) {} }
+        syncChips();
+        renderDeals();
+        return;
+      }
+      dealCat = cat;
       syncChips();
       renderDeals();
     });
@@ -6904,12 +6969,10 @@
     var before = 0;
     try {
       /* 1) فیصلہ شدہ / پرانی درخواستیں حذف (decided 3 سیکنڈ بعد، پرانی pending بھی) */
-      var reqs = getRequests();
-      var keepReq = reqs.filter(function (r) {
-        if (!r) return false;
-        if (r.status === "pending") return Date.now() - (r.at || 0) < 30 * 24 * 3600 * 1000;
-        return reqVisible(r);
-      });
+      var reqs = lsGet(LS_REQUESTS, null);
+      if (!Array.isArray(reqs)) reqs = [];
+      var rdone = getDoneReqMap();
+      var keepReq = reqs.filter(function (r) { return reqKeepForStorage(r, rdone); });
       if (keepReq.length !== reqs.length) lsSet(LS_REQUESTS, keepReq, true);
 
       /* 2) پرانی ٹریفک (90 دن سے زیادہ) خودکار حذف */

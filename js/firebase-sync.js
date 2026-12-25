@@ -22,6 +22,8 @@ const UES_KEYS = [
   "ues_catbars_v1",
   /* پینڈنگ درخواستیں (CEO/Manager → ڈویلپر منظوری) بھی کلاؤڈ سے sync ہوں */
   "ues_requests_v1",
+  /* فیصلہ شدہ درخواستوں کی شناخت — تاکہ پرانا ڈیوائس انہیں دوبارہ پینڈنگ بنا کر نہ لائے */
+  "ues_requests_done_v1",
   /* کل منظور شدہ درخواستوں کا شمار — فیصلے کے بعد درخواستیں حذف ہوتی ہیں */
   "ues_approved_total",
   /* فیصلے کی اطلاعات (منظور/مسترد) — دوسرے ڈیوائس پر لاگ ان پر نظر آئیں */
@@ -1547,6 +1549,24 @@ async function initSync() {
     const STORE_DOC = doc(db, "store_data", "main_store");
 
     const origSetItem = localStorage.setItem.bind(localStorage);
+    const DONE_KEY = "ues_requests_done_v1";
+    function parseDoneArr(str) {
+      try {
+        const a = JSON.parse(str || "[]");
+        return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
+      } catch (e) { return []; }
+    }
+    /* فیصلہ شدہ درخواستوں کی شناخت ہر ڈیوائس پر جمع (union) رہے — کوئی پرانا ڈیوائس اسے کم نہ کرے */
+    let knownDone = parseDoneArr(localStorage.getItem(DONE_KEY));
+    function mergeKnownDone(cloudStr) {
+      const cloud = parseDoneArr(cloudStr);
+      const merged = knownDone.slice();
+      cloud.forEach(function (id) { if (merged.indexOf(id) === -1) merged.push(id); });
+      if (merged.length > 300) merged.splice(0, merged.length - 300);
+      knownDone = merged;
+      try { origSetItem(DONE_KEY, JSON.stringify(merged)); } catch (e) {}
+      return merged;
+    }
     let lastPushedAt = 0; /* اپنے آخری push کا وقت — تاکہ اپنا ہی data واپس آنے پر دوبارہ لگے نہ */
     let lastPushedPayload = ""; /* اپنا بھیجا ہوا payload — echo پہچاننے کے لیے */
     let pushTimer = null;
@@ -1576,6 +1596,19 @@ async function initSync() {
         const v = localStorage.getItem(k);
         if (v) payload[k] = v;
       });
+      /* فیصلہ شدہ درخواستوں کی فہرست ہمیشہ جمع (union) کے ساتھ بھیجیں */
+      try {
+        const localDone = parseDoneArr(localStorage.getItem(DONE_KEY));
+        const merged = knownDone.slice();
+        localDone.forEach(function (id) { if (merged.indexOf(id) === -1) merged.push(id); });
+        if (merged.length > 300) merged.splice(0, merged.length - 300);
+        knownDone = merged;
+        const doneStr = JSON.stringify(merged);
+        if (payload[DONE_KEY] !== doneStr) {
+          payload[DONE_KEY] = doneStr;
+          try { origSetItem(DONE_KEY, doneStr); } catch (eDone) {}
+        }
+      } catch (eMerge) {}
       let json = "";
       try { json = JSON.stringify(payload); } catch (e) { return; }
       /* Firestore document limit ~1MB — بہت بڑا payload (بڑی base64 تصاویر) نہ بھیجیں
@@ -1604,6 +1637,10 @@ async function initSync() {
     const snap = await getDoc(STORE_DOC);
     if (snap.exists() && snap.data().payload) {
       const cloudData = snap.data().payload;
+      if (cloudData[DONE_KEY] !== undefined) {
+        mergeKnownDone(cloudData[DONE_KEY]);
+        cloudData[DONE_KEY] = JSON.stringify(knownDone);
+      }
       const changedKeys = [];
       UES_KEYS.forEach(k => {
         if (cloudData[k] && localStorage.getItem(k) !== cloudData[k]) {
@@ -1657,11 +1694,16 @@ async function initSync() {
           if (!snap.exists()) return;
           const d = snap.data();
           if (!d || !d.payload) return;
-          /* اپنا ہی push واپس آیا ہو تو نظر انداز (تیزی سے ایک کے بعد دوسرا push بھی) */
-          if (lastPushedAt && (Date.now() - lastPushedAt < 8000)) return;
+          /* اپنا ہی push واپس آیا ہو تو نظر انداز — لیکن دوسرے ڈیوائس کی تبدیلی
+             (خاص طور پر درخواست کا فیصلہ) 8 سیکنڈ کی شرط سے ضائع نہ ہو */
           try {
             if (lastPushedPayload && JSON.stringify(d.payload) === lastPushedPayload) return;
           } catch (e) {}
+          /* فیصلہ شدہ درخواستوں کی شناخت کا union */
+          if (d.payload[DONE_KEY] !== undefined) {
+            mergeKnownDone(d.payload[DONE_KEY]);
+            d.payload[DONE_KEY] = JSON.stringify(knownDone);
+          }
           const changed = UES_KEYS.filter(function (k) {
             if (!(d.payload[k] && localStorage.getItem(k) !== d.payload[k])) return false;
             var localVal = localStorage.getItem(k) || "";
