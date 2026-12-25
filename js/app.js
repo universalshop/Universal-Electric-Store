@@ -5295,6 +5295,8 @@
         if (document.activeElement === chip) { try { chip.blur(); } catch (errBlur) {} }
         syncChips();
         renderProducts();
+        /* انگلش موڈ: نئی رینڈر ہونے والی پروڈکٹ کارڈز فوراً انگلش میں (Urdu flash نہ ہو) */
+        if (isEN() && window.UES_applyLanguage) { try { window.UES_applyLanguage(); } catch (eL) {} }
         return;
       }
       activeCat = cat;
@@ -5313,6 +5315,7 @@
         if (document.activeElement === chip) { try { chip.blur(); } catch (errBlur) {} }
         syncChips();
         renderDeals();
+        if (isEN() && window.UES_applyLanguage) { try { window.UES_applyLanguage(); } catch (eL) {} }
         return;
       }
       dealCat = cat;
@@ -6219,6 +6222,19 @@
           }
         }
         if (!label) label = cat === "all" ? "سب" : (CAT_NAMES[cat] || cat);
+        /* انگلش موڈ میں ایڈٹ موڈ کے دوران بھی چپ کا نام انگلش میں دکھے:
+           contenteditable ہونے کی وجہ سے applyLanguage کا واکر انہیں ترجمہ نہیں کرتا،
+           اس لیے +/− یا دوبارہ رینڈر پر اردو رہ جاتے تھے۔ اصل ڈیٹا (اردو) محفوظ رہتا ہے۔ */
+        if (isEN()) {
+          if (cat === "all") label = "All";
+          else if (window.UES_trEn) {
+            var trLabel = "";
+            try { trLabel = window.UES_trEn(label); } catch (eTr) {}
+            label = trLabel || CAT_EN[cat] || label;
+          } else {
+            label = CAT_EN[cat] || label;
+          }
+        }
         return '<button class="chip' + (cat === cur ? " active" : "") + '" data-cat="' + esc(cat) +
           '" type="button" data-ed="' + ed + '">' + esc(label) + "</button>";
       }).join("");
