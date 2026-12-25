@@ -4,7 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <script>document.documentElement.classList.add("js");</script>
-  <title>یونیورسل الیکٹرک سٹور</title>
+  <!-- زبان لاگو ہونے تک صفحہ چھپا رہے — شروع میں اردو کی جھلک نہ آئے (4 سیکنڈ فال بیک) -->
+  <style>
+    html.ues-lang-wait body { visibility: hidden !important; }
+  </style>
+  <script>
+    document.documentElement.classList.add("ues-lang-wait");
+    setTimeout(function () { document.documentElement.classList.remove("ues-lang-wait"); }, 4000);
+  </script>
+  <title>Universal Electric Store</title>
   <meta name="description" content="یونیورسل الیکٹرک سٹور - تمام الیکٹرک سامان ہول سیل اور پرچون۔ چوک شہداء نزد پولیس سٹیشن مین بازار قلعہ دیدار سنگھ">
   <link rel="icon" type="image/jpeg" href="assets/logo.jpeg">
   <link rel="apple-touch-icon" href="assets/logo.jpeg">

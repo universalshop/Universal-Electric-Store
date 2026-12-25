@@ -1422,6 +1422,8 @@ function fixRsOrder(s) {
 }
 
 function applyLanguage(lang) {
+  /* زبان لاگو ہوتے ہی صفحہ دکھائیں (شروع میں اردو کی جھلک نہ آئے) */
+  try { document.documentElement.classList.remove("ues-lang-wait"); } catch (eWait) {}
   document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
   document.documentElement.lang = lang;
   /* ٹیبل ٹیٹل بھی زبان کے مطابق */

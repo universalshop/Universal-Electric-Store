@@ -4846,6 +4846,34 @@
   }
 
   /* ========================= اونر سیٹنگز پینل ========================= */
+  /* ---------- انگلش موڈ میں سیٹنگز فارم کی محفوظ اردو تحریریں بھی انگلیش میں دکھائیں ---------- */
+  function showSettingsFormEnglish() {
+    if (!isEN() || !window.UES_trEn) return;
+    document.querySelectorAll("#settingsForm input, #settingsForm textarea").forEach(function (el) {
+      /* صرف تحریری خانے — نمبر/رنگ/فائل/چیک باکس نہیں */
+      if (el.tagName === "INPUT" && el.type !== "text") return;
+      el._uesOrigVal = undefined;
+      el._uesDispEn = undefined;
+      var v = el.value || "";
+      if (!/[\u0600-\u06FF]/.test(v)) return;
+      var tr = "";
+      try { tr = window.UES_trEn(v); } catch (e) { tr = v; }
+      if (tr && tr !== v) {
+        el._uesOrigVal = v;
+        el._uesDispEn = tr;
+        el.value = tr;
+      }
+    });
+  }
+
+  /* سیو کے وقت ویلیو: اگر انگلیش ڈسپلے والی قیمت نہیں بدلی تو محفوظ اصل ڈیٹا ہی سیو ہو */
+  function formValue(id) {
+    var el = $(id);
+    if (!el) return "";
+    if (el._uesDispEn !== undefined && el.value === el._uesDispEn && el._uesOrigVal !== undefined) return el._uesOrigVal;
+    return el.value;
+  }
+
   function fillSettingsForm() {
     var s = getSettings();
     $("setStoreName").value = s.storeName;
@@ -4921,6 +4949,7 @@
     resetElecForm();
     resetDealerForm();
     updateSpDiscount();
+    showSettingsFormEnglish();
   }
 
   function openSettings() {
@@ -4968,34 +4997,34 @@
       if ($("dlrTitle") && $("dlrTitle").value.trim()) dealersSave();
     } catch (eFlush) { /* فارم خالی ہو تو کچھ نہیں */ }
     var s = getSettings();
-    s.storeName = $("setStoreName").value.trim() || s.storeName;
-    s.heroTitle = $("setHeroTitle").value.trim();
-    s.heroHighlight = $("setHeroHighlight").value.trim();
-    s.heroSub = $("setHeroSub").value.trim();
-    s.commission = $("setCommission").value.trim();
-    s.chinaNote = $("setChina").value.trim();
-    s.wholesale = $("setWholesale").value.trim();
-    s.address = $("setAddress").value.trim();
+    s.storeName = formValue("setStoreName").trim() || s.storeName;
+    s.heroTitle = formValue("setHeroTitle").trim();
+    s.heroHighlight = formValue("setHeroHighlight").trim();
+    s.heroSub = formValue("setHeroSub").trim();
+    s.commission = formValue("setCommission").trim();
+    s.chinaNote = formValue("setChina").trim();
+    s.wholesale = formValue("setWholesale").trim();
+    s.address = formValue("setAddress").trim();
     if ($("setPassOwner")) s.passwords.owner = $("setPassOwner").value || s.passwords.owner;
     s.passwords.ceo = $("setPassCeo").value || s.passwords.ceo;
     s.passwords.manager = $("setPassMgr").value || s.passwords.manager;
-    s.ceoName = $("setCeoName").value.trim();
-    s.ceoNumber = $("setCeoNumber").value.trim();
-    s.ceoWa = $("setCeoWa").value.trim();
-    s.mgrName = $("setMgrName").value.trim();
-    s.mgrNumber = $("setMgrNumber").value.trim();
-    s.mgrWa = $("setMgrWa").value.trim();
+    s.ceoName = formValue("setCeoName").trim();
+    s.ceoNumber = formValue("setCeoNumber").trim();
+    s.ceoWa = formValue("setCeoWa").trim();
+    s.mgrName = formValue("setMgrName").trim();
+    s.mgrNumber = formValue("setMgrNumber").trim();
+    s.mgrWa = formValue("setMgrWa").trim();
     s.colors.navy = $("setColorNavy").value;
     s.colors.blue = $("setColorBlue").value;
     s.colors.amber = $("setColorAmber").value;
     s.colors.bg = $("setColorBg").value;
-    s.jazzTitle = $("setJazzTitle").value.trim();
-    s.jazzNumber = $("setJazzNumber").value.trim();
-    s.hoursOpen = $("setHoursOpen").value.trim() || s.hoursOpen;
-    s.hoursClose = $("setHoursClose").value.trim() || s.hoursClose;
+    s.jazzTitle = formValue("setJazzTitle").trim();
+    s.jazzNumber = formValue("setJazzNumber").trim();
+    s.hoursOpen = formValue("setHoursOpen").trim() || s.hoursOpen;
+    s.hoursClose = formValue("setHoursClose").trim() || s.hoursClose;
     s.closed = $("setClosed").checked;
-    s.closedNotice = $("setClosedNotice").value.trim();
-    s.heroNotice = $("setHeroNotice") ? $("setHeroNotice").value.trim() : (s.heroNotice || "");
+    s.closedNotice = formValue("setClosedNotice").trim();
+    s.heroNotice = $("setHeroNotice") ? formValue("setHeroNotice").trim() : (s.heroNotice || "");
     s.festivals = festivals.slice();
     s.hiddenSections = [];
     document.querySelectorAll(".sec-toggle").forEach(function (cb) {
