@@ -1,4 +1,4 @@
-﻿/* =========================================================
+/* =========================================================
    یونیورسل الیکٹرک سٹور — Universal Electric Store
    Complete JavaScript (HTML + CSS + JS only, no frameworks)
    ========================================================= */
@@ -71,11 +71,12 @@
       fontURL: "",
       fontFile: "",
       fontFileName: "",
-      /* ہنگامی نوٹس (ویبسائٹ کھلنے سے پہلے) - تصویر یا ویڈیو */
+      /* ہنگامی نوٹس (ویبسائٹ کھلنے سے پہلے) - تصاویر/ویڈیوز کی فہرست */
       emergencyEnabled: false,
       emergencyType: "image",
       emergencyImage: "",
-      emergencyVideo: ""
+      emergencyVideo: "",
+      emergencyItems: []
     };
   }
 
@@ -296,21 +297,70 @@
     box.hidden = false;
   }
 
-  /* ========================= Emergency Notice (image/video before website opens) ========================= */
-  var emergencyPendingImage = null;
-  /* ہنگامی تصویر/ویڈیو ایک بار دیکھ/بند کرنے کے بعد دوبارہ نہ کھلے (اسی وزٹر کے لیے)۔
-     نئی ہنگامی تصویر/ویڈیو یا دوبارہ Save کرنے پر شناخت بدل جاتی ہے تو دوبارہ دکھے گی۔ */
+  /* ========================= Emergency Notice (images/videos before website opens) ========================= */
   var LS_EMG_SEEN = "ues_emg_seen_v1";
+  var EMG_MAX_ITEMS = 8; /* زیادہ سے زیادہ ہنگامی تصاویر/ویڈیوز */
+  var EMG_DATA_LIMIT = 1800000; /* ایک سے زیادہ آئٹمز میں ایمبیڈ فائلوں کی مجموعی حد (localStorage محفوظ رہے) */
+  /* ہنگامی تصاویر/ویڈیوز ایک بار دیکھ/بند کرنے کے بعد دوبارہ نہ کھلیں (اسی وزٹر کے لیے)۔
+     نئی فہرست یا دوبارہ Save کرنے پر شناخت بدل جاتی ہے تو دوبارہ دکھیں گی۔ */
   var emergencySeenMem = "";
   try { emergencySeenMem = localStorage.getItem(LS_EMG_SEEN) || ""; } catch (eEmgSeen) {}
   var emergencyShownSig = ""; /* اسی صفحے پر اس وقت کھلی ہوئی ہنگامی نوٹس کی شناخت */
-  function emergencySignature(s) {
+  /* Save دبانے کے بعد اس ٹیب میں ہنگامی نوٹس دوبارہ نہ کھلے — صارف کی درخواست:
+     "Save پر کلک کیا جائے تو صفحہ ہنگامی تصویر سے شروع نہ ہو"۔ نئے ٹیب/وزٹ پر
+     ہنگامی نوٹس ویسے ہی لائیو رہے گی (صرف اسی ٹیب کے لیے روک، جہاں Save ہوا) */
+  var emergencyHoldOff = false;
+  try { emergencyHoldOff = sessionStorage.getItem("ues_emg_hold") === "1"; } catch (eEmgHold) {}
+  var emergencyDraft = null; /* پینل میں زیرِ ترمیم فہرست */
+  var emergencyActiveItems = []; /* اوورلے میں اس وقت دکھائی دے رہی فہرست */
+  var emergencyIdx = 0;
+  var emergencySlideTimer = null;
+
+  function emergencyCloneItems(list) {
+    var out = [];
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (it) {
+      if (!it || typeof it !== "object") return;
+      var t = it.type === "video" ? "video" : (it.type === "image" ? "image" : "");
+      var src = typeof it.src === "string" ? it.src.trim() : "";
+      if (t && src) out.push({ type: t, src: src });
+    });
+    return out;
+  }
+  /* نئی فہرست (emergencyItems) — پرانے واحد تصویر/ویڈیو ڈیٹا کے ساتھ بھی مکمل مطابقت */
+  function emergencyItemsFromSettings(s) {
     if (!s) s = getSettings();
+    var arr = emergencyCloneItems(s.emergencyItems);
+    if (arr.length) return arr;
     var type = s.emergencyType === "video" ? "video" : "image";
     var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
-    if (!src) return "";
-    var midAt = Math.max(0, Math.floor(src.length / 2) - 16);
-    return [type, src.length, src.slice(0, 48), src.slice(midAt, midAt + 32), src.slice(-48), String(s.emergencyAt || "")].join("|");
+    return src ? [{ type: type, src: String(src) }] : [];
+  }
+  function emergencyDraftItems() {
+    if (!Array.isArray(emergencyDraft)) emergencyDraft = emergencyItemsFromSettings(getSettings());
+    return emergencyDraft;
+  }
+  function emergencyDataChars(list) {
+    var n = 0;
+    (list || []).forEach(function (it) { if (/^data:/i.test(it.src || "")) n += it.src.length; });
+    return n;
+  }
+  function emergencySignature(s) {
+    if (!s) s = getSettings();
+    var items = emergencyItemsFromSettings(s);
+    if (!items.length) return "";
+    var at = String(s.emergencyAt || "");
+    /* ایک آئٹم کی شناخت پرانے فارمیٹ جیسی — پرانے وزٹرز کو یہی نوٹس دوبارہ نہ کھلے */
+    if (items.length === 1) {
+      var src = items[0].src;
+      var midAt = Math.max(0, Math.floor(src.length / 2) - 16);
+      return [items[0].type, src.length, src.slice(0, 48), src.slice(midAt, midAt + 32), src.slice(-48), at].join("|");
+    }
+    return ["multi", items.length, at].concat(items.map(function (it) {
+      var v = it.src;
+      var mid = Math.max(0, Math.floor(v.length / 2) - 8);
+      return it.type + "," + v.length + "," + v.slice(0, 24) + "," + v.slice(mid, mid + 16) + "," + v.slice(-24);
+    })).join("|");
   }
   function emergencySeenKey() {
     try {
@@ -324,16 +374,64 @@
     emergencySeenMem = sig;
     try { localStorage.setItem(LS_EMG_SEEN, sig); } catch (eEmgSeen3) {}
   }
-  /* Save دبانے کے بعد اس ٹیب میں ہنگامی نوٹس دوبارہ نہ کھلے — صارف کی درخواست:
-     "Save پر کلک کیا جائے تو صفحہ ہنگامی تصویر سے شروع نہ ہو"۔ نئے ٹیب/ویزٹ پر
-     ہنگامی نوٹس ویسے ہی لائیو رہے گی (صرف اسی ٹیب کے لیے روک، جہاں Save ہوا) */
-  var emergencyHoldOff = false;
-  try { emergencyHoldOff = sessionStorage.getItem("ues_emg_hold") === "1"; } catch (eEmgHold) {}
-  var emergencyPendingVideo = null;
-
+  function clearEmergencySlideTimer() {
+    if (emergencySlideTimer) {
+      clearTimeout(emergencySlideTimer);
+      emergencySlideTimer = null;
+    }
+  }
   function emergencyTypeValue() {
     var el = $("emergencyType");
     return (el && el.value === "video") ? "video" : "image";
+  }
+  function emergencyGo(delta) {
+    if (emergencyActiveItems.length <= 1) return;
+    emergencyIdx = (emergencyIdx + delta + emergencyActiveItems.length) % emergencyActiveItems.length;
+    renderEmergencySlide();
+  }
+  /* اوورلے میں موجودہ آئٹم (تصویر/ویڈیو) دکھائیں — ایک سے زیادہ ہوں تو اگلا/پچھلا بٹن اور شمار */
+  function renderEmergencySlide() {
+    clearEmergencySlideTimer();
+    var img = $("emergencyImg");
+    var vid = $("emergencyVideo");
+    var list = emergencyActiveItems;
+    var item = list[emergencyIdx];
+    var multi = list.length > 1;
+    var prev = $("emergencyPrev");
+    var next = $("emergencyNext");
+    var counter = $("emergencyCounter");
+    if (prev) prev.hidden = !multi;
+    if (next) next.hidden = !multi;
+    if (counter) {
+      counter.hidden = !multi;
+      counter.textContent = multi ? ((emergencyIdx + 1) + " / " + list.length) : "";
+    }
+    if (!item) return;
+    if (item.type === "video") {
+      if (img) { img.hidden = true; img.removeAttribute("src"); }
+      if (vid) {
+        vid.hidden = false;
+        if ((vid.getAttribute("src") || "") !== item.src) vid.src = item.src;
+        try { vid.load(); } catch (eEmgVid) {}
+      }
+    } else {
+      if (vid) {
+        try { vid.pause(); } catch (eEmgPause) {}
+        vid.hidden = true;
+        vid.removeAttribute("src");
+        try { vid.load(); } catch (eEmgVid2) {}
+      }
+      if (img) { img.hidden = false; img.src = item.src; }
+    }
+    /* تصویر والے سلائیڈ خود بخود اگلے پر (6 سیکنڈ بعد) — ویڈیو ختم ہونے پر اگلا */
+    if (multi && item.type === "image") {
+      emergencySlideTimer = setTimeout(function () {
+        emergencySlideTimer = null;
+        var ov = $("emergencyOverlay");
+        if (!ov || ov.hidden) return;
+        emergencyGo(1);
+      }, 6000);
+    }
   }
 
   function applyEmergencyNotice() {
@@ -342,24 +440,31 @@
     var img = $("emergencyImg");
     var vid = $("emergencyVideo");
     if (!overlay) return;
-    var type = s.emergencyType === "video" ? "video" : "image";
-    var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
+    var items = emergencyItemsFromSettings(s);
     var emgSig = emergencySignature(s);
-    /* ایک بار بند کرنے کے بعد اگلی بار اسی تصویر/ویڈیو کا اوورلے نہ کھلے۔
+    /* ایک بار بند کرنے کے بعد اگلی بار اسی فہرست کا اوورلے نہ کھلے۔
        "دیکھ لیا گیا" صرف اس وقت محفوظ ہوتا ہے جب صارف اسے ✕ سے بند کرے —
-       اس سے صفحہ خودبخود ری لوڈ ہونے پر تصویر غائب نہیں ہوتی۔ */
+       اس سے صفحہ خودبخود ری لوڈ ہونے پر تصاویر/ویڈیوز غائب نہیں ہوتیں۔ */
     var emgSeen = emergencySeenKey();
     /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے
        اور Save کے بعد اوورلی فوری واپس نہ آئے (صارف کی درخواست) */
-    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff && emgSeen !== emgSig;
+    var on = !!(s.emergencyEnabled && items.length) && !editModeOn && !emergencyHoldOff && emgSeen !== emgSig;
 
     if (!on) {
       emergencyShownSig = "";
+      emergencyActiveItems = [];
+      emergencyIdx = 0;
+      clearEmergencySlideTimer();
       if (img) { img.hidden = true; img.removeAttribute("src"); }
-      if (vid) { vid.pause(); vid.hidden = true; vid.removeAttribute("src"); vid.load(); }
+      if (vid) { try { vid.pause(); } catch (eEmgP) {} vid.hidden = true; vid.removeAttribute("src"); try { vid.load(); } catch (eEmgL) {} }
+      var p0 = $("emergencyPrev"), n0 = $("emergencyNext"), c0 = $("emergencyCounter");
+      if (p0) p0.hidden = true;
+      if (n0) n0.hidden = true;
+      if (c0) c0.hidden = true;
       overlay.hidden = true;
       if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
         document.body.style.overflow = "";
+        document.documentElement.style.overflow = "";
       }
       return;
     }
@@ -372,62 +477,140 @@
     }
 
     emergencyShownSig = emgSig;
+    emergencyActiveItems = items;
+    emergencyIdx = 0;
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
-    if (type === "video") {
-      if (img) { img.hidden = true; img.removeAttribute("src"); }
-      if (vid) { vid.hidden = false; vid.src = src; vid.load(); }
-    } else {
-      if (vid) { vid.pause(); vid.hidden = true; vid.removeAttribute("src"); vid.load(); }
-      if (img) { img.hidden = false; img.src = src; }
+    renderEmergencySlide();
+  }
+
+  function renderEmergencyDraft() {
+    var list = emergencyDraftItems();
+    var en = isEN();
+    var cnt = $("emergencyItemsCount");
+    if (cnt) cnt.textContent = list.length + " / " + EMG_MAX_ITEMS;
+    var prev = $("emergencyPreview");
+    if (!prev) return;
+    if (!list.length) {
+      prev.innerHTML = '<div class="hec-empty" data-ur="ابھی کوئی تصویر یا ویڈیو شامل نہیں" data-en="No image or video added yet">' +
+        (en ? "No image or video added yet" : "ابھی کوئی تصویر یا ویڈیو شامل نہیں") + '</div>';
+      return;
     }
+    prev.innerHTML = list.map(function (it, i) {
+      var tagUr = it.type === "video" ? "🎬 ویڈیو" : "🖼️ تصویر";
+      var tagEn = it.type === "video" ? "🎬 Video" : "🖼️ Image";
+      var media = it.type === "video"
+        ? '<video src="' + esc(it.src) + '" muted playsinline preload="metadata"></video>'
+        : '<img src="' + esc(it.src) + '" alt="">';
+      return '<div class="hec-item">' + media +
+        '<span class="hec-item-no">' + (i + 1) + '</span>' +
+        '<button type="button" class="hec-item-x" data-emgrm="' + i + '" aria-label="' + (en ? "Remove" : "ہٹائیں") + '">✕</button>' +
+        '<span class="hec-item-tag" data-ur="' + tagUr + '" data-en="' + tagEn + '">' + (en ? tagEn : tagUr) + '</span>' +
+        '</div>';
+    }).join("");
+  }
+
+  function addEmergencyDraftItem(type, src) {
+    var list = emergencyDraftItems();
+    src = String(src || "").trim();
+    if (!src) return false;
+    if (list.length >= EMG_MAX_ITEMS) {
+      toast(isEN() ? ("You can add up to " + EMG_MAX_ITEMS + " emergency items.") : ("زیادہ سے زیادہ " + EMG_MAX_ITEMS + " ہنگامی تصاویر/ویڈیوز شامل کی جا سکتی ہیں۔"));
+      return false;
+    }
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].type === type && list[i].src === src) {
+        toast(isEN() ? "This item is already added." : "یہ پہلے ہی شامل ہے۔");
+        return false;
+      }
+    }
+    if (/^data:/i.test(src) && list.length > 0 && emergencyDataChars(list) + src.length > EMG_DATA_LIMIT) {
+      toast(isEN() ? "Embedded files are too large — use a link (URL) for adding more items." : "فائلیں بہت بڑی ہیں — مزید آئٹمز کے لیے لنک (URL) استعمال کریں۔");
+      return false;
+    }
+    list.push({ type: type, src: src });
+    return true;
+  }
+
+  function emergencyCleanUrl(v, type) {
+    v = String(v || "").trim();
+    if (!v) return "";
+    if (/^data:/i.test(v)) return v.indexOf("data:" + type + "/") === 0 ? v : "";
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^\/\//.test(v)) return "https:" + v;
+    if (/^(\/|assets\/)/i.test(v)) return v;
+    if (/^[\w.-]+\.[a-z]{2,}(?:[\/?#]|$)/i.test(v)) return "https://" + v;
+    return "";
+  }
+
+  function emergencyRequireManager() {
+    var session = getSession();
+    if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
+      toast(isEN() ? "This is for management only!" : "یہ صرف مینجمنٹ کے لیے ہے!");
+      return false;
+    }
+    return true;
   }
 
   function syncEmergencyControl(fromSettings) {
     var s = getSettings();
-    if (fromSettings && $("emergencyType")) {
-      $("emergencyType").value = s.emergencyType === "video" ? "video" : "image";
+    if (fromSettings) {
+      emergencyDraft = emergencyItemsFromSettings(s);
+      if ($("emergencyType")) $("emergencyType").value = s.emergencyType === "video" ? "video" : "image";
+      if ($("emergencyEnabled")) $("emergencyEnabled").checked = !!s.emergencyEnabled;
+      if ($("emergencyImageUrl")) $("emergencyImageUrl").value = "";
+      if ($("emergencyVideoUrl")) $("emergencyVideoUrl").value = "";
     }
     var type = emergencyTypeValue();
-    if (fromSettings && $("emergencyEnabled")) $("emergencyEnabled").checked = !!s.emergencyEnabled;
-    if (fromSettings && $("emergencyVideoUrl")) {
-      $("emergencyVideoUrl").value = (s.emergencyVideo && !String(s.emergencyVideo).startsWith("data:")) ? s.emergencyVideo : "";
-    }
-
     var imgBlock = $("emergencyImageBlock");
     var vidBlock = $("emergencyVideoBlock");
     if (imgBlock) imgBlock.hidden = type !== "image";
     if (vidBlock) vidBlock.hidden = type !== "video";
 
-    var prev = $("emergencyPreview");
-    if (prev) {
-      if (type === "video") {
-        var vsrc = emergencyPendingVideo || (type === (s.emergencyType === "video" ? "video" : "image") ? (s.emergencyVideo || "") : "");
-        /* if user switched type manually, show pending or saved video */
-        if (!vsrc) vsrc = s.emergencyVideo || "";
-        prev.innerHTML = vsrc
-          ? '<video src="' + esc(vsrc) + '" controls playsinline preload="metadata" style="width:100%;max-height:160px;border-radius:10px;background:#000"></video>'
-          : '<div class="hec-empty" data-ur="کوئی ویڈیو منتخب نہیں" data-en="No video selected">کوئی ویڈیو منتخب نہیں</div>';
-      } else {
-        var isrc = emergencyPendingImage || s.emergencyImage || "";
-        prev.innerHTML = isrc ? '<img src="' + esc(isrc) + '" alt="emergency preview">' : '<div class="hec-empty" data-ur="کوئی تصویر منتخب نہیں" data-en="No image selected">کوئی تصویر منتخب نہیں</div>';
-      }
-    }
+    renderEmergencyDraft();
 
     if ($("emergencyNote")) {
-      var on = !!s.emergencyEnabled;
-      var noteUr = on
-        ? ("✅ ہنگامی " + (s.emergencyType === "video" ? "ویڈیو" : "تصویر") + " آن ہے — ویب سائٹ کھلتے ہی دکھے گی۔")
-        : "بند ہے — کچھ نہیں دکھے گا۔";
-      var noteEn = on
-        ? ("✅ Emergency " + (s.emergencyType === "video" ? "video" : "image") + " is ON — it shows as soon as the website opens.")
-        : "It is OFF — nothing will show.";
+      var list = emergencyDraftItems();
+      var cnt = list.length;
+      var on = $("emergencyEnabled") ? $("emergencyEnabled").checked : !!s.emergencyEnabled;
+      var en = isEN();
+      var noteUr, noteEn;
+      if (on && cnt > 0) {
+        noteUr = "✅ آن ہے — محفوظ کریں تو " + cnt + " آئٹم ویب سائٹ کھلتے ہی دکھیں گے (ایک وقت میں ایک)۔";
+        noteEn = "✅ ON — after saving, " + cnt + (cnt === 1 ? " item shows" : " items show") + " as soon as the website opens (one at a time).";
+      } else if (on) {
+        noteUr = "✅ آن ہے — پہلے کم از کم ایک تصویر یا ویڈیو شامل کریں۔";
+        noteEn = "✅ ON — first add at least one image or video.";
+      } else if (cnt > 0) {
+        noteUr = "آف ہے — محفوظ کرنے پر کچھ نہیں دکھے گا۔";
+        noteEn = "OFF — nothing will show after saving.";
+      } else {
+        noteUr = "بند ہے — کچھ نہیں دکھے گا۔";
+        noteEn = "It is OFF — nothing will show.";
+      }
       var ne = $("emergencyNote");
       ne.setAttribute("data-ur", noteUr);
       ne.setAttribute("data-en", noteEn);
-      ne.textContent = isEN() ? noteEn : noteUr;
+      ne.textContent = en ? noteEn : noteUr;
     }
+  }
+
+  function emergencyAddFromUrl(type) {
+    if (!emergencyRequireManager()) return;
+    var input = $(type === "video" ? "emergencyVideoUrl" : "emergencyImageUrl");
+    var val = emergencyCleanUrl(input ? input.value : "", type);
+    if (!val) {
+      toast(isEN() ? "Enter a valid link (https://...)." : "درست لنک درج کریں (https://...)۔");
+      return;
+    }
+    if (!addEmergencyDraftItem(type, val)) return;
+    if (input) input.value = "";
+    if ($("emergencyType")) $("emergencyType").value = type;
+    syncEmergencyControl();
+    toast(isEN()
+      ? (type === "video" ? "Video link added — now press Save (live)." : "Image link added — now press Save (live).")
+      : (type === "video" ? "ویڈیو لنک شامل ہو گیا — اب 'محفوظ کریں (لائیو)' دبائیں۔" : "تصویر لنک شامل ہو گیا — اب 'محفوظ کریں (لائیو)' دبائیں۔"));
   }
 
   function wireEmergencyControls() {
@@ -437,8 +620,15 @@
       /* بند کرنے پر بھی محفوظ رہے کہ یہ ہنگامی نوٹس دیکھ لیا گیا — دوبارہ نہ کھلے */
       markEmergencySeen(emergencySignature(getSettings()));
       emergencyShownSig = "";
+      emergencyActiveItems = [];
+      emergencyIdx = 0;
+      clearEmergencySlideTimer();
+      var ep = $("emergencyPrev"), enx = $("emergencyNext"), ec = $("emergencyCounter");
+      if (ep) ep.hidden = true;
+      if (enx) enx.hidden = true;
+      if (ec) ec.hidden = true;
       var vid = $("emergencyVideo");
-      if (vid) { vid.pause(); }
+      if (vid) { try { vid.pause(); } catch (eEmgPauseClose) {} }
       if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
         document.body.style.overflow = "";
         document.documentElement.style.overflow = "";
@@ -450,91 +640,129 @@
       }
     });
 
+    on($("emergencyPrev"), "click", function () { emergencyGo(-1); });
+    on($("emergencyNext"), "click", function () { emergencyGo(1); });
+    on($("emergencyVideo"), "ended", function () {
+      if (emergencyActiveItems.length > 1) emergencyGo(1);
+    });
+    on($("emergencyEnabled"), "change", function () { syncEmergencyControl(); });
+
     on($("emergencyType"), "change", function () {
-      emergencyPendingImage = null;
-      emergencyPendingVideo = null;
       syncEmergencyControl();
     });
 
     on($("emergencyPickBtn"), "click", function () {
-      var session = getSession();
-      if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
-        toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
-      }
+      if (!emergencyRequireManager()) return;
       if ($("emergencyFile")) $("emergencyFile").click();
     });
 
+    /* ایک ساتھ کئی تصویریں — ہر ایک چھوٹی (تقریباً 100k تک) کر کے فہرست میں شامل */
     on($("emergencyFile"), "change", function () {
-      var file = $("emergencyFile").files && $("emergencyFile").files[0];
-      if (!file) return;
-      resizeImage(file, function (dataUrl) {
-        if (!dataUrl) { toast("تصویر لوڈ نہیں ہو سکی!"); return; }
-        emergencyPendingImage = dataUrl;
-        emergencyPendingVideo = null;
-        if ($("emergencyType")) $("emergencyType").value = "image";
-        syncEmergencyControl();
-        toast("تصویر منتخب ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔");
-      });
+      var files = Array.prototype.slice.call(($("emergencyFile") && $("emergencyFile").files) || []);
+      if (!files.length) return;
+      var i = 0, added = 0, maxToasted = false;
+      function finishImages() {
+        if ($("emergencyFile")) $("emergencyFile").value = "";
+        if (added > 0) {
+          if ($("emergencyType")) $("emergencyType").value = "image";
+          syncEmergencyControl();
+          toast(isEN() ? (added + " image(s) added — now press Save (live).") : (added + " تصویر شامل ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔"));
+        }
+      }
+      (function nextImageFile() {
+        if (i >= files.length) { finishImages(); return; }
+        if (emergencyDraftItems().length >= EMG_MAX_ITEMS) {
+          if (!maxToasted) {
+            maxToasted = true;
+            toast(isEN() ? ("You can add up to " + EMG_MAX_ITEMS + " emergency items.") : ("زیادہ سے زیادہ " + EMG_MAX_ITEMS + " ہنگامی تصاویر/ویڈیوز شامل کی جا سکتی ہیں۔"));
+          }
+          finishImages();
+          return;
+        }
+        var file = files[i++];
+        resizeImage(file, function (dataUrl) {
+          if (!dataUrl) {
+            toast(isEN() ? "Image could not be loaded!" : "تصویر لوڈ نہیں ہو سکی!");
+            nextImageFile();
+            return;
+          }
+          if (addEmergencyDraftItem("image", dataUrl)) added++;
+          nextImageFile();
+        }, 1000, 100000);
+      })();
     });
 
     on($("emergencyPickVideoBtn"), "click", function () {
-      var session = getSession();
-      if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
-        toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
-      }
+      if (!emergencyRequireManager()) return;
       if ($("emergencyVideoFile")) $("emergencyVideoFile").click();
     });
 
     on($("emergencyVideoFile"), "change", function () {
-      var file = $("emergencyVideoFile").files && $("emergencyVideoFile").files[0];
+      var input = $("emergencyVideoFile");
+      var file = input && input.files && input.files[0];
       if (!file) return;
       /* بڑی ویڈیو localStorage/firestore میں محفوظ نہیں ہو سکتی — سائز حد */
       var maxBytes = 2.5 * 1024 * 1024;
       if (file.size > maxBytes) {
-        toast("ویڈیو فائل بڑی ہے (2.5MB سے زیادہ). براہ کرم ویڈیو لنک (URL) استعمال کریں۔");
-        $("emergencyVideoFile").value = "";
+        toast(isEN() ? "Video file is too big (over 2.5MB). Please use a video link (URL)." : "ویڈیو فائل بڑی ہے (2.5MB سے زیادہ)۔ براہ کرم ویڈیو لنک (URL) استعمال کریں۔");
+        input.value = "";
         return;
       }
       var reader = new FileReader();
       reader.onload = function (ev) {
-        emergencyPendingVideo = String(ev.target.result || "");
-        emergencyPendingImage = null;
+        var data = String(ev.target.result || "");
+        if (!addEmergencyDraftItem("video", data)) { input.value = ""; return; }
+        input.value = "";
         if ($("emergencyType")) $("emergencyType").value = "video";
         syncEmergencyControl();
-        toast("ویڈیو منتخب ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔");
+        toast(isEN() ? "Video added — now press Save (live)." : "ویڈیو شامل ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔");
       };
-      reader.onerror = function () { toast("ویڈیو لوڈ نہیں ہو سکی!"); };
+      reader.onerror = function () {
+        toast(isEN() ? "Video could not be loaded!" : "ویڈیو لوڈ نہیں ہو سکی!");
+        input.value = "";
+      };
       reader.readAsDataURL(file);
     });
 
+    on($("emergencyImageUrlAdd"), "click", function () { emergencyAddFromUrl("image"); });
+    on($("emergencyVideoUrlAdd"), "click", function () { emergencyAddFromUrl("video"); });
+    on($("emergencyImageUrl"), "keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); emergencyAddFromUrl("image"); }
+    });
+    on($("emergencyVideoUrl"), "keydown", function (e) {
+      if (e.key === "Enter") { e.preventDefault(); emergencyAddFromUrl("video"); }
+    });
+
+    on($("emergencyPreview"), "click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-emgrm]") : null;
+      if (!btn) return;
+      var idx = Number(btn.getAttribute("data-emgrm"));
+      var list = emergencyDraftItems();
+      if (isNaN(idx) || idx < 0 || idx >= list.length) return;
+      list.splice(idx, 1);
+      syncEmergencyControl();
+    });
+
     on($("emergencySaveBtn"), "click", function () {
-      var session = getSession();
-      if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
-        toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
-      }
+      if (!emergencyRequireManager()) return;
       var s = getSettings();
-      var type = emergencyTypeValue();
+      var items = emergencyDraftItems().map(function (it) { return { type: it.type, src: it.src }; });
       var enabled = $("emergencyEnabled") ? $("emergencyEnabled").checked : false;
-
-      if (type === "video") {
-        var urlVal = $("emergencyVideoUrl") ? $("emergencyVideoUrl").value.trim() : "";
-        var vsrc = emergencyPendingVideo || urlVal || s.emergencyVideo || "";
-        if (enabled && !vsrc) { toast("پہلے ویڈیو منتخب کریں یا ویڈیو لنک دیں!"); return; }
-        s.emergencyType = "video";
-        if (emergencyPendingVideo) s.emergencyVideo = emergencyPendingVideo;
-        else if (urlVal) s.emergencyVideo = urlVal;
-      } else {
-        var isrc = emergencyPendingImage || s.emergencyImage || "";
-        if (enabled && !isrc) { toast("پہلے تصویر منتخب کریں!"); return; }
-        s.emergencyType = "image";
-        if (emergencyPendingImage) s.emergencyImage = emergencyPendingImage;
+      if (enabled && !items.length) {
+        toast(isEN() ? "First add an image or video!" : "پہلے تصویر یا ویڈیو شامل کریں!");
+        return;
       }
 
+      s.emergencyItems = items;
       s.emergencyEnabled = enabled;
-      s.emergencyAt = Date.now(); /* نئی/دوبارہ آن کی گئی ہنگامی تصویر سب وزٹرز کو دوبارہ دکھے */
+      s.emergencyType = items[0] ? items[0].type : "image";
+      /* پرانے واحد فیلڈز خالی رکھیں تاکہ ڈیٹا دوہرا (اور بھاری) نہ ہو — فہرست ہی مستند ذریعہ ہے */
+      s.emergencyImage = "";
+      s.emergencyVideo = "";
+      s.emergencyAt = Date.now(); /* نئی/دوبارہ آن کی گئی فہرست سب وزٹرز کو دوبارہ دکھے */
       saveSettings(s);
-      emergencyPendingImage = null;
-      emergencyPendingVideo = null;
+      if ($("emergencyImageUrl")) $("emergencyImageUrl").value = "";
+      if ($("emergencyVideoUrl")) $("emergencyVideoUrl").value = "";
       if ($("emergencyFile")) $("emergencyFile").value = "";
       if ($("emergencyVideoFile")) $("emergencyVideoFile").value = "";
       syncEmergencyControl(true);
@@ -542,30 +770,35 @@
       emergencyHoldOff = false;
       try { sessionStorage.removeItem("ues_emg_hold"); } catch (eEmgHold) {}
       applyEmergencyNotice();
-      toast("✅ ہنگامی نوٹس محفوظ ہو گیا — فوری طور پر لائیو۔");
+      if (items.length) {
+        toast(isEN()
+          ? ("✅ Emergency notice saved (" + items.length + (items.length === 1 ? " item" : " items") + ") — live now.")
+          : ("✅ ہنگامی نوٹس محفوظ ہو گیا (" + items.length + " آئٹم) — فوری طور پر لائیو۔"));
+      } else {
+        toast(isEN() ? "Emergency notice is OFF." : "ہنگامی نوٹس بند کر دیا گیا۔");
+      }
     });
 
     on($("emergencyRemoveBtn"), "click", function () {
-      var session = getSession();
-      if (!session || (session.role !== "owner" && session.role !== "ceo" && session.role !== "manager")) {
-        toast("یہ صرف مینجمنٹ کے لیے ہے!"); return;
-      }
-      if (!confirm(isEN() ? "Remove the emergency image/video?" : "کیا ہنگامی تصویر/ویڈیو ہٹانی ہے؟")) return;
+      if (!emergencyRequireManager()) return;
+      if (!confirm(isEN() ? "Remove all emergency images/videos?" : "کیا تمام ہنگامی تصاویر/ویڈیوز ہٹانی ہیں؟")) return;
       var s = getSettings();
       s.emergencyEnabled = false;
+      s.emergencyItems = [];
       s.emergencyImage = "";
       s.emergencyVideo = "";
       s.emergencyType = "image";
-      emergencyPendingImage = null;
-      emergencyPendingVideo = null;
+      s.emergencyAt = Date.now();
+      emergencyDraft = [];
       saveSettings(s);
       if ($("emergencyFile")) $("emergencyFile").value = "";
       if ($("emergencyVideoFile")) $("emergencyVideoFile").value = "";
+      if ($("emergencyImageUrl")) $("emergencyImageUrl").value = "";
       if ($("emergencyVideoUrl")) $("emergencyVideoUrl").value = "";
       if ($("emergencyType")) $("emergencyType").value = "image";
       syncEmergencyControl(true);
       applyEmergencyNotice();
-      toast("ہنگامی نوٹس ہٹا دیا گیا۔");
+      toast(isEN() ? "Emergency notice removed." : "ہنگامی نوٹس ہٹا دیا گیا۔");
     });
   }
 
@@ -1633,6 +1866,11 @@
     updateHoursText();
     applyPolicyIcons();
     stripStrayEditable();
+    /* انگلش موڈ: محفوظ اردو متن لکھتے ہی اسی لمحے ترجمہ کریں — ورنہ بعد میں آنے والا
+       ترجمہ (120ms بعد) برانڈ ٹیگ وغیرہ کو ایک لمحے کے لیے اردو میں دکھا کر بلنک کرا دیتا ہے */
+    if (isEN() && window.UES_applyLanguage) {
+      try { window.UES_applyLanguage(); } catch (eLangTexts) {}
+    }
   }
 
   /* کارڈ کی تصویر/تفصیل/نام بدلنے پر — اس کارڈ یا اس کے اینسٹر پر محفوظ پرانا لائن-ایڈٹ
@@ -4028,7 +4266,7 @@
   }
 
   /* ========================= تصویر: فائل کو چھوٹا کر کے data URL ========================= */
-  function resizeImage(file, callback) {
+  function resizeImage(file, callback, maxDimOpt, maxCharsOpt) {
     if (!file) { callback(""); return; }
     if (file.size > 8 * 1024 * 1024) {
       toast(isEN() ? "Image must be under 8MB!" : "تصویر 8MB سے چھوٹی ہونی چاہیے!");
@@ -4041,7 +4279,8 @@
       var img = new Image();
       img.onerror = function () { callback(null); };
       img.onload = function () {
-        var maxDim = 1200;
+        var maxDim = maxDimOpt || 1200;
+        var maxChars = maxCharsOpt || 480000;
         var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
         var w = Math.round(img.width * scale);
         var h = Math.round(img.height * scale);
@@ -4063,11 +4302,11 @@
         try {
           /* کوئی بھی فارمیٹ → WebP، بصری کوالٹی یکساں، سائز خودکار کم */
           var data = enc(canvas, 0.92);
-          if (data && data.length > 480000) {
+          if (data && data.length > maxChars) {
             var d2 = enc(canvas, 0.84);
             if (d2 && d2.length < data.length) data = d2;
           }
-          if (data && data.length > 480000) {
+          if (data && data.length > maxChars) {
             var c2 = document.createElement("canvas");
             var sc2 = 1000 / Math.max(canvas.width, canvas.height);
             c2.width = Math.max(1, Math.round(canvas.width * Math.min(1, sc2)));
@@ -4076,6 +4315,25 @@
             x2.drawImage(canvas, 0, 0, c2.width, c2.height);
             var d3 = enc(c2, 0.82);
             if (d3 && d3.length < data.length) data = d3;
+          }
+          /* چھوٹی حد (مثلاً ہنگامی تصاویر) کے لیے مزید کم کریں تاکہ کئی تصاویر کلاؤڈ sync میں آ سکیں */
+          if (data && data.length > maxChars && maxCharsOpt) {
+            var best = data, q4 = 0.8, scl4 = 0.9;
+            for (var pass = 0; pass < 5; pass++) {
+              var c4 = document.createElement("canvas");
+              c4.width = Math.max(1, Math.round(w * scl4));
+              c4.height = Math.max(1, Math.round(h * scl4));
+              var x4 = c4.getContext("2d");
+              x4.fillStyle = "#ffffff";
+              x4.fillRect(0, 0, c4.width, c4.height);
+              x4.drawImage(img, 0, 0, c4.width, c4.height);
+              var d4 = enc(c4, q4);
+              if (d4 && d4.length < best.length) best = d4;
+              if (best.length <= maxChars) break;
+              scl4 *= 0.82;
+              q4 = Math.max(0.45, q4 - 0.08);
+            }
+            data = best;
           }
           callback(data || enc(canvas, 0.82));
         } catch (e) {
