@@ -298,6 +298,32 @@
 
   /* ========================= Emergency Notice (image/video before website opens) ========================= */
   var emergencyPendingImage = null;
+  /* ہنگامی تصویر/ویڈیو ایک بار دیکھ/بند کرنے کے بعد دوبارہ نہ کھلے (اسی وزٹر کے لیے)۔
+     نئی ہنگامی تصویر/ویڈیو یا دوبارہ Save کرنے پر شناخت بدل جاتی ہے تو دوبارہ دکھے گی۔ */
+  var LS_EMG_SEEN = "ues_emg_seen_v1";
+  var emergencySeenMem = "";
+  try { emergencySeenMem = localStorage.getItem(LS_EMG_SEEN) || ""; } catch (eEmgSeen) {}
+  var emergencyShownSig = ""; /* اسی صفحے پر اس وقت کھلی ہوئی ہنگامی نوٹس کی شناخت */
+  function emergencySignature(s) {
+    if (!s) s = getSettings();
+    var type = s.emergencyType === "video" ? "video" : "image";
+    var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
+    if (!src) return "";
+    var midAt = Math.max(0, Math.floor(src.length / 2) - 16);
+    return [type, src.length, src.slice(0, 48), src.slice(midAt, midAt + 32), src.slice(-48), String(s.emergencyAt || "")].join("|");
+  }
+  function emergencySeenKey() {
+    try {
+      var v = localStorage.getItem(LS_EMG_SEEN);
+      if (v) { emergencySeenMem = v; return v; }
+    } catch (eEmgSeen2) {}
+    return emergencySeenMem;
+  }
+  function markEmergencySeen(sig) {
+    if (!sig) return;
+    emergencySeenMem = sig;
+    try { localStorage.setItem(LS_EMG_SEEN, sig); } catch (eEmgSeen3) {}
+  }
   /* Save دبانے کے بعد اس ٹیب میں ہنگامی نوٹس دوبارہ نہ کھلے — صارف کی درخواست:
      "Save پر کلک کیا جائے تو صفحہ ہنگامی تصویر سے شروع نہ ہو"۔ نئے ٹیب/ویزٹ پر
      ہنگامی نوٹس ویسے ہی لائیو رہے گی (صرف اسی ٹیب کے لیے روک، جہاں Save ہوا) */
@@ -318,11 +344,16 @@
     if (!overlay) return;
     var type = s.emergencyType === "video" ? "video" : "image";
     var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
+    var emgSig = emergencySignature(s);
+    /* ایک بار دکھنے/بند ہونے کے بعد اگلی بار اسی تصویر/ویڈیو کا اوورلے نہ کھلے */
+    var emgSeen = emergencySeenKey();
+    var emgStillOpen = !!(overlay && !overlay.hidden && emergencyShownSig && emergencyShownSig === emgSig);
     /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے
        اور Save کے بعد اوورلی فوری واپس نہ آئے (صارف کی درخواست) */
-    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff;
+    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff && (emgStillOpen || emgSeen !== emgSig);
 
     if (!on) {
+      emergencyShownSig = "";
       if (img) { img.hidden = true; img.removeAttribute("src"); }
       if (vid) { vid.pause(); vid.hidden = true; vid.removeAttribute("src"); vid.load(); }
       overlay.hidden = true;
@@ -332,6 +363,8 @@
       return;
     }
 
+    emergencyShownSig = emgSig;
+    markEmergencySeen(emgSig); /* ایک بار دکھ گئی — دوبارہ لنک کھولنے پر نہیں کھلے گی */
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
@@ -394,6 +427,9 @@
     on($("emergencyClose"), "click", function () {
       var overlay = $("emergencyOverlay");
       if (overlay) overlay.hidden = true;
+      /* بند کرنے پر بھی محفوظ رہے کہ یہ ہنگامی نوٹس دیکھ لیا گیا — دوبارہ نہ کھلے */
+      markEmergencySeen(emergencySignature(getSettings()));
+      emergencyShownSig = "";
       var vid = $("emergencyVideo");
       if (vid) { vid.pause(); }
       if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
@@ -488,6 +524,7 @@
       }
 
       s.emergencyEnabled = enabled;
+      s.emergencyAt = Date.now(); /* نئی/دوبارہ آن کی گئی ہنگامی تصویر سب وزٹرز کو دوبارہ دکھے */
       saveSettings(s);
       emergencyPendingImage = null;
       emergencyPendingVideo = null;
@@ -570,7 +607,8 @@
     }
     var brandName = document.querySelector(".brand-name");
     if (brandName) brandName.textContent = s.storeName;
-    document.title = s.storeName;
+    /* ٹیب کا عنوان موجودہ زبان میں — ورنہ applySettings پر ٹیب میں اردو عنوان بلنک ہوتا تھا */
+    document.title = isEN() ? "Universal Electric Store" : s.storeName;
 
     /* نمبرز */
     var ceoNum = $("ceoNum");
