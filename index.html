@@ -26,10 +26,13 @@
   <!-- ===================== ہنگامی تصویر/ویڈیو (ویبسائٹ کھلنے سے پہلے) ===================== -->
   <div class="emergency-overlay" id="emergencyOverlay" hidden aria-modal="true" role="dialog">
     <button type="button" class="emergency-close" id="emergencyClose" aria-label="بند کریں">✕</button>
+    <button type="button" class="emergency-nav emergency-prev" id="emergencyPrev" aria-label="Previous" hidden>❮</button>
     <div class="emergency-frame">
       <img id="emergencyImg" src="" alt="اہم اطلاع" hidden>
       <video id="emergencyVideo" controls playsinline preload="metadata" hidden></video>
     </div>
+    <button type="button" class="emergency-nav emergency-next" id="emergencyNext" aria-label="Next" hidden>❯</button>
+    <div class="emergency-counter" id="emergencyCounter" hidden></div>
   </div>
 
   <!-- ===================== 1. نیویگیشن بار (Header) ===================== -->
@@ -130,10 +133,10 @@
             <div class="hn-body" id="heroNoticeBody"></div>
           </div>
 
-          <!-- ہنگامی تصویر/ویڈیو کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
+          <!-- ہنگامی تصاویر/ویڈیوز کنٹرول (صرف مینجمنٹ کو لاگ ان کے بعد) -->
           <div class="hero-emergency-ctrl" id="heroEmergencyCtrl" hidden>
-            <div class="hec-head" data-ur="🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)" data-en="🚨 Emergency Image / Video (shown before the website opens)">🚨 ہنگامی تصویر / ویڈیو (ویبسائٹ کھلنے سے پہلے)</div>
-            <p class="hec-sub" data-ur="آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔" data-en="When ON, every visitor sees this image or video before the website (one at a time).">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصویر یا ویڈیو دکھے گی (ایک وقت میں ایک)۔</p>
+            <div class="hec-head" data-ur="🚨 ہنگامی تصاویر / ویڈیوز (ویب سائٹ کھلنے سے پہلے)" data-en="🚨 Emergency Images / Videos (shown before the website opens)">🚨 ہنگامی تصاویر / ویڈیوز (ویب سائٹ کھلنے سے پہلے)</div>
+            <p class="hec-sub" data-ur="آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصاویر/ویڈیوز دکھیں گی (ایک وقت میں ایک، زیادہ سے زیادہ 8)۔" data-en="When ON, every visitor sees these images/videos before the website (one at a time, up to 8).">آن کریں تو ہر گاہک کو ویب سائٹ سے پہلے یہ تصاویر/ویڈیوز دکھیں گی (ایک وقت میں ایک، زیادہ سے زیادہ 8)۔</p>
             <div class="hec-row">
               <label class="hec-toggle">
                 <input type="checkbox" id="emergencyEnabled">
@@ -143,13 +146,21 @@
                 <option value="image">تصویر</option>
                 <option value="video">ویڈیو</option>
               </select>
+              <span class="hec-count" id="emergencyItemsCount">0 / 8</span>
             </div>
 
             <div class="hec-block" id="emergencyImageBlock">
               <div class="hec-row">
-                <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn" data-ur="🖼️ تصویر منتخب کریں" data-en="🖼️ Pick image">🖼️ تصویر منتخب کریں</button>
+                <button type="button" class="btn btn-small btn-outline" id="emergencyPickBtn" data-ur="🖼️ تصویریں منتخب کریں" data-en="🖼️ Pick images">🖼️ تصویریں منتخب کریں</button>
+                <span class="hec-hint" data-ur="ایک ساتھ کئی تصویریں بھی منتخب کر سکتے ہیں" data-en="You can pick several images at once">ایک ساتھ کئی تصویریں بھی منتخب کر سکتے ہیں</span>
               </div>
-              <input type="file" id="emergencyFile" accept="image/*" hidden>
+              <input type="file" id="emergencyFile" accept="image/*" multiple hidden>
+              <label class="hec-url-label" data-ur="تصویر کا لنک (URL)" data-en="Image link (URL)">تصویر کا لنک (URL)
+                <span class="hec-url-row">
+                  <input type="text" id="emergencyImageUrl" placeholder="https://... (تصویر لنک)">
+                  <button type="button" class="btn btn-small btn-outline" id="emergencyImageUrlAdd" data-ur="➕ شامل کریں" data-en="➕ Add">➕ شامل کریں</button>
+                </span>
+              </label>
             </div>
 
             <div class="hec-block" id="emergencyVideoBlock" hidden>
@@ -158,7 +169,10 @@
               </div>
               <input type="file" id="emergencyVideoFile" accept="video/*" hidden>
               <label class="hec-url-label" data-ur="ویڈیو لنک (URL)" data-en="Video link (URL)">ویڈیو لنک (URL)
-                <input type="text" id="emergencyVideoUrl" placeholder="https://... (ویڈیو لنک)">
+                <span class="hec-url-row">
+                  <input type="text" id="emergencyVideoUrl" placeholder="https://... (ویڈیو لنک)">
+                  <button type="button" class="btn btn-small btn-outline" id="emergencyVideoUrlAdd" data-ur="➕ شامل کریں" data-en="➕ Add">➕ شامل کریں</button>
+                </span>
               </label>
               <p class="hec-sub" data-ur="نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔" data-en="Note: a big video file can slow the website down. A video link works better.">نوٹ: بڑی ویڈیو فائل سے ویب سائٹ سست ہو سکتی ہے۔ بہتر ہے ویڈیو لنک استعمال کریں۔</p>
             </div>
@@ -166,7 +180,7 @@
             <div class="hec-preview" id="emergencyPreview"></div>
             <div class="hec-actions">
               <button type="button" class="btn btn-small btn-primary" id="emergencySaveBtn" data-ur="✅ محفوظ کریں (لائیو)" data-en="✅ Save (live)">✅ محفوظ کریں (لائیو)</button>
-              <button type="button" class="btn btn-small btn-outline" id="emergencyRemoveBtn" data-ur="ہٹائیں" data-en="Remove">ہٹائیں</button>
+              <button type="button" class="btn btn-small btn-outline" id="emergencyRemoveBtn" data-ur="سب ہٹائیں" data-en="Remove all">سب ہٹائیں</button>
             </div>
             <p class="form-note" id="emergencyNote"></p>
           </div>
