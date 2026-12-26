@@ -345,12 +345,13 @@
     var type = s.emergencyType === "video" ? "video" : "image";
     var src = type === "video" ? (s.emergencyVideo || "") : (s.emergencyImage || "");
     var emgSig = emergencySignature(s);
-    /* ایک بار دکھنے/بند ہونے کے بعد اگلی بار اسی تصویر/ویڈیو کا اوورلے نہ کھلے */
+    /* ایک بار بند کرنے کے بعد اگلی بار اسی تصویر/ویڈیو کا اوورلے نہ کھلے۔
+       "دیکھ لیا گیا" صرف اس وقت محفوظ ہوتا ہے جب صارف اسے ✕ سے بند کرے —
+       اس سے صفحہ خودبخود ری لوڈ ہونے پر تصویر غائب نہیں ہوتی۔ */
     var emgSeen = emergencySeenKey();
-    var emgStillOpen = !!(overlay && !overlay.hidden && emergencyShownSig && emergencyShownSig === emgSig);
     /* ایڈٹ موڈ میں ہنگامی اوورلے نہ دکھائیں — ورنہ اسکرین پر چھپ کر ٹیکسٹ/تصویر ایڈٹ روک دیتا ہے
        اور Save کے بعد اوورلی فوری واپس نہ آئے (صارف کی درخواست) */
-    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff && (emgStillOpen || emgSeen !== emgSig);
+    var on = !!(s.emergencyEnabled && src) && !editModeOn && !emergencyHoldOff && emgSeen !== emgSig;
 
     if (!on) {
       emergencyShownSig = "";
@@ -363,8 +364,14 @@
       return;
     }
 
+    /* یہی نوٹس پہلے سے کھلا ہے تو تصویر/ویڈیو دوبارہ لوڈ نہ کریں (فلیش نہ ہو) */
+    if (emergencyShownSig === emgSig && !overlay.hidden) {
+      document.body.style.overflow = "hidden";
+      document.documentElement.style.overflow = "hidden";
+      return;
+    }
+
     emergencyShownSig = emgSig;
-    markEmergencySeen(emgSig); /* ایک بار دکھ گئی — دوبارہ لنک کھولنے پر نہیں کھلے گی */
     overlay.hidden = false;
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
@@ -707,6 +714,12 @@
       if (fLink.href !== s.fontURL) fLink.href = s.fontURL;
     } else if (fLink && fLink.parentNode) {
       fLink.parentNode.removeChild(fLink);
+    }
+
+    /* انگلش موڈ: سیٹنگز/ایڈٹس سے ابھی لکھا گیا اردو متن اسی لمحے انگلش میں بدلیں —
+       ورنہ 120ms بعد والا ترجمہ ہیرو سیکشن کے الفاظ کو ایک بار اردو میں بلنک کرا دیتا ہے */
+    if (isEN() && window.UES_applyLanguage) {
+      try { window.UES_applyLanguage(); } catch (eLangSync) {}
     }
   }
 
@@ -7233,6 +7246,8 @@
     });
     /* ڈیفالٹ زبان انگلش ہے — صفحہ کھلتے ہی data-en/data-ur والے عناصر (ڈیش بورڈ/پینل سرخیاں) بھی اپنی زبان میں چلیں */
     try { applyDataLang(document); } catch (e) {}
+    /* رینڈر شدہ کارڈز/ٹیکسٹ بھی پہلے پینٹ سے پہلے انگلش میں — ابتدا میں اردو کا کوئی جھماکہ نہ ہو */
+    if (isEN() && window.UES_applyLanguage) { try { window.UES_applyLanguage(); } catch (eLangInit) {} }
   }
 
   if (document.readyState === "loading") {
