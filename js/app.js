@@ -837,6 +837,11 @@
     updateHoursText();
     applyPolicyIcons();
     stripStrayEditable();
+    /* انگلش موڈ: محفوظ اردو ایڈٹس لکھتے ہی اسی لمحے ترجمہ کریں — ورنہ بعد میں آنے والا
+       ترجمہ اردو متن کو ایک لمحے کے لیے دکھا کر بلنک کرا دیتا ہے (جیسے ہیرو بیج) */
+    if (isEN() && window.UES_applyLanguage) {
+      try { window.UES_applyLanguage(); } catch (eLangEdits) {}
+    }
   }
 
   /* ---- پالیسی باکس کے آئیکن: انتظامیہ کی پسند کی تصویر (SVG / WebP) ---- */
