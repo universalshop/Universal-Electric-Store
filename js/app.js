@@ -17,6 +17,16 @@
   var LS_SETTINGS = "ues_settings_v1";
   var SS_SESSION = "ues_session_v1";
 
+  /* کلاؤڈ sync والی keys (اندازہ لگانے کے لیے — firebase-sync.js سے مطابقت) */
+  var APP_SYNC_KEYS = [
+    "ues_categories_v1", "ues_dealers_v1", "ues_design_v1", "ues_edits_v1",
+    "ues_products_v1", "ues_settings_v1", "ues_texts_v1", "ues_orders_v1",
+    "ues_custom_imgs_v1", "ues_occasions_v1", "ues_electricians_v1",
+    "ues_catbars_v1", "ues_requests_v1", "ues_requests_done_v1",
+    "ues_approved_total", "ues_notifications_v1"
+  ];
+  var APP_SYNC_MAX_BYTES = 960000;
+
   var MANAGER_NAME = "محمد صہیب جندران";
 
   var CAT_NAMES = {
@@ -122,7 +132,7 @@
     return stored;
   }
 
-  function saveSettings(s) { lsSet(LS_SETTINGS, s); }
+  function saveSettings(s) { return lsSet(LS_SETTINGS, s); }
 
   function setTxt(id, html) {
     var el = $(id);
@@ -300,7 +310,6 @@
   /* ========================= Emergency Notice (images/videos before website opens) ========================= */
   var LS_EMG_SEEN = "ues_emg_seen_v1";
   var EMG_MAX_ITEMS = 8; /* زیادہ سے زیادہ ہنگامی تصاویر/ویڈیوز */
-  var EMG_DATA_LIMIT = 1800000; /* ایک سے زیادہ آئٹمز میں ایمبیڈ فائلوں کی مجموعی حد (localStorage محفوظ رہے) */
   /* ہنگامی تصاویر/ویڈیوز ایک بار دیکھ/بند کرنے کے بعد دوبارہ نہ کھلیں (اسی وزٹر کے لیے)۔
      نئی فہرست یا دوبارہ Save کرنے پر شناخت بدل جاتی ہے تو دوبارہ دکھیں گی۔ */
   var emergencySeenMem = "";
@@ -344,6 +353,16 @@
     var n = 0;
     (list || []).forEach(function (it) { if (/^data:/i.test(it.src || "")) n += it.src.length; });
     return n;
+  }
+  /* کلاؤڈ payload کی باقی گنجائش — ہنگامی ایمبیڈ فائلیں اس حد میں رہیں تاکہ Save واقعی لائیو ہو */
+  function emergencyEmbeddedRoom() {
+    var cand = getSettings();
+    cand.emergencyItems = [];
+    cand.emergencyImage = "";
+    cand.emergencyVideo = "";
+    cand.emergencyType = "image";
+    var base = estimateSyncBytes(cand);
+    return Math.max(0, APP_SYNC_MAX_BYTES - base - 1500);
   }
   function emergencySignature(s) {
     if (!s) s = getSettings();
@@ -525,7 +544,7 @@
         return false;
       }
     }
-    if (/^data:/i.test(src) && list.length > 0 && emergencyDataChars(list) + src.length > EMG_DATA_LIMIT) {
+    if (/^data:/i.test(src) && emergencyDataChars(list) + src.length > emergencyEmbeddedRoom()) {
       toast(isEN() ? "Embedded files are too large — use a link (URL) for adding more items." : "فائلیں بہت بڑی ہیں — مزید آئٹمز کے لیے لنک (URL) استعمال کریں۔");
       return false;
     }
@@ -660,10 +679,12 @@
     on($("emergencyFile"), "change", function () {
       var files = Array.prototype.slice.call(($("emergencyFile") && $("emergencyFile").files) || []);
       if (!files.length) return;
-      var i = 0, added = 0, maxToasted = false;
+      var i = 0, added = 0, maxToasted = false, roomStopped = false;
       function finishImages() {
         if ($("emergencyFile")) $("emergencyFile").value = "";
-        if (added > 0) {
+        if (roomStopped) {
+          toast(isEN() ? "Embedded files are full — use image links (URL) for more items." : "ایمبیڈ فائلوں کی حد بھر گئی — مزید آئٹمز کے لیے تصویر کا لنک (URL) استعمال کریں۔");
+        } else if (added > 0) {
           if ($("emergencyType")) $("emergencyType").value = "image";
           syncEmergencyControl();
           toast(isEN() ? (added + " image(s) added — now press Save (live).") : (added + " تصویر شامل ہو گئی — اب 'محفوظ کریں (لائیو)' دبائیں۔"));
@@ -679,6 +700,13 @@
           finishImages();
           return;
         }
+        var roomLeft = emergencyEmbeddedRoom() - emergencyDataChars(emergencyDraftItems());
+        if (roomLeft < 12000) {
+          roomStopped = true;
+          finishImages();
+          return;
+        }
+        var perImageMax = Math.min(100000, Math.max(12000, roomLeft - 500));
         var file = files[i++];
         resizeImage(file, function (dataUrl) {
           if (!dataUrl) {
@@ -688,7 +716,7 @@
           }
           if (addEmergencyDraftItem("image", dataUrl)) added++;
           nextImageFile();
-        }, 1000, 100000);
+        }, 1000, perImageMax);
       })();
     });
 
@@ -703,7 +731,8 @@
       if (!file) return;
       /* بڑی ویڈیو localStorage/firestore میں محفوظ نہیں ہو سکتی — سائز حد */
       var maxBytes = 2.5 * 1024 * 1024;
-      if (file.size > maxBytes) {
+      var vRoomLeft = emergencyEmbeddedRoom() - emergencyDataChars(emergencyDraftItems());
+      if (file.size > maxBytes || Math.ceil(file.size * 1.38) > vRoomLeft) {
         toast(isEN() ? "Video file is too big (over 2.5MB). Please use a video link (URL)." : "ویڈیو فائل بڑی ہے (2.5MB سے زیادہ)۔ براہ کرم ویڈیو لنک (URL) استعمال کریں۔");
         input.value = "";
         return;
@@ -760,7 +789,16 @@
       s.emergencyImage = "";
       s.emergencyVideo = "";
       s.emergencyAt = Date.now(); /* نئی/دوبارہ آن کی گئی فہرست سب وزٹرز کو دوبارہ دکھے */
-      saveSettings(s);
+      if (estimateSyncBytes(s) > APP_SYNC_MAX_BYTES) {
+        toast(isEN()
+          ? "Too much embedded data to save live — remove an item or use a link (URL)."
+          : "لائیو محفوظ کرنے کے لیے ڈیٹا بہت بڑا ہے — کوئی آئٹم ہٹائیں یا لنک (URL) استعمال کریں۔");
+        return;
+      }
+      if (!saveSettings(s)) {
+        toast(isEN() ? "⚠️ Could not save right now — please try again." : "⚠️ ابھی محفوظ نہیں ہو سکا — دوبارہ کوشش کریں۔");
+        return;
+      }
       if ($("emergencyImageUrl")) $("emergencyImageUrl").value = "";
       if ($("emergencyVideoUrl")) $("emergencyVideoUrl").value = "";
       if ($("emergencyFile")) $("emergencyFile").value = "";
@@ -1877,30 +1915,74 @@
      اسنیپ شٹ فوراً ہٹا دیں تاکہ اگلے رینڈر پر applyTexts نئی تصویر/تفصیل واپس نہ مٹائے */
   function dropCardTexts(target, id) {
     try {
-      var sel = "";
-      if (target === "product") sel = '[data-pid="' + id + '"]';
-      else if (target === "category") sel = '.category-card[data-cat="' + id + '"]';
-      else if (target === "occasion") sel = '[data-oid="' + id + '"]';
-      else if (target === "dealer") sel = '[data-did="' + id + '"]';
-      else if (target === "electrician") sel = '[data-eid="' + id + '"]';
-      else return;
-      var els = document.querySelectorAll(sel);
-      if (!els.length) return;
-      var texts = getTexts();
-      var dirty = false;
-      Object.keys(texts).forEach(function (path) {
-        var t = dsQuery(path);
-        if (!t) return;
-        for (var i = 0; i < els.length; i++) {
-          if (t === els[i] || (t.contains && t.contains(els[i]))) {
-            delete texts[path];
-            dirty = true;
-            return;
+      var els = [];
+      if (target === "policy") {
+        var iconEl = document.querySelector('.policy-icon[data-ed="' + id + '"]');
+        var boxEl = iconEl && iconEl.closest ? iconEl.closest(".policy-box") : null;
+        if (boxEl) els = [boxEl];
+      } else {
+        var sel = "";
+        if (target === "product") sel = '[data-pid="' + id + '"]';
+        else if (target === "category") sel = '.category-card[data-cat="' + id + '"]';
+        else if (target === "occasion") sel = '[data-oid="' + id + '"]';
+        else if (target === "dealer") sel = '[data-did="' + id + '"]';
+        else if (target === "electrician") sel = '[data-eid="' + id + '"]';
+        else return;
+        els = Array.prototype.slice.call(document.querySelectorAll(sel));
+      }
+      if (els.length) {
+        var texts = getTexts();
+        var dirty = false;
+        Object.keys(texts).forEach(function (path) {
+          var t = dsQuery(path);
+          if (!t) return;
+          var val = texts[path];
+          for (var i = 0; i < els.length; i++) {
+            var insideWithImg = els[i].contains && els[i].contains(t) &&
+              typeof val === "string" && /data:(?:image|video)\//i.test(val);
+            if (t === els[i] || (t.contains && t.contains(els[i])) || insideWithImg) {
+              delete texts[path];
+              dirty = true;
+              return;
+            }
+          }
+        });
+        if (dirty) lsSet(LS_TEXTS, texts);
+        /* صفحے کے محفوظ ایڈٹس (ues_edits) میں بھی پرانی تصویر والا اسنیپ شٹ نہ رہے */
+        var edits = getPageEdits();
+        var dirtyE = false;
+        if (target === "policy") {
+          Object.keys(edits).forEach(function (uid) {
+            if (uid === id || uid.indexOf(id + "#") === 0) { delete edits[uid]; dirtyE = true; }
+          });
+        }
+        var editEls = document.querySelectorAll("[data-ed-uid]");
+        for (var j = 0; j < editEls.length; j++) {
+          var ee = editEls[j];
+          for (var k = 0; k < els.length; k++) {
+            if (ee === els[k] || (els[k].contains && els[k].contains(ee))) {
+              var uid2 = ee.getAttribute("data-ed-uid");
+              var ev = edits[uid2];
+              if (uid2 && Object.prototype.hasOwnProperty.call(edits, uid2) &&
+                  (target === "policy" || (typeof ev === "string" && /data:(?:image|video)\//i.test(ev)))) {
+                delete edits[uid2];
+                dirtyE = true;
+              }
+              break;
+            }
           }
         }
-      });
-      if (dirty) lsSet(LS_TEXTS, texts);
+        if (dirtyE) lsSet(LS_EDITS, edits);
+      }
+      /* کارڈ کی تصویر بدلنے پر کسی بھی محفوظ اسنیپ شٹ میں بچی ہوئی پرانی base64 تصویر ختم */
+      cleanupStaleImageSnapshots();
     } catch (e) { /* ignore */ }
+  }
+
+  /* پرانی تصویروں کا مواد جو محفوظ ٹیکسٹ/ایڈٹ اسنیپ شٹس میں بچ گیا ہو — خودکار صفائی */
+  function cleanupStaleImageSnapshots() {
+    scrubMediaSnapshotsStored();
+    try { sanitizeBackupsStored(); } catch (eB) {}
   }
 
   function startLineEdit() {
@@ -2074,7 +2156,7 @@
   var pendingWrites = [];   /* اسٹوریج بھری ہونے پر رکی ہوئی محفوظ کاریوں — صفائی کے بعد خودکار دوبارہ */
   var cleanupRunning = false;
 
-  function lsSet(key, value, silent) {
+  function lsSet(key, value, silent, noQueue) {
     var json = "";
     try { json = JSON.stringify(value); } catch (eJ) { return false; }
     try {
@@ -2087,6 +2169,11 @@
         localStorage.setItem(key, json);
         return true;
       } catch (e2) {}
+      /* اگر caller خود ہی تصویر چھوٹی کر کے دوبارہ کوشش کر رہا ہے تو پرانی (بڑی) کاپی قطار میں نہ ڈالیں */
+      if (noQueue) {
+        scheduleStorageCleanup();
+        return false;
+      }
       /* ابھی بھری ہوئی — بڑی پرانی تصاویر خودکار چھوٹی کر کے یہ محفوظ کاری خودکار مکمل ہو */
       var existing = -1;
       for (var pi = 0; pi < pendingWrites.length; pi++) {
@@ -2096,14 +2183,42 @@
       else pendingWrites.push({ key: key, json: json });
       scheduleStorageCleanup();
       if (!silent) {
-        try { toast(isEN() ? "⚠️ Storage full — cleaning old photos automatically, saving…" : "⚠️ اسٹوریج بھر گئی — پرانی تصاویر خودکار صاف ہو رہی ہیں، محفوظ ہو رہا ہے…"); } catch (e3) {}
+        try { toast(isEN() ? "⏳ Saving — old data is being cleaned automatically…" : "⏳ محفوظ ہو رہا ہے — پرانا ڈیٹا خودکار صاف ہو رہا ہے…"); } catch (e3) {}
       }
       return false;
     }
   }
 
+  /* پرانی تصاویر/ویڈیوز کا base64 مواد محفوظ اسنیپ شٹس (ues_texts/ues_edits) سے فوراً ختم —
+     براہِ راست localStorage پر، تاکہ خود کو دوبارہ queue/loop نہ کرے */
+  function scrubMediaSnapshotsStored() {
+    var freed = 0;
+    [LS_TEXTS, LS_EDITS].forEach(function (k) {
+      try {
+        var raw = localStorage.getItem(k);
+        if (!raw || raw.indexOf("data:") === -1) return;
+        var obj = JSON.parse(raw);
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+        var changed = false;
+        Object.keys(obj).forEach(function (key) {
+          if (typeof obj[key] === "string" && /data:(?:image|video)\//i.test(obj[key])) {
+            delete obj[key];
+            changed = true;
+          }
+        });
+        if (changed) {
+          var next = JSON.stringify(obj);
+          localStorage.setItem(k, next);
+          freed += Math.max(0, raw.length - next.length);
+        }
+      } catch (e) {}
+    });
+    return freed;
+  }
+
   /* فaltu/پرانا ڈیٹا فوری صفائی — بنا کسی تصویر کے (sync) */
   function purgeJunkSync() {
+    scrubMediaSnapshotsStored();
     try {
       var reqs = lsGet(LS_REQUESTS, null);
       if (Array.isArray(reqs)) {
@@ -2127,7 +2242,12 @@
     } catch (e) {}
     try {
       var b = lsGet(LS_BACKUP, null);
-      if (Array.isArray(b) && b.length > 5) localStorage.setItem(LS_BACKUP, JSON.stringify(b.slice(0, 5)));
+      if (Array.isArray(b)) {
+        var slimB = sanitizeBackupList(b);
+        var rawB = JSON.stringify(b);
+        var nextB = JSON.stringify(slimB);
+        if (nextB !== rawB) localStorage.setItem(LS_BACKUP, nextB);
+      }
     } catch (e) {}
     try {
       var n = lsGet(LS_NOTIFS, null);
@@ -2189,20 +2309,48 @@
 
   /* محفوظ کرنے کی کوشش — ناکامی پر سب سے بڑی تصویر خودکار چھوٹی کر کے بار بار کوشش */
   function lsSetShrink(key, value, done) {
-    if (lsSet(key, value, true)) { done(true); return; }
+    if (lsSet(key, value, true, true)) { done(true); return; }
     var tries = 0;
     (function step() {
       var slot = findBigImg(value, null);
-      if (!slot || tries >= 8) { done(false); return; }
+      if (!slot || tries >= 8) {
+        /* تصاویر مزید چھوٹی نہیں ہو سکتیں — آخری (چھوٹی) کاپی صفائی کے بعد خودکار محفوظ ہو */
+        lsSet(key, value, true);
+        done(false);
+        return;
+      }
       tries++;
       var cur = slot.arr ? slot.arr[slot.idx] : slot.obj[slot.key];
       shrinkDataUrl(cur, function (next) {
-        if (!next) { done(false); return; }
+        if (!next) { lsSet(key, value, true); done(false); return; }
         if (slot.arr) slot.arr[slot.idx] = next; else slot.obj[slot.key] = next;
-        if (lsSet(key, value, true)) { done(true); return; }
+        if (lsSet(key, value, true, true)) { done(true); return; }
         step();
       });
     })();
+  }
+  function appUtf8Bytes(str) {
+    try {
+      if (window.TextEncoder) return new TextEncoder().encode(String(str)).length;
+    } catch (e) {}
+    try { return unescape(encodeURIComponent(String(str))).length; } catch (e2) { return String(str).length * 2; }
+  }
+  /* متوقع cloud payload سائز — firebase-sync کا ہیلپر موجود ہو تو وہی استعمال کریں */
+  function estimateSyncBytes(settingsCandidate) {
+    var sJson = JSON.stringify(settingsCandidate || getSettings());
+    if (typeof window.UES_syncPayloadBytes === "function") {
+      try {
+        var over = {};
+        over[LS_SETTINGS] = sJson;
+        return window.UES_syncPayloadBytes(over);
+      } catch (e0) {}
+    }
+    var total = 0;
+    APP_SYNC_KEYS.forEach(function (k) {
+      var v = k === LS_SETTINGS ? sJson : (localStorage.getItem(k) || "");
+      if (v) total += appUtf8Bytes(v) + k.length + 8;
+    });
+    return total + 128;
   }
   function ssGet(key, fallback) {
     try {
@@ -2599,7 +2747,7 @@
         (isEN() ? "Add new card" : "نیا کارڈ شامل کریں") + '">➕</button>' +
       '<button type="button" class="cc cc-del" data-carddel="' + esc(type) + '|' + esc(id) + '" title="' +
         (isEN() ? "Delete permanently" : "مستقل طور پر حذف کریں") + '">✕</button>' +
-      '<button type="button" class="cc cc-eye" data-cardeye="' + esc(type) + '|' + esc(id) + '" title="' +
+      '<button type="button" class="cc cc-eye" data-cardeye="' + esc(type) + '|' + esc(id) + '" data-eyesrc="' + esc(src || "") + '" title="' +
         esc(eyeTitle) + '">' + (hidden ? "🙈" : "👁") + '</button>' +
       '</span>';
   }
@@ -2617,7 +2765,20 @@
       '</span>';
   }
 
-  function cardHiddenClass(item) { return item && item.hidden ? " is-hidden-item" : ""; }
+  /* نمایاں مصنوعات اور خصوصی رعایت — دونوں کے چھپانے/دکھانے کی حالت بالکل الگ */
+  function productHiddenIn(p, section) {
+    if (!p) return false;
+    if (section === "deal") {
+      return typeof p.hiddenDeal === "boolean" ? p.hiddenDeal : !!p.hidden;
+    }
+    return typeof p.hiddenFeatured === "boolean" ? p.hiddenFeatured : !!p.hidden;
+  }
+  function cardHiddenClass(item, section) {
+    var hid = (item && (section === "deal" || section === "featured"))
+      ? productHiddenIn(item, section)
+      : !!(item && item.hidden);
+    return hid ? " is-hidden-item" : "";
+  }
 
   /* سیٹنگز کا مخصوص ٹیب کھولیں (➕ بٹن سے نیا کارڈ شامل کرنے کے لیے) */
   /* نئی پروڈکٹ فارم کا موڈ:
@@ -2717,7 +2878,7 @@
     }
   }
 
-  function itemToggleHidden(type, id) {
+  function itemToggleHidden(type, id, section) {
     var session = getSession();
     if (!session) return;
     var get, save, render, label;
@@ -2729,11 +2890,23 @@
     var list = get();
     var item = list.find(function (x) { return x.id === id; });
     if (!item) return;
-    item.hidden = !item.hidden;
+    var nowHidden;
+    if (type === "product") {
+      var sec = section === "deal" ? "deal" : "featured";
+      nowHidden = !productHiddenIn(item, sec);
+      if (sec === "deal") item.hiddenDeal = nowHidden;
+      else item.hiddenFeatured = nowHidden;
+      label = isEN()
+        ? (sec === "deal" ? "Special Discount product" : "Featured product")
+        : (sec === "deal" ? "خصوصی رعایت کا کارڈ" : "نمایاں مصنوعات کا کارڈ");
+    } else {
+      item.hidden = !item.hidden;
+      nowHidden = !!item.hidden;
+    }
     save(list);
     render();
     if (type === "occasion") renderOccasionsList();
-    toast(item.hidden
+    toast(nowHidden
       ? ("🙈 " + label + " " + (isEN() ? "hidden — only staff can see it now." : "چھپا دیا گیا — صرف انتظامیہ کو نظر آئے گا۔"))
       : ("👁 " + label + " " + (isEN() ? "visible again for everyone." : "دوبارہ سب لوگوں کو نظر آئے گا۔")));
   }
@@ -2751,11 +2924,13 @@
       return;
     }
     var pe = b.getAttribute("data-cardeye").split("|");
-    itemToggleHidden(pe[0], pe[1]);
+    itemToggleHidden(pe[0], pe[1], b.getAttribute("data-eyesrc") || "");
   }
 
   function productCardHTML(p, isDeal) {
     /* data-fb: ٹوٹی/خراب تصویر پر یہ ایموجی لگ جائے (نیچے error listener) */
+    var sec = isDeal ? "deal" : "featured";
+    var pHidden = productHiddenIn(p, sec);
     var media = p.image
       ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" data-fb="' + esc(p.icon || "⚡") +
         '" loading="lazy" decoding="async">'
@@ -2779,10 +2954,10 @@
         '<span class="product-price">' + formatPrice(p.price) + '</span>' + '</div>';
     }
     return '' +
-      '<article class="product-card' + cardHiddenClass(p) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
+      '<article class="product-card' + cardHiddenClass(p, sec) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
         '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
           imgSizeHint("product") +
-          cardCtrls("product", p.id, p.hidden, isDeal ? "deal" : "featured") + '</div>' +
+          cardCtrls("product", p.id, pHidden, sec) + '</div>' +
         '<div class="product-body">' +
           '<h3 class="product-name">' + esc(p.name) + '</h3>' +
           '<div class="product-meta">زمرہ: ' + esc(CAT_NAMES[p.cat] || "دیگر") +
@@ -2799,7 +2974,7 @@
   function filteredProducts() {
     var hasSession = !!getSession();
     return getProducts().filter(function (p) {
-      if (p.hidden && !hasSession) return false; /* چھپی ہوئی پروڈکٹ صرف انتظامیہ کو */
+      if (productHiddenIn(p, "featured") && !hasSession) return false; /* چھپی ہوئی پروڈکٹ صرف انتظامیہ کو */
       var catOk = activeCat === "all" || p.cat === activeCat;
       var term = searchTerm.trim().toLowerCase();
       var searchOk = !term ||
@@ -2829,7 +3004,7 @@
     if (!grid) return;
     var hasSession = !!getSession();
     var deals = getProducts().filter(function (p) {
-      if (p.hidden && !hasSession) return false;
+      if (productHiddenIn(p, "deal") && !hasSession) return false;
       if (!(p.deal || (p.oldPrice && p.oldPrice > p.price))) return false;
       /* اپنا الگ کٹریگری فلٹر — نمایاں مصنوعات سے کوئی تعلق نہیں */
       if (dealCat !== "all" && p.cat !== dealCat) return false;
@@ -3305,6 +3480,7 @@
           item.detail = detail;
           if (image) item.image = image;
         }
+        if (image) dropCardTexts("dealer", dlrEditId);
         toast("✏️ ڈیلر کارڈ اپ ڈیٹ ہو گیا۔");
       } else {
         list.push({ id: "d" + Date.now(), title: title, detail: detail, image: image || url || "" });
@@ -3367,7 +3543,7 @@
     if (!Array.isArray(list)) list = [];
     return list;
   }
-  function saveElectricians(list) { lsSet(LS_ELECTRICIANS, list); }
+  function saveElectricians(list) { return lsSet(LS_ELECTRICIANS, list); }
 
   function renderElectricians() {
     var grid = $("elecGrid");
@@ -3484,11 +3660,12 @@
           phone: phone, wa: wa, image: image || url || ""
         });
       }
+      if (elecEditId && image) dropCardTexts("electrician", elecEditId);
       /* اسٹوریج بھر ہو تو تصویر خودکار چھوٹی ہو کر محفوظ ہو جائے */
       lsSetShrink(LS_ELECTRICIANS, list, function (ok) {
         if (!ok) {
           /* پہلے سے خودکار صفائی + خودکار محفوظ کاری چل رہی ہے — صارف کو بتا دیں */
-          try { toast(isEN() ? "⏳ Storage full — saving automatically after cleanup…" : "⏳ اسٹوریج بھر گئی — صفائی کے بعد خودکار محفوظ ہو رہا ہے…"); } catch (e2) {}
+          try { toast(isEN() ? "⏳ Saving automatically…" : "⏳ خودکار محفوظ ہو رہا ہے…"); } catch (e2) {}
           return;
         }
         if (elecEditId) toast("✏️ کاریگر اپ ڈیٹ ہو گیا۔");
@@ -3543,7 +3720,11 @@
     var item = list.find(function (x) { return x.id === id; });
     if (!item) return;
     item.hideContact = !item.hideContact;
-    saveElectricians(list);
+    if (!saveElectricians(list)) {
+      /* storage صاف ہوتے ہی خودکار محفوظ اور دوبارہ رینڈر ہو جائے گا */
+      toast(isEN() ? "⏳ Saving…" : "⏳ محفوظ ہو رہا ہے…");
+      return;
+    }
     renderElectricians();
     toast(item.hideContact ? "رابطہ نمبر/بٹن چھپا دیے گئے۔" : "رابطہ نمبر/بٹن ظاہر کر دیے گئے۔");
   }
@@ -3681,15 +3862,61 @@
   /* ========================= خودکار بیک اپ ========================= */
   var LS_BACKUP = "ues_backup_v1";
 
+  /* بیک اپ میں پرانی تصاویر/ویڈیوز کا بھاری مواد نہ رکھیں — ورنہ localStorage بھر جاتی ہے
+     اور تصویر بدلنے پر پرانی تصویر کا مواد بیک اپ میں پڑا رہ جاتا ہے */
+  function stripMediaFromBackupValue(v) {
+    if (typeof v === "string") {
+      if (/^data:(?:image|video)\//i.test(v)) return "";
+      if (v.length > 200 && /data:(?:image|video)\//i.test(v)) {
+        return v.replace(/data:(?:image|video)\/[^"'\s)]+/gi, "");
+      }
+      return v;
+    }
+    if (Array.isArray(v)) {
+      for (var i = 0; i < v.length; i++) v[i] = stripMediaFromBackupValue(v[i]);
+      return v;
+    }
+    if (v && typeof v === "object") {
+      Object.keys(v).forEach(function (k) { v[k] = stripMediaFromBackupValue(v[k]); });
+      return v;
+    }
+    return v;
+  }
+  function sanitizeBackupList(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).slice(0, 5).forEach(function (b) {
+      if (!b || typeof b !== "object") return;
+      try {
+        var slim = JSON.parse(JSON.stringify(b));
+        if (slim.data) slim.data = stripMediaFromBackupValue(slim.data);
+        out.push(slim);
+      } catch (e) {}
+    });
+    return out;
+  }
+  function sanitizeBackupsStored() {
+    try {
+      var raw = localStorage.getItem(LS_BACKUP);
+      if (!raw) return false;
+      var list = JSON.parse(raw);
+      if (!Array.isArray(list)) { localStorage.removeItem(LS_BACKUP); return true; }
+      var next = JSON.stringify(sanitizeBackupList(list));
+      if (next !== raw) { localStorage.setItem(LS_BACKUP, next); return true; }
+    } catch (e) {}
+    return false;
+  }
+
   function getBackups() {
     var b = lsGet(LS_BACKUP, null);
     if (!Array.isArray(b)) return [];
     /* صرف 5 تازہ ترین بیک اپ برقرار رکھیں — پرانے خود بخود ہٹائے جائیں */
-    if (b.length > 5) {
-      b = b.slice(0, 5);
-      lsSet(LS_BACKUP, b);
+    var slim = sanitizeBackupList(b);
+    var rawOld = JSON.stringify(b);
+    var rawNew = JSON.stringify(slim);
+    if (rawNew !== rawOld) {
+      try { localStorage.setItem(LS_BACKUP, rawNew); } catch (e) {}
     }
-    return b;
+    return slim;
   }
 
   function createBackup(reason, by) {
@@ -3711,6 +3938,7 @@
         order: getOrder()
       }
     };
+    try { snap.data = stripMediaFromBackupValue(JSON.parse(JSON.stringify(snap.data))); } catch (eSnap) {}
     var list = getBackups();
     list.unshift(snap);
     if (list.length > 5) list = list.slice(0, 5); /* صرف 5 تازہ بیک اپ — پرانے خود بخود حذف */
@@ -4484,6 +4712,7 @@
       if ($("editCat") && $("editCat").value) products[idx].cat = $("editCat").value;
       if ($("editFeatured")) products[idx].featured = $("editFeatured").checked;
       if (image) products[idx].image = image;
+      if (image) dropCardTexts("product", editProductId);
       saveProducts(products);
       closeModal("editModal");
       renderAllProducts();
@@ -4864,6 +5093,7 @@
         products[idx].price = newPrice;
       } else if (req.field === "image") {
         products[idx].image = req.newValue;
+        dropCardTexts("product", req.productId);
       } else {
         products[idx].name = req.newValue;
       }
@@ -4879,7 +5109,7 @@
       products[eidx].name = c.name || products[eidx].name;
       products[eidx].price = Number(c.price);
       products[eidx].oldPrice = Number(c.oldPrice) || 0;
-      if (c.image) products[eidx].image = c.image;
+      if (c.image) { products[eidx].image = c.image; dropCardTexts("product", req.productId); }
       if (c.cat) products[eidx].cat = c.cat;
       if (c.featured !== undefined) products[eidx].featured = !!c.featured;
       saveProducts(products);
@@ -7298,6 +7528,8 @@
   function storageMaintenance() {
     var before = 0;
     try {
+      /* 0) پرانی تصاویر/ویڈیوز کا مواد محفوظ اسنیپ شٹس/بیک اپ سے خودکار ختم */
+      cleanupStaleImageSnapshots();
       /* 1) فیصلہ شدہ / پرانی درخواستیں حذف (decided 3 سیکنڈ بعد، پرانی pending بھی) */
       var reqs = lsGet(LS_REQUESTS, null);
       if (!Array.isArray(reqs)) reqs = [];
@@ -7358,6 +7590,24 @@
       var IMG_KEYS = [LS_PRODUCTS, LS_DEALERS, LS_ELECTRICIANS, LS_OCCASIONS,
                       LS_SETTINGS, LS_TEXTS, LS_DESIGN, LS_EDITS, LS_BACKUP, LS_LOGO, LS_REQUESTS];
       var ki = 0;
+      /* بیک اپ/اسنیپ شٹس صاف کرنے کے بعد بھی فوری دوبارہ کوشش — اکثر یہی کافی ہوتا ہے */
+      (function retryAfterPurge() {
+        if (!pendingWrites.length) return;
+        var retry = pendingWrites.slice();
+        pendingWrites = [];
+        var still = false;
+        retry.forEach(function (w) {
+          try { localStorage.setItem(w.key, w.json); }
+          catch (e) { still = true; pendingWrites.push(w); }
+        });
+        if (!still) {
+          cleanupRunning = false;
+          cleanupAttempts = 0;
+          try { refreshAfterCleanup(); } catch (eR) {}
+          try { toast(isEN() ? "✅ Old data cleaned — your changes are saved!" : "✅ پرانا ڈیٹا صاف ہو گیا — آپ کی تبدیلیاں محفوظ ہو گئیں!"); } catch (eT) {}
+        }
+      })();
+      if (!pendingWrites.length) { cleanupRunning = false; cleanupAttempts = 0; return; }
       (function nextKey() {
         var doneAll = function () {
           /* رکی ہوئی محفوظ کاریاں دوبارہ */
@@ -7394,9 +7644,9 @@
             } catch (eForm) {}
           });
           if (retry.length && !stillFailing) {
-            try { toast(isEN() ? "✅ Storage cleaned — your changes are saved!" : "✅ اسٹوریج صاف ہو گئی — آپ کی تبدیلیاں محفوظ ہو گئیں!"); } catch (e3) {}
+            try { toast(isEN() ? "✅ Old data cleaned — your changes are saved!" : "✅ پرانا ڈیٹا صاف ہو گیا — آپ کی تبدیلیاں محفوظ ہو گئیں!"); } catch (e3) {}
           } else if (stillFailing) {
-            try { toast(isEN() ? "⚠️ Storage is still full — delete some old photos in Settings." : "⚠️ اسٹوریج ابھی بھری ہے — سیٹنگز میں کچھ پرانی تصاویر حذف کریں۔"); } catch (e4) {}
+            try { console.warn("[UES storage] save still pending after cleanup"); } catch (e4) {}
           }
           /* ابھی بھی جگہ کم ہو تو ایک بار مزید صفائی */
           if (stillFailing && pendingWrites.length) setTimeout(scheduleStorageCleanup, 1500);
@@ -7425,6 +7675,8 @@
 
   /* ========================= Init ========================= */
   function init() {
+    /* پرانی تصویروں کا بچا ہوا مواد (بیک اپ/اسنیپ شٹس) صفحہ کھلتے ہی ختم */
+    try { cleanupStaleImageSnapshots(); } catch (eClean) {}
     getProducts(); // ensure defaults saved
     getSettings(); // ensure settings defaults saved
     applySettings();
@@ -7440,6 +7692,23 @@
     updateAuthUI();
     wireEvents();
     wireEmergencyControls();
+    /* کلاؤڈ sync ناکام/بہت بڑا ہو تو خاموشی نہ ہو — صارف کو واضح پیغام */
+    var lastSyncErrToast = 0;
+    window.addEventListener("ues:sync-error", function (e) {
+      var now = Date.now();
+      if (now - lastSyncErrToast < 3500) return;
+      lastSyncErrToast = now;
+      var d = (e && e.detail) || {};
+      if (d.reason === "too_large") {
+        toast(isEN()
+          ? "⚠️ Data is too large to save live — remove some large images or use image/video links."
+          : "⚠️ ڈیٹا لائیو محفوظ کرنے کے لیے بہت بڑا ہے — کچھ بڑی تصاویر ہٹائیں یا تصویر/ویڈیو لنک استعمال کریں۔", 5200);
+      } else {
+        toast(isEN()
+          ? "⚠️ Could not save to the cloud — check internet and try again."
+          : "⚠️ کلاؤڈ پر محفوظ نہیں ہو سکا — انٹرنیٹ چیک کر کے دوبارہ کوشش کریں۔", 5200);
+      }
+    });
     /* لاگ ان شدہ مینیجر/سی ای او کو فیصلے کی اطلاعات اگلی بار صفحہ کھلنے پر بھی ملیں */
     setTimeout(function () {
       try { showDecisionNotifications(getSession()); } catch (e) {}

@@ -30,6 +30,38 @@ const UES_KEYS = [
   "ues_notifications_v1"
 ];
 
+/* Firestore document limit ~1MB — محفوظ حد (bytes) تاکہ Save واقعی کلاؤڈ پر پہنچے */
+const MAX_SYNC_BYTES = 970000;
+function uesUtf8Bytes(str) {
+  str = String(str == null ? "" : str);
+  try { if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length; } catch (e) {}
+  try { return unescape(encodeURIComponent(str)).length; } catch (e2) { return str.length * 2; }
+}
+/* محفوظ ٹیکسٹ/ایڈٹ اسنیپ شٹس میں پرانی base64 تصویر/ویڈیو نہ رہے (cloud payload ہلکا رہے) */
+function scrubSyncedValue(key, raw) {
+  if (key !== "ues_edits_v1" && key !== "ues_texts_v1") return raw;
+  if (typeof raw !== "string" || raw.indexOf("data:") === -1) return raw;
+  try {
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== "object") return raw;
+    let changed = false;
+    Object.keys(obj).forEach(function (k) {
+      if (typeof obj[k] === "string" && /data:(?:image|video)\//i.test(obj[k])) {
+        delete obj[k];
+        changed = true;
+      }
+    });
+    return changed ? JSON.stringify(obj) : raw;
+  } catch (e) { return raw; }
+}
+function notifyUesSyncError(reason, size, extra) {
+  try {
+    window.dispatchEvent(new CustomEvent("ues:sync-error", {
+      detail: { reason: reason, size: size, extra: extra }
+    }));
+  } catch (e) {}
+}
+
 let isSyncingFromCloud = false;
 /* انگلش ڈیفالٹ ہے — ویب سائٹ انگریزی سے کھلتی ہے (پہلے سے محفوظ اردو بھی نظر انداز) */
 let currentLang = "en";
@@ -1593,7 +1625,13 @@ async function initSync() {
     function doPush() {
       const payload = {};
       UES_KEYS.forEach(k => {
-        const v = localStorage.getItem(k);
+        let v = localStorage.getItem(k);
+        if (!v) return;
+        const sv = scrubSyncedValue(k, v);
+        if (sv !== v) {
+          v = sv;
+          try { origSetItem(k, v); } catch (eScrub) {}
+        }
         if (v) payload[k] = v;
       });
       /* فیصلہ شدہ درخواستوں کی فہرست ہمیشہ جمع (union) کے ساتھ بھیجیں */
@@ -1613,15 +1651,21 @@ async function initSync() {
       try { json = JSON.stringify(payload); } catch (e) { return; }
       /* Firestore document limit ~1MB — بہت بڑا payload (بڑی base64 تصاویر) نہ بھیجیں
          ورنہ push خاموشی سے fail ہو کر پرانا cloud data لوکل فوٹو مٹا دیتا ہے */
-      if (json.length > 950000) {
-        console.warn("[UES sync] payload too large, skip cloud push:", json.length);
+      const payloadBytes = uesUtf8Bytes(json);
+      if (payloadBytes > MAX_SYNC_BYTES) {
+        console.warn("[UES sync] payload too large, skip cloud push:", json.length, payloadBytes);
+        notifyUesSyncError("too_large", payloadBytes, MAX_SYNC_BYTES);
         return;
       }
       const ts = Date.now();
       lastPushedAt = ts;
       lastPushedPayload = json;
-      setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).catch((e) => {
+      setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).then(() => {
+        /* کامیاب push — sync error صاف */
+        try { window.dispatchEvent(new CustomEvent("ues:sync-ok", { detail: { size: payloadBytes } })); } catch (eOk) {}
+      }).catch((e) => {
         console.warn("[UES sync] push failed:", e && e.message ? e.message : e);
+        notifyUesSyncError("failed", payloadBytes, e && e.message ? e.message : String(e));
       });
     }
     localStorage.setItem = function(key, value) {
@@ -1637,11 +1681,18 @@ async function initSync() {
     const snap = await getDoc(STORE_DOC);
     if (snap.exists() && snap.data().payload) {
       const cloudData = snap.data().payload;
+      let cloudScrubbed = false;
+      UES_KEYS.forEach(function (k) {
+        if (!cloudData[k]) return;
+        const sv = scrubSyncedValue(k, cloudData[k]);
+        if (sv !== cloudData[k]) { cloudData[k] = sv; cloudScrubbed = true; }
+      });
       if (cloudData[DONE_KEY] !== undefined) {
         mergeKnownDone(cloudData[DONE_KEY]);
         cloudData[DONE_KEY] = JSON.stringify(knownDone);
       }
       const changedKeys = [];
+      let pushedInMerge = false;
       UES_KEYS.forEach(k => {
         if (cloudData[k] && localStorage.getItem(k) !== cloudData[k]) {
           const localVal = localStorage.getItem(k) || "";
@@ -1681,9 +1732,13 @@ async function initSync() {
         } else {
           /* مقامی نیا ہے (یا برابر) — کلاؤڈ نہ لگائیں، ری لوڈ نہ کریں، بس اپنا نیا ڈیٹا بھیجنے کی کوشش */
           console.warn("[UES sync] local is newer — keep local, no reload:", JSON.stringify(changedKeys));
+          pushedInMerge = true;
           doPush();
         }
       }
+      /* کلاؤڈ میں پرانی تصویروں والے اسنیپ شٹس ملے تو merge کے بعد صاف شدہ کاپی واپس بھیجیں
+         (merge سے پہلے نہیں — ورنہ پرانا لوکل ڈیٹا نئے کلاؤڈ ڈیٹا پر چڑھ سکتا ہے) */
+      if (cloudScrubbed && !pushedInMerge) { try { doPush(); } catch (ePushScrub) {} }
     }
 
     /* ---- لائیو سننے والا: کسی اور ڈیوائس کی تبدیلی اسی وقت لائیو ہو جائے ---- */

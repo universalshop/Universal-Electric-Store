@@ -4159,15 +4159,23 @@ img, video { -webkit-user-drag: none; user-select: none; -webkit-user-select: no
   background: #000;
 }
 .emergency-frame video[hidden], .emergency-frame img[hidden] { display: none !important; }
-.hec-type {
+.hero-emergency-ctrl .hec-type {
   background: rgba(255,255,255,0.1);
   color: #fff;
   border: 1px solid rgba(255,255,255,0.25);
   border-radius: 10px;
   padding: 8px 10px;
   font-weight: 700;
+  color-scheme: dark;
 }
-.hec-type option { color: #111; }
+.hero-emergency-ctrl .hec-type:hover,
+.hero-emergency-ctrl .hec-type:focus {
+  background: rgba(255,255,255,0.14);
+  color: #fff;
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+.hero-emergency-ctrl .hec-type option { background: #0b1730; color: #fff; }
 .hec-url-label { display: grid; gap: 6px; font-size: 0.85rem; color: #dbe6ff; margin-top: 8px; }
 .hec-url-label input {
   width: 100%;
