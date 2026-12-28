@@ -1574,7 +1574,7 @@ async function initSync() {
 
   try {
     const { initializeApp } = await import(BASE + "firebase-app.js");
-    const { getFirestore, doc, getDoc, setDoc } = await import(BASE + "firebase-firestore.js");
+    const { getFirestore, doc, collection, getDoc, setDoc } = await import(BASE + "firebase-firestore.js");
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -1778,17 +1778,59 @@ async function initSync() {
       return { payload, json, bytes: uesUtf8Bytes(json) };
     }
 
+    /* Firestore کی ایک دستاویز کی ~1MB حد سے بچنے کے لیے بڑی کلیں (تصاویر والی)
+       الگ الگ دستاویزات میں محفوظ کریں — تصاویر کا معیار گھٹائے بغیر،
+       اور "Data is too large to save live" والا مسئلہ مستقل طور پر ختم */
+    const BLOB_KEY_BYTES = 150000;
+    const BLOB_PREFIX = "blob_";
+    function blobDocRef(k) { return doc(db, "store_data", BLOB_PREFIX + k); }
+    function assembleCloudData(mainPayload, blobGetter) {
+      const out = {};
+      if (!mainPayload || typeof mainPayload !== "object") return out;
+      UES_KEYS.forEach(k => { if (mainPayload[k] !== undefined) out[k] = mainPayload[k]; });
+      if (mainPayload[DONE_KEY] !== undefined) out[DONE_KEY] = mainPayload[DONE_KEY];
+      const bk = Array.isArray(mainPayload.blobKeys) ? mainPayload.blobKeys : [];
+      bk.forEach(k => {
+        const v = blobGetter ? blobGetter(k) : undefined;
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+
     function sendSyncPayload(built, slimmed) {
       const ts = Date.now();
       lastPushedAt = ts;
       lastPushedPayload = built.json;
-      setDoc(STORE_DOC, { payload: built.payload, updatedAt: ts }, { merge: true }).then(() => {
+      const mainPayload = {};
+      const blobs = [];
+      Object.keys(built.payload).forEach(k => {
+        const v = built.payload[k];
+        if (k !== DONE_KEY && uesUtf8Bytes(String(v)) > BLOB_KEY_BYTES) blobs.push({ k: k, v: v });
+        else mainPayload[k] = v;
+      });
+      mainPayload.blobKeys = blobs.map(b => b.k);
+      /* پہلے بڑی الگ دستاویزات، پھر مرکزی دستاویز — تاکہ سننے والے کو مکمل ڈیٹا ملے */
+      const writes = blobs.map(b =>
+        setDoc(blobDocRef(b.k), { payload: { [b.k]: b.v }, updatedAt: ts }, { merge: true })
+      );
+      writes.push(setDoc(STORE_DOC, { payload: mainPayload, updatedAt: ts }, { merge: true }));
+      Promise.all(writes).then(() => {
         /* کامیاب push — sync error صاف */
         try { window.dispatchEvent(new CustomEvent("ues:sync-ok", { detail: { size: built.bytes, slimmed: !!slimmed } })); } catch (eOk) {}
       }).catch((e) => {
         console.warn("[UES sync] push failed:", e && e.message ? e.message : e);
         notifyUesSyncError("failed", built.bytes, e && e.message ? e.message : String(e));
       });
+    }
+
+    function payloadFitsSplitDocs(built) {
+      let mainBytes = 0, maxBlobBytes = 0;
+      Object.keys(built.payload).forEach(k => {
+        const b = uesUtf8Bytes(String(built.payload[k])) + uesUtf8Bytes(k) + 64;
+        if (k !== DONE_KEY && b > BLOB_KEY_BYTES) { if (b > maxBlobBytes) maxBlobBytes = b; }
+        else mainBytes += b;
+      });
+      return mainBytes <= MAX_SYNC_BYTES && maxBlobBytes <= MAX_SYNC_BYTES;
     }
 
     function doPush() {
@@ -1801,7 +1843,8 @@ async function initSync() {
       function attempt(slimPass) {
         const built = buildSyncPayload();
         if (!built) { finish(); return; }
-        if (built.bytes <= MAX_SYNC_BYTES) {
+        /* الگ الگ دستاویزات میں محفوظpossible ہو تو تصاویر بالکل نہ گھٹائیں */
+        if (payloadFitsSplitDocs(built)) {
           sendSyncPayload(built, slimPass > 0);
           finish();
           return;
@@ -1816,7 +1859,7 @@ async function initSync() {
         slimSyncedImagesToFit(built.bytes, SYNC_SLIM_TARGET_BYTES).then(function (changed) {
           if (!changed) {
             const again = buildSyncPayload();
-            if (again && again.bytes <= MAX_SYNC_BYTES) { sendSyncPayload(again, slimPass > 0); finish(); }
+            if (again && payloadFitsSplitDocs(again)) { sendSyncPayload(again, slimPass > 0); finish(); }
             else { notifyUesSyncError("too_large", again ? again.bytes : built.bytes, MAX_SYNC_BYTES); finish(); }
             return;
           }
@@ -1840,7 +1883,17 @@ async function initSync() {
 
     const snap = await getDoc(STORE_DOC);
     if (snap.exists() && snap.data().payload) {
-      const cloudData = snap.data().payload;
+      const mainData = snap.data();
+      let cloudData = assembleCloudData(mainData.payload);
+      const blobKeys = Array.isArray(mainData.payload.blobKeys) ? mainData.payload.blobKeys : [];
+      if (blobKeys.length) {
+        const blobSnaps = await Promise.all(blobKeys.map(k => getDoc(blobDocRef(k)).catch(() => null)));
+        const vals = {};
+        blobSnaps.forEach(function (bs, i) {
+          if (bs && bs.exists() && bs.data() && bs.data().payload) vals[blobKeys[i]] = bs.data().payload[blobKeys[i]];
+        });
+        cloudData = assembleCloudData(mainData.payload, function (k) { return vals[k]; });
+      }
       let cloudScrubbed = false;
       UES_KEYS.forEach(function (k) {
         if (!cloudData[k]) return;
@@ -1865,7 +1918,7 @@ async function initSync() {
         }
       });
       if (changedKeys.length) {
-        const cloudTs = Number(snap.data().updatedAt || 0);
+        const cloudTs = Number(mainData.updatedAt || 0);
         const localTs = getLocalTs(cloudTs);
         /* فیصلہ وقت کے بلیہ: کلاؤڈ نیا ہی تو لاگ ان/ری لوڈ — ورنہ مقامی نیا ہے،
            کلاؤڈ پرانا مقامی ڈیٹا نہ مٹائے اور صفحہ خودبخود ری سٹارٹ نہ ہو */
@@ -1904,11 +1957,21 @@ async function initSync() {
     /* ---- لائیو سننے والا: کسی اور ڈیوائس کی تبدیلی اسی وقت لائیو ہو جائے ---- */
     try {
       const { onSnapshot } = await import(BASE + "firebase-firestore.js");
-      onSnapshot(STORE_DOC, function (snap) {
+      onSnapshot(collection(db, "store_data"), function (snap) {
         try {
-          if (!snap.exists()) return;
-          const d = snap.data();
-          if (!d || !d.payload) return;
+          let mainDoc = null;
+          const byId = {};
+          snap.forEach(function (dd) { byId[dd.id] = dd; if (dd.id === "main_store") mainDoc = dd; });
+          if (!mainDoc) return;
+          const m = mainDoc.data();
+          if (!m || !m.payload) return;
+          const d = {
+            payload: assembleCloudData(m.payload, function (k) {
+              const bd = byId[BLOB_PREFIX + k];
+              return bd && bd.exists() && bd.data() && bd.data().payload ? bd.data().payload[k] : undefined;
+            }),
+            updatedAt: m.updatedAt
+          };
           /* اپنا ہی push واپس آیا ہو تو نظر انداز — لیکن دوسرے ڈیوائس کی تبدیلی
              (خاص طور پر درخواست کا فیصلہ) 8 سیکنڈ کی شرط سے ضائع نہ ہو */
           try {
