@@ -2881,7 +2881,7 @@
     var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
     list.push(nc);
     saveCategories(list);
-    addSampleProductForCategory(nc);
+    addSampleProductForCategory(nc, "both");
     renderCategories();
     renderCatsList();
     renderProducts();
@@ -3010,6 +3010,7 @@
   function filteredProducts() {
     var hasSession = !!getSession();
     return getProducts().filter(function (p) {
+      if (p && p.sampleFor === "deals") return false; /* خصوصی رعایت کا نمونہ صرف اُسی سیکشن میں */
       if (productHiddenIn(p, "featured") && !hasSession) return false; /* چھپی ہوئی پروڈکٹ صرف انتظامیہ کو */
       var catOk = activeCat === "all" || p.cat === activeCat;
       var term = searchTerm.trim().toLowerCase();
@@ -3041,6 +3042,7 @@
     if (!grid) return;
     var hasSession = !!getSession();
     var deals = getProducts().filter(function (p) {
+      if (p && p.sampleFor === "featured") return false; /* نمایاں مصنوعات کا نمونہ صرف اُسی سیکشن میں */
       if (productHiddenIn(p, "deal") && !hasSession) return false;
       /* صرف واضح deal نشان — پرانی قیمت/نئی قیمت سے خودکار شمولیت ختم (نمایاں مصنوعات سے کوئی تعلق نہیں) */
       if (p.deal !== true) return false;
@@ -4117,34 +4119,44 @@
   }
   function saveCategories(list) { lsSet(LS_CATS, list); }
 
-  /* نئی کیٹیگری کے لیے خودکار نمونہ پروڈکٹ — تاکہ نئی کیٹیگری خالی نہ رہے
-     اور انتظامیہ اس کارڈ میں مواد (نام، قیمت، تصویر وغیرہ) فیڈ کر سکے */
-  function makeCategorySampleProduct(cat) {
+  /* نئی کیٹیگری کے لیے خودکار نمونہ پروڈکٹ — ہر سیکشن کا اپنا الگ نمونہ کارڈ،
+     تاکہ نمایاں مصنوعات اور خصوصی رعایت میں نئی کیٹیگری کا کوئی آپس میں تعلق نہ ہو */
+  function makeCategorySampleProduct(cat, sec) {
     var nm = String((cat && cat.name) || "").trim();
+    var isDealSec = sec === "deals" || sec === "deal";
     return {
-      id: "sp_" + (cat && cat.id ? cat.id : Date.now()),
+      id: (isDealSec ? "spd_" : "spf_") + (cat && cat.id ? cat.id : Date.now()),
       name: (nm ? nm + " - " : "") + (isEN() ? "Sample Product" : "نمونہ پروڈکٹ"),
       price: 1000,
-      oldPrice: 1200,
+      oldPrice: isDealSec ? 1200 : 0,
       cat: cat.id,
       icon: (cat && cat.icon) || "⚡",
       featured: true,
-      deal: true,
+      deal: isDealSec,
+      sampleFor: isDealSec ? "deals" : "featured",
       image: "",
       sample: true
     };
   }
 
-  function addSampleProductForCategory(cat) {
+  /* sec: "featured" | "deals" | "both" — صرف مطلوبہ سیکشن کے لیے نمونہ بنائیں */
+  function addSampleProductForCategory(cat, sec) {
     if (!cat || !cat.id) return false;
     var products = getProducts();
-    if (products.some(function (p) { return p && p.cat === cat.id; })) return false;
-    products.unshift(makeCategorySampleProduct(cat));
-    saveProducts(products);
-    return true;
+    var secs = sec === "both" || !sec ? ["featured", "deals"] : [sec];
+    var changed = false;
+    secs.forEach(function (s) {
+      var wantId = makeCategorySampleProduct(cat, s).id;
+      var exists = products.some(function (p) {
+        return p && (p.id === wantId || (p.cat === cat.id && (p.sampleFor === s || (!p.sampleFor && (!p.deal) === (s === "featured")))));
+      });
+      if (!exists) { products.unshift(makeCategorySampleProduct(cat, s)); changed = true; }
+    });
+    if (changed) saveProducts(products);
+    return changed;
   }
 
-  /* پہلے سے موجود خالی کیٹیگریز (مثلاً Holders) کے لیے بھی ایک بار نمونہ کارڈ
+  /* پہلے سے موجود خالی کیٹیگریز (مثلاً Holders) کے لیے بھی ایک بار الگ الگ نمونہ کارڈ
      خودبخود بن جائے — صرف ایک بار، تاکہ صارف کے حذف کردہ کارڈ واپس نہ آئیں */
   function ensureCategorySamples() {
     var cats = getCategories();
@@ -4152,11 +4164,10 @@
     var changedCats = false, changedProds = false;
     cats.forEach(function (c) {
       if (!c || !c.id || c.sampleSeeded) return;
-      var has = products.some(function (p) { return p && p.cat === c.id; });
-      if (!has) {
-        products.unshift(makeCategorySampleProduct(c));
-        changedProds = true;
-      }
+      var hasF = products.some(function (p) { return p && p.cat === c.id && !(p.sampleFor === "deals"); });
+      var hasD = products.some(function (p) { return p && p.cat === c.id && !(p.sampleFor === "featured"); });
+      if (!hasF) { products.unshift(makeCategorySampleProduct(c, "featured")); changedProds = true; }
+      if (!hasD) { products.unshift(makeCategorySampleProduct(c, "deals")); changedProds = true; }
       c.sampleSeeded = true;
       changedCats = true;
     });
@@ -4230,7 +4241,7 @@
     var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
     list.push(nc);
     saveCategories(list);
-    addSampleProductForCategory(nc);
+    addSampleProductForCategory(nc, "both");
     $("catName").value = "";
     $("catIcon").value = "";
     renderCategories();
@@ -6825,26 +6836,22 @@
     return list.map(function (c) { return c.id; }).filter(Boolean);
   }
 
-  /* ہر سیکشن کی اپنی محفوظ کٹریگری فہرست:
-     - نئی کٹریگری (نیا آئیڈی) خودکار دونوں برز میں شامل ہو جائے
+  /* ہر سیکشن کی اپنی محفوظ کٹریگری فہرست — نئی کٹریگری خودکار دوسرے سیکشن میں نہیں جاتی:
+     - ہر سیکشن کے بٹن اپنی الگ محفوظ فہرست رکھتے ہیں (+ سے جس سیکشن میں چاہیں شامل کریں)
      - حذف کردہ کٹریگری برز سے اٹھ جائے
-     - +/- سے ہٹائی گئی کٹریگری دوبارہ خودکار واپس نہ آئے */
+     - − سے ہٹائی گئی کٹریگری دوبارہ خودکار واپس نہ آئے */
   function getCatBars(avail) {
     if (!Array.isArray(avail)) avail = catAvail();
     var b = lsGet(LS_CATBARS, null);
     if (!b || typeof b !== "object") b = {};
     var before = JSON.stringify(b);
-    if (!Array.isArray(b.seen)) b.seen = [];
-    var fresh = avail.filter(function (id) { return b.seen.indexOf(id) === -1; });
     ["products", "deals"].forEach(function (sec) {
       var arr = Array.isArray(b[sec]) ? b[sec].slice() : ["all"].concat(avail);
       arr = arr.filter(function (c) { return c === "all" || avail.indexOf(c) !== -1; });
-      fresh.forEach(function (id) { if (arr.indexOf(id) === -1) arr.push(id); });
       if (arr.indexOf("all") === -1) arr.unshift("all");
       if (!arr.length) arr = ["all"];
       b[sec] = arr;
     });
-    fresh.forEach(function (id) { b.seen.push(id); });
     if (JSON.stringify(b) !== before) { try { lsSet(LS_CATBARS, b); } catch (e) {} }
     return b;
   }
@@ -6993,7 +7000,7 @@
     var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
     list.push(nc);
     saveCategories(list);
-    addSampleProductForCategory(nc);
+    addSampleProductForCategory(nc, sec === "deals" ? "deals" : "featured");
     var all = getCatBars(catAvail());
     if (!all[sec]) all[sec] = ["all"];
     if (all[sec].indexOf(nc.id) === -1) all[sec].push(nc.id);
