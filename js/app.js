@@ -3144,24 +3144,7 @@
     /* نیچے/بائٹوں کی سیٹ صرف حقیقی تصاویر کے اندر (نیا کارڈ آخر میں ہوتا ہے) */
     if (next) next.disabled = occView.idx >= Math.max(0, (occView.n || occView.total) - 1);
     occMarkCenter();
-    if (occView.seen && n > 0) {
-      occView.seen.add(occView.idx);
-      if (!occView.scrolled && occView.seen.size >= n) {
-        occView.scrolled = true;
-        var sec = document.getElementById("occasions");
-        var sib = sec && sec.nextElementSibling;
-        if (sib && sib.tagName === "SECTION") {
-          window.setTimeout(function () {
-            var top = sib.getBoundingClientRect().top + window.pageYOffset;
-            window.scrollTo({ top: top, behavior: "smooth" });
-            window.setTimeout(function () {
-              var t2 = sib.getBoundingClientRect().top + window.pageYOffset;
-              if (Math.abs(window.pageYOffset - t2) > 60) window.scrollTo({ top: t2, behavior: "auto" });
-            }, 1400);
-          }, 900);
-        }
-      }
-    }
+    /* خودکار سکرول (آخری سیکشن پر جانا) مکمل ختم — صرف صارف کی اپنی حرکت پر سکرول ہو */
   }
 
   function occGo(dir) {
