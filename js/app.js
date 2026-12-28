@@ -2847,11 +2847,16 @@
     if (icon !== null && String(icon).trim()) icon = String(icon).trim();
     else icon = "⚡";
     var list = getCategories();
-    list.push({ id: "c" + Date.now(), name: name, icon: icon });
+    var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
+    list.push(nc);
     saveCategories(list);
+    addSampleProductForCategory(nc);
     renderCategories();
     renderCatsList();
+    renderProducts();
+    renderDeals();
     applySettings();
+    try { fillProductSelect(); } catch (eFill) {}
     toast(isEN() ? ("Category added: " + name) : ("🗂 نئی کیٹیگری شامل ہو گئی: " + name));
   }
 
@@ -3749,6 +3754,7 @@
         var idx = list.findIndex(function (x) { return x.id === id; });
         if (idx === -1) return;
         list[idx].image = data;
+        delete list[idx].sample;
         saveProducts(list);
         renderAllProducts();
         toast("✅ پروڈکٹ کی تصویر اپ ڈیٹ ہو گئی۔");
@@ -4078,6 +4084,54 @@
   }
   function saveCategories(list) { lsSet(LS_CATS, list); }
 
+  /* نئی کیٹیگری کے لیے خودکار نمونہ پروڈکٹ — تاکہ نئی کیٹیگری خالی نہ رہے
+     اور انتظامیہ اس کارڈ میں مواد (نام، قیمت، تصویر وغیرہ) فیڈ کر سکے */
+  function makeCategorySampleProduct(cat) {
+    var nm = String((cat && cat.name) || "").trim();
+    return {
+      id: "sp_" + (cat && cat.id ? cat.id : Date.now()),
+      name: (nm ? nm + " - " : "") + (isEN() ? "Sample Product" : "نمونہ پروڈکٹ"),
+      price: 1000,
+      oldPrice: 1200,
+      cat: cat.id,
+      icon: (cat && cat.icon) || "⚡",
+      featured: true,
+      deal: true,
+      image: "",
+      sample: true
+    };
+  }
+
+  function addSampleProductForCategory(cat) {
+    if (!cat || !cat.id) return false;
+    var products = getProducts();
+    if (products.some(function (p) { return p && p.cat === cat.id; })) return false;
+    products.unshift(makeCategorySampleProduct(cat));
+    saveProducts(products);
+    return true;
+  }
+
+  /* پہلے سے موجود خالی کیٹیگریز (مثلاً Holders) کے لیے بھی ایک بار نمونہ کارڈ
+     خودبخود بن جائے — صرف ایک بار، تاکہ صارف کے حذف کردہ کارڈ واپس نہ آئیں */
+  function ensureCategorySamples() {
+    var cats = getCategories();
+    var products = getProducts();
+    var changedCats = false, changedProds = false;
+    cats.forEach(function (c) {
+      if (!c || !c.id || c.sampleSeeded) return;
+      var has = products.some(function (p) { return p && p.cat === c.id; });
+      if (!has) {
+        products.unshift(makeCategorySampleProduct(c));
+        changedProds = true;
+      }
+      c.sampleSeeded = true;
+      changedCats = true;
+    });
+    if (changedProds) saveProducts(products);
+    if (changedCats) saveCategories(cats);
+    return changedProds;
+  }
+
   function renderCategories() {
     var list = getCategories();
     /* ناموں کا نقشہ تازہ کریں */
@@ -4140,12 +4194,17 @@
     var icon = $("catIcon").value.trim() || "⚡";
     if (!name) { toast("کیٹیگری کا نام لازمی ہے!"); return; }
     var list = getCategories();
-    list.push({ id: "c" + Date.now(), name: name, icon: icon });
+    var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
+    list.push(nc);
     saveCategories(list);
+    addSampleProductForCategory(nc);
     $("catName").value = "";
     $("catIcon").value = "";
     renderCategories();
     renderCatsList();
+    renderProducts();
+    renderDeals();
+    try { renderSettingsProducts(); } catch (eSpList) {}
     applySettings(); /* ٹیکسٹ/ڈیزائن دوبارہ لگیں */
     toast("🗂 نئی کیٹیگری شامل ہو گئی — نیا کارڈ نظر آئے گا۔");
   }
@@ -4179,6 +4238,10 @@
       ? 'Delete category "' + (c ? c.name : "") + '"? Its products will be shown under "Others".'
       : 'کیٹیگری "' + (c ? c.name : "") + '" حذف کریں؟ اس کے پروڈکٹس "دیگر" میں دکھائے جائیں گے۔')) return;
     saveCategories(list.filter(function (x) { return x.id !== id; }));
+    /* اسی کیٹیگری کا غیر ترمیم شدہ نمونہ کارڈ بھی ہٹا دیں (ورنہ "دیگر" میں رہ جائے) */
+    var allProds = getProducts();
+    var keptProds = allProds.filter(function (p) { return !(p && p.cat === id && p.sample); });
+    if (keptProds.length !== allProds.length) saveProducts(keptProds);
     if (activeCat === id) activeCat = "all";
     renderCategories();
     renderCatsList();
@@ -4711,6 +4774,7 @@
       products[idx].deal = oldPrice > price;
       if ($("editCat") && $("editCat").value) products[idx].cat = $("editCat").value;
       if ($("editFeatured")) products[idx].featured = $("editFeatured").checked;
+      delete products[idx].sample; /* ترمیم کے بعد یہ نارمل پروڈکٹ ہے */
       if (image) products[idx].image = image;
       if (image) dropCardTexts("product", editProductId);
       saveProducts(products);
@@ -5097,6 +5161,7 @@
       } else {
         products[idx].name = req.newValue;
       }
+      delete products[idx].sample;
       saveProducts(products);
     } else if (req.type === "edit") {
       var eidx = products.findIndex(function (p) { return p.id === req.productId; });
@@ -5112,13 +5177,14 @@
       if (c.image) { products[eidx].image = c.image; dropCardTexts("product", req.productId); }
       if (c.cat) products[eidx].cat = c.cat;
       if (c.featured !== undefined) products[eidx].featured = !!c.featured;
+      delete products[eidx].sample;
       saveProducts(products);
     } else if (req.type === "cardImage") {
       dropCardTexts(req.target, req.targetId); /* پرانا اسنیپ شٹ — منظوری پر نئی تصویر مستقل رہے */
       var ok = false;
       if (req.target === "product") {
         var pl = getProducts(); var pi = pl.findIndex(function (x) { return x.id === req.targetId; });
-        if (pi !== -1) { pl[pi].image = req.image; saveProducts(pl); ok = true; }
+        if (pi !== -1) { pl[pi].image = req.image; delete pl[pi].sample; saveProducts(pl); ok = true; }
       } else if (req.target === "dealer") {
         var dl = getDealers(); var di = dl.findIndex(function (x) { return x.id === req.targetId; });
         if (di !== -1) { dl[di].image = req.image; saveDealers(dl); ok = true; }
@@ -6877,9 +6943,10 @@
     if (icon !== null && String(icon).trim()) icon = String(icon).trim();
     else icon = "⚡";
     var list = getCategories();
-    var nc = { id: "c" + Date.now(), name: name, icon: icon };
+    var nc = { id: "c" + Date.now(), name: name, icon: icon, sampleSeeded: true };
     list.push(nc);
     saveCategories(list);
+    addSampleProductForCategory(nc);
     var all = getCatBars(catAvail());
     if (!all[sec]) all[sec] = ["all"];
     if (all[sec].indexOf(nc.id) === -1) all[sec].push(nc.id);
@@ -7679,6 +7746,7 @@
     try { cleanupStaleImageSnapshots(); } catch (eClean) {}
     getProducts(); // ensure defaults saved
     getSettings(); // ensure settings defaults saved
+    try { ensureCategorySamples(); } catch (eSamples) {} /* خالی نئی کیٹیگریز کے لیے نمونہ کارڈ */
     applySettings();
     applyEmergencyNotice();
     loadLogo();

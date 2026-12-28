@@ -1622,7 +1622,119 @@ async function initSync() {
       return t;
     }
     function noteLocalWrite() { try { origSetItem(LOCAL_TS_KEY, String(Date.now())); } catch (e) {} }
-    function doPush() {
+    /* ---- بڑے cloud payload کا خودکار علاج ----
+       Firestore کی ایک دستاویز کی حد ~1MB ہے۔ جب تصاویر (base64) کی وجہ سے payload
+       حد سے بڑا ہو جائے تو push روکنے/ایرر دکھانے کے بجائے بڑی تصاویر خودکار
+       کمپریس کر کے دوبارہ push کریں — ڈیٹا ضائع کیے بغیر۔ */
+    const SYNC_SLIM_TARGET_BYTES = 920000;
+    const MIN_SYNC_IMAGE_CHARS = 2500;
+    let pushRunning = false, pushQueued = false;
+
+    function collectSyncImageStrings(v, out) {
+      if (!v || typeof v !== "object") return;
+      if (Array.isArray(v)) {
+        for (var i = 0; i < v.length; i++) {
+          var x = v[i];
+          if (typeof x === "string") { if (x.indexOf("data:image/") === 0) out.push(x); }
+          else if (x && typeof x === "object") collectSyncImageStrings(x, out);
+        }
+        return;
+      }
+      Object.keys(v).forEach(function (k) {
+        var y = v[k];
+        if (typeof y === "string") { if (y.indexOf("data:image/") === 0) out.push(y); }
+        else if (y && typeof y === "object") collectSyncImageStrings(y, out);
+      });
+    }
+
+    function shrinkSyncDataUrl(dataUrl, maxChars, cb) {
+      var img = new Image();
+      img.onerror = function () { cb(""); };
+      img.onload = function () {
+        try {
+          var w0 = img.naturalWidth || img.width;
+          var h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) { cb(""); return; }
+          var scale = Math.min(1, 1200 / Math.max(w0, h0));
+          var q = 0.82, tries = 0, best = "";
+          function step() {
+            var w = Math.max(1, Math.round(w0 * scale));
+            var h = Math.max(1, Math.round(h0 * scale));
+            var c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            var ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var d = "";
+            try { d = c.toDataURL("image/webp", q); } catch (e) { d = ""; }
+            if (!d || d.indexOf("data:image/webp") !== 0) {
+              try { d = c.toDataURL("image/jpeg", q); } catch (e2) { d = ""; }
+            }
+            if (d && (!best || d.length < best.length)) best = d;
+            if (d && d.length <= maxChars) { cb(d); return; }
+            tries++;
+            if (tries > 10 || scale < 0.03) { cb(best); return; }
+            var ratio = d ? Math.sqrt(maxChars / d.length) : 0.8;
+            scale *= Math.min(0.92, Math.max(0.4, ratio * 0.94));
+            q = Math.max(0.32, q * 0.9);
+            step();
+          }
+          step();
+        } catch (e) { cb(""); }
+      };
+      img.src = dataUrl;
+    }
+
+    function slimSyncedImagesToFit(startBytes, targetBytes) {
+      return new Promise(function (resolve) {
+        var slots = [];
+        UES_KEYS.forEach(function (k) {
+          if (k === "ues_edits_v1" || k === "ues_texts_v1") return; /* snapshot media is scrubbed before push */
+          var raw = "";
+          try { raw = localStorage.getItem(k) || ""; } catch (e) { return; }
+          if (raw.indexOf("data:image/") === -1) return;
+          var obj;
+          try { obj = JSON.parse(raw); } catch (e) { return; }
+          if (!obj || typeof obj !== "object") return;
+          var found = [];
+          collectSyncImageStrings(obj, found);
+          var seen = {};
+          found.forEach(function (url) {
+            if (!url || url.length <= MIN_SYNC_IMAGE_CHARS || seen[url]) return;
+            seen[url] = true;
+            slots.push({ key: k, url: url, len: url.length });
+          });
+        });
+        slots.sort(function (a, b) { return b.len - a.len; });
+        if (!slots.length) { resolve(0); return; }
+        var need = startBytes - targetBytes;
+        var changed = 0, idx = 0;
+        (function next() {
+          if (need <= 0 || idx >= slots.length) { resolve(changed); return; }
+          var s = slots[idx++];
+          if (s.len <= MIN_SYNC_IMAGE_CHARS) { resolve(changed); return; }
+          var cap = Math.max(MIN_SYNC_IMAGE_CHARS, s.len - need - 6000);
+          if (cap >= s.len) cap = Math.max(MIN_SYNC_IMAGE_CHARS, Math.round(s.len * 0.85));
+          shrinkSyncDataUrl(s.url, cap, function (newUrl) {
+            if (!newUrl || newUrl.length >= s.len) { next(); return; }
+            try {
+              var raw = localStorage.getItem(s.key) || "";
+              if (raw.indexOf(s.url) !== -1) {
+                var parts = raw.split(s.url);
+                var occ = parts.length - 1;
+                origSetItem(s.key, parts.join(newUrl));
+                need -= (s.len - newUrl.length) * occ;
+                changed++;
+              }
+            } catch (e) {}
+            next();
+          });
+        })();
+      });
+    }
+
+    function buildSyncPayload() {
       const payload = {};
       UES_KEYS.forEach(k => {
         let v = localStorage.getItem(k);
@@ -1648,25 +1760,59 @@ async function initSync() {
         }
       } catch (eMerge) {}
       let json = "";
-      try { json = JSON.stringify(payload); } catch (e) { return; }
-      /* Firestore document limit ~1MB — بہت بڑا payload (بڑی base64 تصاویر) نہ بھیجیں
-         ورنہ push خاموشی سے fail ہو کر پرانا cloud data لوکل فوٹو مٹا دیتا ہے */
-      const payloadBytes = uesUtf8Bytes(json);
-      if (payloadBytes > MAX_SYNC_BYTES) {
-        console.warn("[UES sync] payload too large, skip cloud push:", json.length, payloadBytes);
-        notifyUesSyncError("too_large", payloadBytes, MAX_SYNC_BYTES);
-        return;
-      }
+      try { json = JSON.stringify(payload); } catch (e) { return null; }
+      return { payload, json, bytes: uesUtf8Bytes(json) };
+    }
+
+    function sendSyncPayload(built, slimmed) {
       const ts = Date.now();
       lastPushedAt = ts;
-      lastPushedPayload = json;
-      setDoc(STORE_DOC, { payload, updatedAt: ts }, { merge: true }).then(() => {
+      lastPushedPayload = built.json;
+      setDoc(STORE_DOC, { payload: built.payload, updatedAt: ts }, { merge: true }).then(() => {
         /* کامیاب push — sync error صاف */
-        try { window.dispatchEvent(new CustomEvent("ues:sync-ok", { detail: { size: payloadBytes } })); } catch (eOk) {}
+        try { window.dispatchEvent(new CustomEvent("ues:sync-ok", { detail: { size: built.bytes, slimmed: !!slimmed } })); } catch (eOk) {}
       }).catch((e) => {
         console.warn("[UES sync] push failed:", e && e.message ? e.message : e);
-        notifyUesSyncError("failed", payloadBytes, e && e.message ? e.message : String(e));
+        notifyUesSyncError("failed", built.bytes, e && e.message ? e.message : String(e));
       });
+    }
+
+    function doPush() {
+      if (pushRunning) { pushQueued = true; return; }
+      pushRunning = true;
+      function finish() {
+        pushRunning = false;
+        if (pushQueued) { pushQueued = false; doPush(); }
+      }
+      function attempt(slimPass) {
+        const built = buildSyncPayload();
+        if (!built) { finish(); return; }
+        if (built.bytes <= MAX_SYNC_BYTES) {
+          sendSyncPayload(built, slimPass > 0);
+          finish();
+          return;
+        }
+        if (slimPass >= 3) {
+          console.warn("[UES sync] payload too large even after optimizing images:", built.bytes);
+          notifyUesSyncError("too_large", built.bytes, MAX_SYNC_BYTES);
+          finish();
+          return;
+        }
+        console.warn("[UES sync] payload over limit — auto-optimizing images:", built.bytes);
+        slimSyncedImagesToFit(built.bytes, SYNC_SLIM_TARGET_BYTES).then(function (changed) {
+          if (!changed) {
+            const again = buildSyncPayload();
+            if (again && again.bytes <= MAX_SYNC_BYTES) { sendSyncPayload(again, slimPass > 0); finish(); }
+            else { notifyUesSyncError("too_large", again ? again.bytes : built.bytes, MAX_SYNC_BYTES); finish(); }
+            return;
+          }
+          attempt(slimPass + 1);
+        }).catch(function () {
+          notifyUesSyncError("failed", built.bytes, "optimize");
+          finish();
+        });
+      }
+      attempt(0);
     }
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
