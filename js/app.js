@@ -310,10 +310,11 @@
   /* ========================= Emergency Notice (images/videos before website opens) ========================= */
   var LS_EMG_SEEN = "ues_emg_seen_v1";
   var EMG_MAX_ITEMS = 8; /* زیادہ سے زیادہ ہنگامی تصاویر/ویڈیوز */
-  /* ہنگامی تصاویر/ویڈیوز ایک بار دیکھ/بند کرنے کے بعد دوبارہ نہ کھلیں (اسی وزٹر کے لیے)۔
-     نئی فہرست یا دوبارہ Save کرنے پر شناخت بدل جاتی ہے تو دوبارہ دکھیں گی۔ */
+  /* وزٹر کی درخواست: لنک بند کر کے دوبارہ کھولنے پر ایمرجنسی فوٹو ایک بار نظر آئے۔
+     "دیکھ لیا" کی یادداشت اسی ٹیب/وزٹ (session) تک محدود — localStorage میں مستقل نہیں رکھی جاتی،
+     تاکہ اگلی بار لنک کھولنے پر کسٹمر کو فوٹو دوبارہ دکھے، اور اسی وزٹ میں ✕ کے بعد دوبارہ نہ آئے۔ */
   var emergencySeenMem = "";
-  try { emergencySeenMem = localStorage.getItem(LS_EMG_SEEN) || ""; } catch (eEmgSeen) {}
+  try { emergencySeenMem = sessionStorage.getItem(LS_EMG_SEEN) || ""; } catch (eEmgSeen) {}
   var emergencyShownSig = ""; /* اسی صفحے پر اس وقت کھلی ہوئی ہنگامی نوٹس کی شناخت */
   /* Save دبانے کے بعد اس ٹیب میں ہنگامی نوٹس دوبارہ نہ کھلے — صارف کی درخواست:
      "Save پر کلک کیا جائے تو صفحہ ہنگامی تصویر سے شروع نہ ہو"۔ نئے ٹیب/وزٹ پر
@@ -383,7 +384,7 @@
   }
   function emergencySeenKey() {
     try {
-      var v = localStorage.getItem(LS_EMG_SEEN);
+      var v = sessionStorage.getItem(LS_EMG_SEEN);
       if (v) { emergencySeenMem = v; return v; }
     } catch (eEmgSeen2) {}
     return emergencySeenMem;
@@ -391,7 +392,8 @@
   function markEmergencySeen(sig) {
     if (!sig) return;
     emergencySeenMem = sig;
-    try { localStorage.setItem(LS_EMG_SEEN, sig); } catch (eEmgSeen3) {}
+    try { sessionStorage.setItem(LS_EMG_SEEN, sig); } catch (eEmgSeen3) {}
+    try { localStorage.removeItem(LS_EMG_SEEN); } catch (eEmgSeen4) {} /* پرانی مستقل یادداشت ہٹائیں */
   }
   function clearEmergencySlideTimer() {
     if (emergencySlideTimer) {
@@ -2262,25 +2264,30 @@
     } catch (e) {}
   }
 
-  /* ---------- اسٹوریج بھر جائے تو تصویر خودکار چھوٹی (auto shrink) کر کے دوبارہ محفوظ ---------- */
+  /* ---------- اسٹوریج بھر جائے تو تصویر محفوظ حد تک ہلکی کمپریس (معیار نہیں گھٹائیں) ----------
+     پہلے 0.7× بار بار گھٹانے سے کچھ تصاویر 80×50px (بلر) بن گئی تھیں؛
+     اب کم از کم 720px اور WebP 0.8 کی حد مقرر ہے تاکہ کسٹمر کو صاف تصویر دکھے۔ */
   function shrinkDataUrl(dataUrl, callback) {
     var img = new Image();
     img.onerror = function () { callback(""); };
     img.onload = function () {
-      var scale = 0.7;
-      var w = Math.max(1, Math.round(img.width * scale));
-      var h = Math.max(1, Math.round(img.height * scale));
+      var w0 = img.width, h0 = img.height;
+      if (!w0 || !h0) { callback(""); return; }
+      var long = Math.max(w0, h0);
+      var scale = Math.max(Math.min(1, 720 / long), Math.min(1, 1000 / long));
+      var w = Math.max(1, Math.round(w0 * scale));
+      var h = Math.max(1, Math.round(h0 * scale));
       var c = document.createElement("canvas");
       c.width = w; c.height = h;
       var ctx = c.getContext("2d");
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
       var d = "";
-      try { d = c.toDataURL("image/webp", 0.6); } catch (e) { d = ""; }
+      try { d = c.toDataURL("image/webp", 0.8); } catch (e) { d = ""; }
       if (!d || d.indexOf("data:image/webp") !== 0) {
-        try { d = c.toDataURL("image/jpeg", 0.6); } catch (e2) { d = ""; }
+        try { d = c.toDataURL("image/jpeg", 0.8); } catch (e2) { d = ""; }
       }
-      callback(d && d.length < dataUrl.length ? d : "");
+      callback(d && d.length < dataUrl.length && d.length >= 14000 ? d : "");
     };
     img.src = dataUrl;
   }
@@ -4633,13 +4640,14 @@
             var d3 = enc(c2, 0.82);
             if (d3 && d3.length < data.length) data = d3;
           }
-          /* چھوٹی حد (مثلاً ہنگامی تصاویر) کے لیے مزید کم کریں تاکہ کئی تصاویر کلاؤڈ sync میں آ سکیں */
+          /* چھوٹی حد (مثلاً ہنگامی تصاویر) کے لیے مزید کم کریں — مگر 640px / 0.65 سے نیچے نہیں */
           if (data && data.length > maxChars && maxCharsOpt) {
-            var best = data, q4 = 0.8, scl4 = 0.9;
-            for (var pass = 0; pass < 5; pass++) {
+            var best = data, q4 = 0.82, scl4 = 0.94;
+            for (var pass = 0; pass < 3; pass++) {
               var c4 = document.createElement("canvas");
               c4.width = Math.max(1, Math.round(w * scl4));
               c4.height = Math.max(1, Math.round(h * scl4));
+              if (Math.max(c4.width, c4.height) < 640) break;
               var x4 = c4.getContext("2d");
               x4.fillStyle = "#ffffff";
               x4.fillRect(0, 0, c4.width, c4.height);
@@ -4647,8 +4655,8 @@
               var d4 = enc(c4, q4);
               if (d4 && d4.length < best.length) best = d4;
               if (best.length <= maxChars) break;
-              scl4 *= 0.82;
-              q4 = Math.max(0.45, q4 - 0.08);
+              scl4 *= 0.9;
+              q4 = Math.max(0.65, q4 - 0.06);
             }
             data = best;
           }

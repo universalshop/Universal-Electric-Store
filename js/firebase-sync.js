@@ -1622,12 +1622,14 @@ async function initSync() {
       return t;
     }
     function noteLocalWrite() { try { origSetItem(LOCAL_TS_KEY, String(Date.now())); } catch (e) {} }
-    /* ---- بڑے cloud payload کا خودکار علاج ----
-       Firestore کی ایک دستاویز کی حد ~1MB ہے۔ جب تصاویر (base64) کی وجہ سے payload
-       حد سے بڑا ہو جائے تو push روکنے/ایرر دکھانے کے بجائے بڑی تصاویر خودکار
-       کمپریس کر کے دوبارہ push کریں — ڈیٹا ضائع کیے بغیر۔ */
-    const SYNC_SLIM_TARGET_BYTES = 920000;
-    const MIN_SYNC_IMAGE_CHARS = 2500;
+    /* ---- بڑے cloud payload کا محفوظ علاج (تصویر کا معیار NEVER خراب) ----
+       Firestore کی ایک دستاویز کی حد ~1MB ہے۔ جب payload حد سے بڑا ہو تو صرف
+       ہلکی WebP کمپریشن کی جاتی ہے، اور تصویر کو 720px / 14KB سے نیچے کبھی نہیں
+       گھٹایا جاتا — ورنہ کسٹمر کو بلری تصویر نظر آتی تھی۔ */
+    const SYNC_SLIM_TARGET_BYTES = 950000;
+    const MIN_SYNC_IMAGE_CHARS = 14000;
+    const MIN_SYNC_IMAGE_SIDE = 720;
+    const MAX_SYNC_IMAGE_SIDE = 1000;
     let pushRunning = false, pushQueued = false;
 
     function collectSyncImageStrings(v, out) {
@@ -1655,9 +1657,13 @@ async function initSync() {
           var w0 = img.naturalWidth || img.width;
           var h0 = img.naturalHeight || img.height;
           if (!w0 || !h0) { cb(""); return; }
-          var scale = Math.min(1, 1200 / Math.max(w0, h0));
-          var q = 0.82, tries = 0, best = "";
-          function step() {
+          var long = Math.max(w0, h0);
+          var minScale = Math.min(1, MIN_SYNC_IMAGE_SIDE / long);
+          var scale = Math.min(1, MAX_SYNC_IMAGE_SIDE / long);
+          var qualities = [0.82, 0.78, 0.74, 0.72];
+          var best = "";
+          var shrinkRounds = 0;
+          function encodeAt(q) {
             var w = Math.max(1, Math.round(w0 * scale));
             var h = Math.max(1, Math.round(h0 * scale));
             var c = document.createElement("canvas");
@@ -1671,16 +1677,24 @@ async function initSync() {
             if (!d || d.indexOf("data:image/webp") !== 0) {
               try { d = c.toDataURL("image/jpeg", q); } catch (e2) { d = ""; }
             }
-            if (d && (!best || d.length < best.length)) best = d;
-            if (d && d.length <= maxChars) { cb(d); return; }
-            tries++;
-            if (tries > 10 || scale < 0.03) { cb(best); return; }
-            var ratio = d ? Math.sqrt(maxChars / d.length) : 0.8;
-            scale *= Math.min(0.92, Math.max(0.4, ratio * 0.94));
-            q = Math.max(0.32, q * 0.9);
-            step();
+            return d;
           }
-          step();
+          function step(qi) {
+            var d = encodeAt(qualities[qi]);
+            /* واضح طور پر بلر/چھوٹی تصویر کبھی قبول نہیں */
+            if (d && d.length >= MIN_SYNC_IMAGE_CHARS && (!best || d.length < best.length)) best = d;
+            if (d && d.length <= maxChars && d.length >= MIN_SYNC_IMAGE_CHARS) { cb(d); return; }
+            if (qi + 1 < qualities.length) { step(qi + 1); return; }
+            /* صرف اتنا سائز گھٹائیں کہ تصویر 720px اور معیار 0.72 سے نیچے نہ جائے */
+            if (scale > minScale + 0.01 && shrinkRounds < 2) {
+              scale = Math.max(minScale, scale * 0.88);
+              shrinkRounds++;
+              step(qualities.length - 2);
+              return;
+            }
+            cb(best);
+          }
+          step(0);
         } catch (e) { cb(""); }
       };
       img.src = dataUrl;
@@ -1792,8 +1806,8 @@ async function initSync() {
           finish();
           return;
         }
-        if (slimPass >= 3) {
-          console.warn("[UES sync] payload too large even after optimizing images:", built.bytes);
+        if (slimPass >= 2) {
+          console.warn("[UES sync] payload too large even after gentle image optimization:", built.bytes);
           notifyUesSyncError("too_large", built.bytes, MAX_SYNC_BYTES);
           finish();
           return;
