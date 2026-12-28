@@ -6831,22 +6831,32 @@
     return list.map(function (c) { return c.id; }).filter(Boolean);
   }
 
-  /* ہر سیکشن کی اپنی محفوظ کٹریگری فہرست — نئی کٹریگری خودکار دوسرے سیکشن میں نہیں جاتی:
-     - ہر سیکشن کے بٹن اپنی الگ محفوظ فہرست رکھتے ہیں (+ سے جس سیکشن میں چاہیں شامل کریں)
-     - حذف کردہ کٹریگری برز سے اٹھ جائے
-     - − سے ہٹائی گئی کٹریگری دوبارہ خودکار واپس نہ آئے */
+  /* ہر سیکشن کی اپنی محفوظ کٹریگری فہرست:
+     - نئی کیٹیگری "کیٹیگریز" سے بنتے ہی نمایاں مصنوعات (Featured Products) کے بار سے جڑ جائے
+     - خصوصی رعایت (Deals) کے بار سے اس کا کوئی خودکار تعلق نہ ہو (صرف + سے شامل کریں)
+     - حذف کردہ کٹریگری برز سے اٹھ جائے، − سے ہٹائی گئی دوبارہ خودکار واپس نہ آئے */
   function getCatBars(avail) {
     if (!Array.isArray(avail)) avail = catAvail();
     var b = lsGet(LS_CATBARS, null);
     if (!b || typeof b !== "object") b = {};
     var before = JSON.stringify(b);
-    ["products", "deals"].forEach(function (sec) {
-      var arr = Array.isArray(b[sec]) ? b[sec].slice() : ["all"].concat(avail);
-      arr = arr.filter(function (c) { return c === "all" || avail.indexOf(c) !== -1; });
-      if (arr.indexOf("all") === -1) arr.unshift("all");
-      if (!arr.length) arr = ["all"];
-      b[sec] = arr;
+    if (!Array.isArray(b.seen)) b.seen = [];
+    if (!Array.isArray(b.seenProducts)) b.seenProducts = b.seen.slice();
+    var arrP = Array.isArray(b.products) ? b.products.slice() : ["all"].concat(avail);
+    arrP = arrP.filter(function (c) { return c === "all" || avail.indexOf(c) !== -1; });
+    avail.forEach(function (id) {
+      if (b.seenProducts.indexOf(id) === -1) {
+        b.seenProducts.push(id);
+        if (arrP.indexOf(id) === -1) arrP.push(id); /* کیٹیگریز → نمایاں مصنوعات کنکشن */
+      }
     });
+    if (arrP.indexOf("all") === -1) arrP.unshift("all");
+    b.products = arrP.length ? arrP : ["all"];
+    var arrD = Array.isArray(b.deals) ? b.deals.slice() : ["all"].concat(avail);
+    arrD = arrD.filter(function (c) { return c === "all" || avail.indexOf(c) !== -1; });
+    if (arrD.indexOf("all") === -1) arrD.unshift("all");
+    b.deals = arrD.length ? arrD : ["all"];
+    avail.forEach(function (id) { if (b.seen.indexOf(id) === -1) b.seen.push(id); });
     if (JSON.stringify(b) !== before) { try { lsSet(LS_CATBARS, b); } catch (e) {} }
     return b;
   }
@@ -6999,6 +7009,8 @@
     var all = getCatBars(catAvail());
     if (!all[sec]) all[sec] = ["all"];
     if (all[sec].indexOf(nc.id) === -1) all[sec].push(nc.id);
+    /* رعایت کے بار سے بنائی گئی کیٹیگری نمایاں مصنوعات کے بار میں خودکار نہ جائے */
+    if (sec === "deals") all.products = all.products.filter(function (c) { return c !== nc.id; });
     saveCatBars(all);
     closeCatChooser();
     renderCategories(); /* کیٹیگری کارڈ + ٹیب بار دونوں تازہ */
