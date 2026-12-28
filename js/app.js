@@ -483,26 +483,17 @@
       if (n0) n0.hidden = true;
       if (c0) c0.hidden = true;
       overlay.hidden = true;
-      if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
-        document.body.style.overflow = "";
-        document.documentElement.style.overflow = "";
-      }
       return;
     }
 
     /* یہی نوٹس پہلے سے کھلا ہے تو تصویر/ویڈیو دوبارہ لوڈ نہ کریں (فلیش نہ ہو) */
-    if (emergencyShownSig === emgSig && !overlay.hidden) {
-      document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden";
-      return;
-    }
+    if (emergencyShownSig === emgSig && !overlay.hidden) return;
 
     emergencyShownSig = emgSig;
     emergencyActiveItems = items;
     emergencyIdx = 0;
     overlay.hidden = false;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    /* صفحے کے سکرول کو ہرگز نہ بدلیں — کھلنے/بند ہونے پر آٹو سکرول کی شکایت */
     renderEmergencySlide();
   }
 
@@ -650,15 +641,7 @@
       if (ec) ec.hidden = true;
       var vid = $("emergencyVideo");
       if (vid) { try { vid.pause(); } catch (eEmgPauseClose) {} }
-      if (!anyModalOpen() && !($("cartDrawer") && $("cartDrawer").classList.contains("open"))) {
-        document.body.style.overflow = "";
-        document.documentElement.style.overflow = "";
-      }
-      /* صارف کی گزارش: ایمرجنسی بند کرنے پر ویب سائٹ اوپر (Home) پر آئے —
-         براؤزر کے کسی بھی سکریول/فوکس رجسٹریشن سے بچاؤ */
-      if (window.scrollY !== 0) {
-        window.scrollTo({ top: 0, behavior: "auto" });
-      }
+      /* ایمرجنسی بند کرنے پر سکرول کی جگہ بالکل نہ بدلیں (آٹو سکرول ختم) */
     });
 
     on($("emergencyPrev"), "click", function () { emergencyGo(-1); });
