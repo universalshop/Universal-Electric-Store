@@ -2765,13 +2765,36 @@
       '</span>';
   }
 
-  /* نمایاں مصنوعات اور خصوصی رعایت — دونوں کے چھپانے/دکھانے کی حالت بالکل الگ */
+  /* نمایاں مصنوعات اور خصوصی رعایت — دونوں کی چھپائی بالکل الگ (کوئی مشترک پرانیhidden نہیں) */
   function productHiddenIn(p, section) {
     if (!p) return false;
     if (section === "deal") {
-      return typeof p.hiddenDeal === "boolean" ? p.hiddenDeal : !!p.hidden;
+      return typeof p.hiddenDeal === "boolean" ? p.hiddenDeal : false;
     }
-    return typeof p.hiddenFeatured === "boolean" ? p.hiddenFeatured : !!p.hidden;
+    return typeof p.hiddenFeatured === "boolean" ? p.hiddenFeatured : false;
+  }
+
+  /* دونوں سیکشنز کے پرانے مشترک ڈیٹا کو ایک بار الگ الگ نشان دہی میں بدلیں:
+     - deal صرف واضح نشان سے طے ہوگا، پرانی قیمت سے خودکار نہیں
+     - پرانا مشترک hidden الگ hiddenDeal / hiddenFeatured بن جائے گا
+     تاکہ کوئی موجودہ کارڈ غائب نہ ہو اور آئندہ دونوں سیکشنز میں کوئی تعلق نہ رہے */
+  function ensureIndependentSectionFlags() {
+    var list = getProducts();
+    var changed = false;
+    list.forEach(function (p) {
+      if (!p) return;
+      var wasDeal = p.deal === true || (p.oldPrice && Number(p.oldPrice) > Number(p.price));
+      if (typeof p.deal !== "boolean") { p.deal = !!wasDeal; changed = true; }
+      if (p.hidden !== undefined) {
+        if (typeof p.hiddenDeal !== "boolean") p.hiddenDeal = !!p.hidden;
+        if (typeof p.hiddenFeatured !== "boolean") p.hiddenFeatured = !!p.hidden;
+        delete p.hidden;
+        changed = true;
+      }
+      if (typeof p.hiddenDeal !== "boolean") { p.hiddenDeal = false; changed = true; }
+      if (typeof p.hiddenFeatured !== "boolean") { p.hiddenFeatured = false; changed = true; }
+    });
+    if (changed) saveProducts(list);
   }
   function cardHiddenClass(item, section) {
     var hid = (item && (section === "deal" || section === "featured"))
@@ -2787,6 +2810,7 @@
   var spDealMode = false;
   function setSpDealMode(on) {
     spDealMode = !!on;
+    if (!spDealMode && $("spOldPrice")) $("spOldPrice").value = "";
     var oldLbl = $("spOldPrice") ? $("spOldPrice").closest("label") : null;
     if (oldLbl) oldLbl.hidden = !on;
     var box = document.querySelector("#stab-products .discount-box");
@@ -2990,7 +3014,8 @@
   }
 
   function isDealProduct(p) {
-    return !!(p.deal || (p.oldPrice && Number(p.oldPrice) > Number(p.price)));
+    /* خصوصی رعایت میں صرف وہی کارڈ جو اس سیکشن میں واضح طور پر شامل کیا گیا ہو */
+    return !!(p && p.deal === true);
   }
 
   function renderProducts() {
@@ -3010,7 +3035,8 @@
     var hasSession = !!getSession();
     var deals = getProducts().filter(function (p) {
       if (productHiddenIn(p, "deal") && !hasSession) return false;
-      if (!(p.deal || (p.oldPrice && p.oldPrice > p.price))) return false;
+      /* صرف واضح deal نشان — پرانی قیمت/نئی قیمت سے خودکار شمولیت ختم (نمایاں مصنوعات سے کوئی تعلق نہیں) */
+      if (p.deal !== true) return false;
       /* اپنا الگ کٹریگری فلٹر — نمایاں مصنوعات سے کوئی تعلق نہیں */
       if (dealCat !== "all" && p.cat !== dealCat) return false;
       return true;
@@ -4638,6 +4664,7 @@
 
   /* ========================= پروڈکٹ ایڈٹ ماڈل ========================= */
   var editProductId = null;
+  var editSource = ""; /* جس سیکشن (featured / deal / '') سے ایڈٹ کھلا تھا — صرف اُسی سیکشن کے نشان بدلیں */
   var editPendingImage = null; // نئی تصویر (data URL یا URL)
 
   function fillEditPreview(src) {
@@ -4680,6 +4707,7 @@
     var p = getProducts().find(function (x) { return x.id === id; });
     if (!p) return;
     editProductId = id;
+    editSource = source || "";
     editPendingImage = null;
     $("editName").value = p.name;
     $("editOldPrice").value = p.oldPrice || "";
@@ -4763,17 +4791,20 @@
     var pct = discountPercent(oldPrice, price);
 
     if (isOwner) {
-      // اونر: فوراً محفوظ
+      // اونر: فوراً محفوظ — صرف اُس سیکشن کے نشان بدلیں جہاں سے ایڈٹ کھلا تھا
       var products = getProducts();
       var idx = products.findIndex(function (x) { return x.id === editProductId; });
       if (idx === -1) return;
       products[idx].name = name;
       products[idx].price = price;
-      products[idx].oldPrice = oldPrice;
-      /* رعایت ختم کر دی تو پروڈکٹ خود بخود خصوصی رعایت سیکشن سے نکل جائے */
-      products[idx].deal = oldPrice > price;
+      /* نمایاں مصنوعات کی ترمیم خصوصی رعایت (پرانی قیمت / deal نشان) کو بالکل نہ چھوئے */
+      if (editSource === "deal") {
+        products[idx].oldPrice = oldPrice;
+        products[idx].deal = true; /* ڈیل سیکشن کا کارڈ صرف ڈیل ہی رہے */
+      } else if (editSource !== "featured") {
+        products[idx].oldPrice = oldPrice; /* سیٹنگز فہرست میں پرانی_price نظر آتی ہے */
+      }
       if ($("editCat") && $("editCat").value) products[idx].cat = $("editCat").value;
-      if ($("editFeatured")) products[idx].featured = $("editFeatured").checked;
       delete products[idx].sample; /* ترمیم کے بعد یہ نارمل پروڈکٹ ہے */
       if (image) products[idx].image = image;
       if (image) dropCardTexts("product", editProductId);
@@ -4781,7 +4812,9 @@
       closeModal("editModal");
       renderAllProducts();
       renderSettingsProducts();
-      toast("✅ محفوظ ہو گیا — رعایت " + pct + "% اب کارڈ پر نظر آئے گی۔");
+      toast(editSource === "featured"
+        ? "✅ محفوظ ہو گیا۔"
+        : ("✅ محفوظ ہو گیا — رعایت " + pct + "% اب کارڈ پر نظر آئے گی۔"));
       return;
     }
 
@@ -4793,12 +4826,15 @@
       type: "edit",
       productId: editProductId,
       productName: p0 ? p0.name : name,
+      source: editSource,
       changes: {
-        name: name, price: price, oldPrice: oldPrice, image: image,
+        name: name, price: price,
+        oldPrice: editSource === "featured" ? undefined : oldPrice,
+        image: image,
         cat: ($("editCat") && $("editCat").value) || "",
-        featured: $("editFeatured") ? $("editFeatured").checked : undefined
+        featured: editSource === "deal" ? undefined : ($("editFeatured") ? $("editFeatured").checked : undefined)
       },
-      discount: pct,
+      discount: editSource === "featured" ? 0 : pct,
       by: session.name,
       byUser: session.user,
       status: "pending",
@@ -5173,10 +5209,12 @@
       if (!c.price || Number(c.price) <= 0) { toast("قیمت درست نہیں!"); return; }
       products[eidx].name = c.name || products[eidx].name;
       products[eidx].price = Number(c.price);
-      products[eidx].oldPrice = Number(c.oldPrice) || 0;
+      /* صرف ڈیل سیکشن کی منظوری پرانی قیمت بدلے — نمایاں مصنوعات کی منظوری ڈیل کو نہ چھوئے */
+      if (c.oldPrice !== undefined) products[eidx].oldPrice = Number(c.oldPrice) || 0;
+      if (req.source === "deal") products[eidx].deal = true;
       if (c.image) { products[eidx].image = c.image; dropCardTexts("product", req.productId); }
       if (c.cat) products[eidx].cat = c.cat;
-      if (c.featured !== undefined) products[eidx].featured = !!c.featured;
+      if (c.featured !== undefined && req.source !== "deal") products[eidx].featured = !!c.featured;
       delete products[eidx].sample;
       saveProducts(products);
     } else if (req.type === "cardImage") {
@@ -5215,7 +5253,7 @@
         cat: req.cat,
         icon: "⚡",
         featured: true,
-        deal: Number(req.oldPrice) > Number(req.price),
+        deal: req.deal === true,
         image: req.image || ""
       });
       saveProducts(products);
@@ -5731,7 +5769,8 @@
     var name = $("spName").value.trim();
     var price = Number($("spPrice").value);
     if (!name || !price || price <= 0) { toast("نام اور درست قیمت لازمی ہے!"); return; }
-    var oldPrice = Number($("spOldPrice").value) || 0;
+    /* پرانی قیمت صرف خصوصی رعایت (deal) موڈ میں — نمایاں مصنوعات میں ہرگز نہیں */
+    var oldPrice = spDealMode ? (Number($("spOldPrice").value) || 0) : 0;
     var cat = $("spCat").value;
     var url = $("spImageURL").value.trim();
     var file = $("spImageFile").files[0];
@@ -5746,7 +5785,7 @@
         cat: cat,
         icon: "⚡",
         featured: true,
-        deal: oldPrice > price,
+        deal: !!spDealMode, /* صرف خصوصی رعایت کے ➕ سے شامل کردہ ہی ڈیل سیکشن میں */
         image: finalImage || url || ""
       });
       saveProducts(products);
@@ -5759,7 +5798,7 @@
       renderSettingsProducts();
       renderAllProducts();
       fillProductSelect();
-      var pctNew = discountPercent(oldPrice, price);
+      var pctNew = spDealMode ? discountPercent(oldPrice, price) : 0;
       toast(pctNew > 0
         ? (isEN() ? ("✅ Product added — " + pctNew + "% discount") : ("✅ پروڈکٹ شامل ہو گیا — رعایت " + pctNew + "%"))
         : (isEN() ? "✅ Product added!" : "✅ پروڈکٹ شامل ہو گیا!"));
@@ -5960,7 +5999,7 @@
       if (del) {
         e.stopPropagation();
         if (del.hidden) return;
-        removeLastChip(del.getAttribute("data-chipdel"));
+        openCatRemoveChooser(del.getAttribute("data-chipdel"), del);
         return;
       }
       if (catChooser && !e.target.closest(".cat-chooser")) closeCatChooser();
@@ -6958,26 +6997,78 @@
     toast(isEN() ? ("Category added: " + name) : ("🗂 نئی کیٹیگری شامل ہو گئی: " + name));
   }
 
-  function removeLastChip(sec) {
+  /* "-" بٹن: اب ایک کلک میں خودکار حذف نہیں — پہلے کیٹیگری منتخب کریں، پھر تصدیق
+     اور واضح طور پر بتایا جائے کہ صرف اس پٹی کا بٹن ہٹے گا، کیٹیگری محفوظ رہے گی */
+  function openCatRemoveChooser(sec, anchor) {
+    var session = getSession();
+    if (!session || session.role !== "owner") return;
+    closeCatChooser();
     var all = getCatBars(catAvail());
-    var arr = all[sec];
-    var idx = -1;
-    for (var i = arr.length - 1; i >= 0; i--) {
-      if (arr[i] !== "all") { idx = i; break; }
-    }
-    if (idx === -1) {
+    var arr = Array.isArray(all[sec]) ? all[sec] : [];
+    var removable = arr.filter(function (c) { return c && c !== "all"; });
+    if (!removable.length) {
       toast(isEN() ? "No category button left to remove." : "ہٹانے کے لیے کوئی کٹریگری بٹن باقی نہیں۔");
       return;
     }
-    var removed = arr.splice(idx, 1)[0];
-    saveCatBars(all);
-    if (sec === "products" && activeCat === removed) activeCat = "all";
-    if (sec === "deals" && dealCat === removed) dealCat = "all";
-    renderFilterBars();
-    renderProducts();
-    renderDeals();
-    var name = isEN() ? (CAT_EN[removed] || removed) : (CAT_NAMES[removed] || removed);
-    toast(isEN() ? ("Category button removed: " + name) : ("کٹریگری بٹن ہٹا دیا گیا: " + name));
+    var cats = getCategories();
+    function labelOf(id) {
+      var label = "";
+      for (var i = 0; i < cats.length; i++) {
+        if (cats[i].id === id) { label = cats[i].name; break; }
+      }
+      if (!label) label = CAT_NAMES[id] || id;
+      if (isEN()) {
+        var tr = "";
+        try { tr = window.UES_trEn ? window.UES_trEn(label) : ""; } catch (e) {}
+        return tr || CAT_EN[id] || label;
+      }
+      return label;
+    }
+    var menu = document.createElement("div");
+    menu.className = "cat-chooser";
+    menu.innerHTML = '<div class="cc-head">' +
+      (isEN() ? "Remove a category button" : "کیٹیگری بٹن ہٹائیں") + "</div>" +
+      removable.map(function (c) {
+        return '<button type="button" data-unpick="' + esc(c) + '">🗑 ' + esc(labelOf(c)) + "</button>";
+      }).join("") +
+      '<div style="color:#9fd4ff;font-size:.72rem;line-height:1.45;text-align:center;margin:8px 2px 0;">' +
+      (isEN()
+        ? "Only the button is removed from this bar. To delete the category itself, use ✕ on its card or Settings."
+        : "صرف اس پٹی کا بٹن ہٹے گا۔ کیٹیگری خود حذف کرنے کے لیے اس کے کارڈ کا ✕ یا سیٹنگز استعمال کریں۔") +
+      "</div>";
+    document.body.appendChild(menu);
+    var r = anchor.getBoundingClientRect();
+    var left = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, r.left));
+    var top = r.bottom + 8;
+    if (top + menu.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - menu.offsetHeight - 8);
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+    catChooser = menu;
+    window.addEventListener("scroll", closeCatChooser, true);
+    window.addEventListener("resize", closeCatChooser, true);
+    menu.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var b = ev.target.closest && ev.target.closest("[data-unpick]");
+      if (!b) return;
+      var id = b.getAttribute("data-unpick");
+      var name = labelOf(id);
+      var ok = window.confirm(isEN()
+        ? 'Remove "' + name + '" button from this bar? The category and its products will remain.'
+        : '"' + name + '" کا بٹن اس پٹی سے ہٹائیں؟ کیٹیگری اور اس کے پروڈکٹس محفوظ رہیں گے۔');
+      if (!ok) return;
+      closeCatChooser();
+      var bars = getCatBars(catAvail());
+      if (!Array.isArray(bars[sec])) return;
+      bars[sec] = bars[sec].filter(function (c) { return c !== id; });
+      if (bars[sec].indexOf("all") === -1) bars[sec].unshift("all");
+      saveCatBars(bars);
+      if (sec === "products" && activeCat === id) activeCat = "all";
+      if (sec === "deals" && dealCat === id) dealCat = "all";
+      renderFilterBars();
+      renderProducts();
+      renderDeals();
+      toast(isEN() ? ("Category button removed: " + name) : ("کٹریگری بٹن ہٹا دیا گیا: " + name));
+    });
   }
 
   /* ========================= 🔀 ترتیب / Drag & Drop (Owner) ========================= */
@@ -7746,6 +7837,7 @@
     try { cleanupStaleImageSnapshots(); } catch (eClean) {}
     getProducts(); // ensure defaults saved
     getSettings(); // ensure settings defaults saved
+    try { ensureIndependentSectionFlags(); } catch (eFlags) {} /* دونوں سیکشنز کے نشان الگ الگ */
     try { ensureCategorySamples(); } catch (eSamples) {} /* خالی نئی کیٹیگریز کے لیے نمونہ کارڈ */
     applySettings();
     applyEmergencyNotice();
