@@ -325,6 +325,32 @@
   var emergencyActiveItems = []; /* اوورلے میں اس وقت دکھائی دے رہی فہرست */
   var emergencyIdx = 0;
   var emergencySlideTimer = null;
+  /* ایمرجنسی کھلی ہونے پر پیچھے والی سائٹ سکرول نہ ہو — مگر سکرول کی جگہ بھی نہ بدلے (جھلملاہٹ/آٹو سکرول نہیں) */
+  var emergencyScrollLocked = false;
+  var emergencyLockY = 0;
+  function lockEmergencyPageScroll() {
+    if (emergencyScrollLocked) return;
+    emergencyLockY = window.pageYOffset || document.documentElement.scrollTop || 0;
+    emergencyScrollLocked = true;
+    document.body.style.position = "fixed";
+    document.body.style.top = (-emergencyLockY) + "px";
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+  }
+  function unlockEmergencyPageScroll() {
+    if (!emergencyScrollLocked) return;
+    emergencyScrollLocked = false;
+    var y = emergencyLockY;
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    /* فوری واپسی — smooth اسکرول/جھلملاہٹ نہیں */
+    try { window.scrollTo({ top: y, left: 0, behavior: "instant" }); }
+    catch (e) { window.scrollTo(0, y); }
+  }
 
   function emergencyCloneItems(list) {
     var out = [];
@@ -483,6 +509,7 @@
       if (n0) n0.hidden = true;
       if (c0) c0.hidden = true;
       overlay.hidden = true;
+      unlockEmergencyPageScroll();
       return;
     }
 
@@ -493,7 +520,8 @@
     emergencyActiveItems = items;
     emergencyIdx = 0;
     overlay.hidden = false;
-    /* صفحے کے سکرول کو ہرگز نہ بدلیں — کھلنے/بند ہونے پر آٹو سکرول کی شکایت */
+    /* پیچھے والی سائٹ سکرول نہیں ہوتی، مگر سکرول کی اصل جگہ محفوظ رہتی ہے */
+    lockEmergencyPageScroll();
     renderEmergencySlide();
   }
 
@@ -641,7 +669,8 @@
       if (ec) ec.hidden = true;
       var vid = $("emergencyVideo");
       if (vid) { try { vid.pause(); } catch (eEmgPauseClose) {} }
-      /* ایمرجنسی بند کرنے پر سکرول کی جگہ بالکل نہ بدلیں (آٹو سکرول ختم) */
+      /* ایمرجنسی بند کرنے پر اصل سکرول پوزیشن فوراً بحال — پیچھے سکرول بھی بند تھا، جھلملاہٹ بھی نہیں */
+      unlockEmergencyPageScroll();
     });
 
     on($("emergencyPrev"), "click", function () { emergencyGo(-1); });
