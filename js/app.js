@@ -3086,7 +3086,7 @@
     }
     return '' +
       '<article class="product-card' + cardHiddenClass(p, sec) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
-        '<div class="product-media">' + media + tag + reactionBarHTML(p.id) + imgEditBtn("product", p.id) +
+        '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
           imgSizeHint("product") +
           cardCtrls("product", p.id, pHidden, sec) + '</div>' +
         '<div class="product-body">' +
@@ -3098,6 +3098,7 @@
             '<button type="button" class="btn-cart" data-add="' + esc(p.id) + '">کارٹ میں ڈالیں</button>' +
             editBtn +
           '</div>' +
+          reactionBarHTML(p.id) +
         '</div>' +
       '</article>';
   }
@@ -3306,13 +3307,13 @@
       }
       return '<article class="occ-card' + cardHiddenClass(o) + '" data-oid="' + oid + '" data-ordkey="' + oid +
         '" data-occ-open="' + oid + '" role="button" tabindex="0">' +
-        '<div class="occ-media">' + media + reactionBarHTML(o.id) +
+        '<div class="occ-media">' + media +
           imgEditBtn("occasion", o.id) +
           imgSizeHint("occasion") +
           cardCtrls("occasion", o.id, o.hidden) +
           '<span class="occ-lb-open-hint">🔍 بڑی دیکھیں</span>' +
         '</div>' +
-        '<div class="occ-strips">' + strips + '</div>' +
+        '<div class="occ-strips">' + strips + reactionBarHTML(o.id) + '</div>' +
         '</article>';
     }).join("");
     /* انتظامیہ کے لیے: آخر میں خالی جگہ والا کارڈ — کلک کر کے نئی تصویر شامل کریں */
@@ -3540,7 +3541,7 @@
         /* ایموجی نہیں — صاف SVG دکان کا نشان (ہر ڈیلر کارڈ پر تصویر لگائیں) */
         : '<span class="dlr-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.6-5h14.8L21 9M4.5 9v10.5h15V9M4.5 9a2.9 2.9 0 0 0 5.8 0 2.9 2.9 0 0 0 5.8 0 2.9 2.9 0 0 0 5.4 0M9.8 19.5V14.2h4.4v5.3"/></svg></span>';
       return '<article class="dlr-card' + cardHiddenClass(d) + '" data-did="' + esc(d.id) + '" data-ordkey="' + esc(d.id) + '">' +
-        '<div class="dlr-media">' + media + reactionBarHTML(d.id) +
+        '<div class="dlr-media">' + media +
           imgEditBtn("dealer", d.id) +
           imgSizeHint("dealer") +
           cardCtrls("dealer", d.id, d.hidden) +
@@ -3548,6 +3549,7 @@
         '</div>' +
         '<div class="dlr-title" data-ed="dlrt_' + esc(d.id) + '">' + esc(d.title) + '</div>' +
         '<div class="dlr-detail" data-ed="dlrd_' + esc(d.id) + '">' + esc(d.detail) + '</div>' +
+        reactionBarHTML(d.id) +
         '</article>';
     }).join("");
     if (!editModeOn) applyPageEdits(); /* صفحے پر ایڈٹ شدہ ٹیکسٹ بھی نئے کارڈز پر لگیں */
@@ -3700,7 +3702,7 @@
             : (contactHidden ? '👁️ رابطہ دکھائیں' : '🙈 رابطہ چھپائیں')) + '</button>'
         : '';
       return '<article class="elec-card' + cardHiddenClass(w) + '" data-eid="' + esc(w.id) + '" data-ordkey="' + esc(w.id) + '">' +
-        '<div class="elec-media">' + media + reactionBarHTML(w.id) + imgEditBtn("electrician", w.id) +
+        '<div class="elec-media">' + media + imgEditBtn("electrician", w.id) +
           imgSizeHint("electrician") +
           cardCtrls("electrician", w.id, w.hidden) + '</div>' +
         '<div class="elec-body">' +
@@ -3710,6 +3712,7 @@
           '<div class="elec-shop">دکان: یونیورسل الیکٹرک سٹور</div>' +
           contactBlock +
           toggleBtn +
+          reactionBarHTML(w.id) +
         '</div>' +
         '</article>';
     }).join("");
@@ -4296,7 +4299,7 @@
           : '<span class="cat-icon cat-svg-icon" data-ed="catI' + (i + 1) + '">' + categoryIconSvg(c) + '</span>';
         return '<div class="category-card" data-cat="' + esc(c.id) + '" data-ordkey="' + esc(c.id) +
           '" role="button" tabindex="0">' +
-          icon + reactionBarHTML(c.id) + imgEditBtn("category", c.id) +
+          icon + imgEditBtn("category", c.id) +
           imgSizeHint("category") +
           categoryCardCtrls(c.id) +
           '<span class="cat-name" data-ed="cat' + (i + 1) + '">' + esc(c.name) + '</span>' +

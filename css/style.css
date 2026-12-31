@@ -4294,21 +4294,22 @@ body[dir="rtl"] .ues-size-hint, html[dir="rtl"] .ues-size-hint { direction: rtl;
   stroke-linejoin: round;
 }
 
-/* ========================= ہر کارڈ پر لائک / ڈس لائک + کاؤنٹر ========================= */
+/* ========================= کارڈز کے نیچے لائک / ڈس لائک + کاؤنٹر (تصویر پر نہیں) ========================= */
 .ues-react {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 7;
+  position: static;
   display: flex;
-  gap: 5px;
+  gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(56, 189, 248, 0.18);
 }
 .ues-react-btn {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.5);
   background: rgba(255, 255, 255, 0.94);
@@ -4318,7 +4319,7 @@ body[dir="rtl"] .ues-size-hint, html[dir="rtl"] .ues-size-hint { direction: rtl;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
   transition: transform 0.15s, background 0.15s, color 0.15s;
 }
 .ues-react-btn:hover { transform: translateY(-1px); }
@@ -4332,7 +4333,8 @@ body[dir="rtl"] .ues-size-hint, html[dir="rtl"] .ues-size-hint { direction: rtl;
   border-color: #dc2626;
 }
 .ues-react-n { min-width: 10px; text-align: center; }
-.category-card .ues-react { top: auto; bottom: 8px; left: 8px; }
+.dlr-card .ues-react { padding: 0 14px 12px; }
+.occ-strips .ues-react { padding: 8px 12px; }
 @media (max-width: 600px) {
-  .ues-react-btn { font-size: 10px; padding: 3px 6px; }
+  .ues-react-btn { font-size: 10px; padding: 3px 7px; }
 }
