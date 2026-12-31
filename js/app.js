@@ -874,8 +874,6 @@
     setTxt("heroSub", esc(s.heroSub));
     setTxt("commissionText", s.commission);
     setTxt("commissionTextAbout", "<strong>ہماری خاص پہچان:</strong> " + s.commission);
-    setTxt("chinaNote", s.chinaNote);
-    setTxt("chinaNoteAbout", (isEN() ? "Note: " : "نوٹ: ") + s.chinaNote);
     setTxt("wholesaleNote", s.wholesale);
     setTxt("addressText", esc(s.address));
     setTxt("footerStoreName", esc(s.storeName));
