@@ -27,7 +27,9 @@ const UES_KEYS = [
   /* کل منظور شدہ درخواستوں کا شمار — فیصلے کے بعد درخواستیں حذف ہوتی ہیں */
   "ues_approved_total",
   /* فیصلے کی اطلاعات (منظور/مسترد) — دوسرے ڈیوائس پر لاگ ان پر نظر آئیں */
-  "ues_notifications_v1"
+  "ues_notifications_v1",
+  /* تمام کارڈز کے لائک/ڈس لائک شمار */
+  "ues_reactions_v1"
 ];
 
 /* Firestore document limit ~1MB — محفوظ حد (bytes) تاکہ Save واقعی کلاؤڈ پر پہنچے */
@@ -1067,7 +1069,29 @@ const EN_DICT = {
   "📍 جگہ بدلی — ✅ محفوظ کریں دبائیں": "📍 Position changed — press ✅ Save",
   "✅ واپس لایا گیا — ✅ محفوظ کریں پر تصدیق ہو جائے گا": "✅ Restored — it will be confirmed when you press ✅ Save",
   "پہلے کوئی باکس یا لائن منتخب کریں، پھر ✏️ متن بدلیں دبائیں!": "Select a box or line first, then press ✏️ Edit text!",
-  "🟧 بارڈر چوڑائی 2px کر دی — سلائیڈر سے اور موٹا/پتلا کریں": "🟧 Border width set to 2px — use the slider to make it thicker or thinner"
+  "🟧 بارڈر چوڑائی 2px کر دی — سلائیڈر سے اور موٹا/پتلا کریں": "🟧 Border width set to 2px — use the slider to make it thicker or thinner",
+  /* اردو موڈ میں صارف کے محفوظ شدہ انگلش متن (تصاویر میں دکھائی گئی جگہیں) */
+  "محفوظ، پائیدار برقی وائرنگ جو ہر عمارت میں مضبوط بجلی کی فراہمی کے لیے بنائی گئی ہے۔": "Safe, durable electrical wiring built for strong power flow in every building.",
+  "خوبصورت، بجلی بچانے والی کمرہ ٹھنڈک جو تیز ہوا اور پرسکون روزمرہ آرام دیتی ہے۔": "Stylish, energy-saving room cooling offering strong airflow and quiet everyday comfort.",
+  "قابلِ اعتماد پاور سوئچز جو گھریلو وائرنگ کو خطرناک اوورلوڈ اور اچانک خرابیوں سے بچاتے ہیں۔": "Trusted power switches shielding home wiring from dangerous overloads and sudden faults.",
+  "محفوظ، دیرپا گھریلو وائرنگ فٹنگز جو روزمرہ کمرے کے مضبوط رابطوں کے لیے بنائی گئی ہیں۔": "Safe, long-lasting household wiring fittings built for strong, everyday room connections.",
+  "جھومر (فانوس)": "Chandelier (Fanoos)",
+  "ہولڈرز": "Holders",
+  "عمران بھٹی": "Imran Bhatti",
+  "عبدالجبار": "Abdul Jabbar",
+  "مہارتیں: وائرنگ، مینٹیننس، سرکٹ انسٹالیشن، ونڈنگ، ریپئر": "Skills: Wiring, Maintenance, Circuit Installation, Winding, Repair",
+  "مہارتیں:  وائرنگ، مینٹیننس، سرکٹ انسٹالیشن، ونڈنگ، ریپئر": "Skills:  Wiring, Maintenance, Circut Installation, Winding, Repair",
+  "مہارتیں: سنگل وائرنگ، سرکٹ انسٹالیشن، فالٹ فائنڈنگ، موٹر ونڈنگ، ریپئرنگ": "Skills: Single Wiring, Circuit Installation, Fault-finding, Motor Winding, Repairing",
+  "وائرنگ، مینٹیننس، سرکٹ انسٹالیشن، ونڈنگ، ریپئر": "Wiring, Maintenance, Circuit Installation, Winding, Repair",
+  "وائرنگ، مینٹیننس، سرکٹ انسٹالیشن، ونڈنگ، ریپئر (غلط املا)": "Wiring, Maintenance, Circut Installation, Winding, Repair",
+  "سنگل وائرنگ، سرکٹ انسٹالیشن، فالٹ فائنڈنگ، موٹر ونڈنگ، ریپئرنگ": "Single Wiring, Circuit Installation, Fault-finding, Motor Winding, Repairing",
+  "تجربہ: 30 سال": "Experience: 30",
+  "تجربہ: 35 سال": "Experience: 35 years",
+  "عید الفطر": "Eid Al Fitar",
+  "بزنس کمیونٹی ممبران، قلعہ دیدار سنگھ": "Business Community Members, Qila Didar Singh",
+  /* لائک/ڈس لائک بٹن کے لیے درست ترجمہ */
+  "👍 لائک": "👍 Like",
+  "👎 ڈس لائیک": "👎 Dislike"
 };
 
 /* الفاظ کے لیے الگ لغت — جملے کے درمیان بقایا الفاظ بھی انگلش میں بدلیں */
@@ -1487,7 +1511,7 @@ function applyLanguage(lang) {
     if (!parent || ["SCRIPT", "STYLE"].includes(parent.tagName) || parent.id === "uesLangToggleBtn" || parent.closest("#heroTitle")) continue;
     /* ایڈٹ کے دوران ٹائپ کی جا رہی متن کو واکر دوبارہ نہ لکھے — ورنہ 1.5 سیکنڈ
        والے ٹرانسلیشن ٹکر میں تحریر واپس پرانے ترجمے میں مٹ جاتی تھی (ایڈٹ ناممکن) */
-    if (parent.closest && parent.closest('[contenteditable]:not([contenteditable="false"]), [data-tx]')) continue;
+    if (parent.closest && parent.closest('[contenteditable]:not([contenteditable="false"]), [data-tx], [data-nolang]')) continue;
     /* data-en/data-ur والے عناصر applyDataLang خود سنبھالتا ہے — براہِ راست/واحد ٹیکسٹ نوڈ یہاں نہ بدلیں
        لیکن ان کے اندر کے نئے ڈائنامک عناصر (جیسے select کے options) کا ترجمہ ابھی بھی یہیں ہو */
     if (parent.closest) {

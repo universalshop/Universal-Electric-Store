@@ -23,8 +23,10 @@
     "ues_products_v1", "ues_settings_v1", "ues_texts_v1", "ues_orders_v1",
     "ues_custom_imgs_v1", "ues_occasions_v1", "ues_electricians_v1",
     "ues_catbars_v1", "ues_requests_v1", "ues_requests_done_v1",
-    "ues_approved_total", "ues_notifications_v1"
+    "ues_approved_total", "ues_notifications_v1", "ues_reactions_v1"
   ];
+  var LS_REACTIONS = "ues_reactions_v1"; /* تمام کارڈز کے لائک/ڈس لائک شمار (کلاؤڈ sync) */
+  var LS_MY_REACT = "ues_my_react_v1";   /* اس براؤزر کی اپنی رائے (دوسروں پر لاگو نہیں) */
   var APP_SYNC_MAX_BYTES = 960000;
 
   var MANAGER_NAME = "محمد صہیب جندران";
@@ -2755,6 +2757,87 @@
       '" title="' + esc(isEN() ? tipEn : tipUr) + '">' + esc(isEN() ? enTxt : urTxt) + '</span>';
   }
 
+  /* ---- ہر کارڈ پر لائک / ڈس لائک بٹن + کاؤنٹر (گاہک کے لیے) ---- */
+  function getReactions() {
+    var v = lsGet(LS_REACTIONS, null);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
+  function getMyReactions() {
+    var v = lsGet(LS_MY_REACT, null);
+    return v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  }
+  function reactionBarHTML(id) {
+    var key = String(id || "");
+    if (!key) return "";
+    var row = getReactions()[key] || {};
+    var mine = getMyReactions()[key] || "";
+    var l = Math.max(0, Number(row.l) || 0);
+    var d = Math.max(0, Number(row.d) || 0);
+    var en = isEN();
+    return '<div class="ues-react' + (mine ? " is-voted" : "") + '" data-nolang="1" data-react-id="' + esc(key) + '">' +
+      '<button type="button" class="ues-react-btn' + (mine === "l" ? " active" : "") + '" data-react="l" ' +
+        'title="Like / لائک" aria-label="Like">' +
+        '<span class="ues-react-label">' + (en ? "👍 Like" : "👍 لائک") + '</span>' +
+        ' <span class="ues-react-n">' + l + "</span></button>" +
+      '<button type="button" class="ues-react-btn' + (mine === "d" ? " active" : "") + '" data-react="d" ' +
+        'title="Dislike / ڈس لائیک" aria-label="Dislike">' +
+        '<span class="ues-react-label">' + (en ? "👎 Dislike" : "👎 ڈس لائیک") + '</span>' +
+        ' <span class="ues-react-n">' + d + "</span></button>" +
+      "</div>";
+  }
+  function refreshReactionLabels() {
+    var en = isEN();
+    document.querySelectorAll(".ues-react .ues-react-btn").forEach(function (b) {
+      var lbl = b.querySelector(".ues-react-label");
+      if (!lbl) return;
+      lbl.textContent = b.getAttribute("data-react") === "l"
+        ? (en ? "👍 Like" : "👍 لائک")
+        : (en ? "👎 Dislike" : "👎 ڈس لائیک");
+    });
+  }
+  function updateReactionBars(id) {
+    var key = String(id || "");
+    var row = getReactions()[key] || {};
+    var mine = getMyReactions()[key] || "";
+    var l = Math.max(0, Number(row.l) || 0);
+    var d = Math.max(0, Number(row.d) || 0);
+    document.querySelectorAll(".ues-react").forEach(function (bar) {
+      if (bar.getAttribute("data-react-id") !== key) return;
+      bar.classList.toggle("is-voted", !!mine);
+      var lb = bar.querySelector('[data-react="l"]');
+      var db = bar.querySelector('[data-react="d"]');
+      if (lb) { lb.classList.toggle("active", mine === "l"); var ln = lb.querySelector(".ues-react-n"); if (ln) ln.textContent = String(l); }
+      if (db) { db.classList.toggle("active", mine === "d"); var dn = db.querySelector(".ues-react-n"); if (dn) dn.textContent = String(d); }
+    });
+  }
+  function handleReactionClick(e) {
+    var btn = e.target.closest && e.target.closest("[data-react]");
+    if (!btn || !btn.closest(".ues-react")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var bar = btn.closest("[data-react-id]");
+    if (!bar) return;
+    var id = bar.getAttribute("data-react-id");
+    var vote = btn.getAttribute("data-react");
+    if (vote !== "l" && vote !== "d") return;
+    var all = getReactions(), mine = getMyReactions();
+    var row = all[id] || { l: 0, d: 0 };
+    var prev = mine[id] || "";
+    if (prev === vote) {
+      row[vote] = Math.max(0, (Number(row[vote]) || 0) - 1);
+      delete mine[id];
+    } else {
+      if (prev) row[prev] = Math.max(0, (Number(row[prev]) || 0) - 1);
+      row[vote] = (Number(row[vote]) || 0) + 1;
+      mine[id] = vote;
+    }
+    all[id] = row;
+    lsSet(LS_REACTIONS, all);
+    try { localStorage.setItem(LS_MY_REACT, JSON.stringify(mine)); } catch (eMy) {}
+    updateReactionBars(id);
+  }
+  document.addEventListener("click", handleReactionClick, true);
+
   /* ---- ہر کارڈ پر انتظامیہ کنٹرولز: ➕ نیا کارڈ، ✕ مستقل حذف، 👁 چھپائیں/دکھائیں ---- */
   function cardCtrls(type, id, hidden, src) {
     if (!getSession()) return "";
@@ -3003,7 +3086,7 @@
     }
     return '' +
       '<article class="product-card' + cardHiddenClass(p, sec) + '" data-pid="' + esc(p.id) + '" data-ordkey="' + esc(p.id) + '">' +
-        '<div class="product-media">' + media + tag + imgEditBtn("product", p.id) +
+        '<div class="product-media">' + media + tag + reactionBarHTML(p.id) + imgEditBtn("product", p.id) +
           imgSizeHint("product") +
           cardCtrls("product", p.id, pHidden, sec) + '</div>' +
         '<div class="product-body">' +
@@ -3223,7 +3306,7 @@
       }
       return '<article class="occ-card' + cardHiddenClass(o) + '" data-oid="' + oid + '" data-ordkey="' + oid +
         '" data-occ-open="' + oid + '" role="button" tabindex="0">' +
-        '<div class="occ-media">' + media +
+        '<div class="occ-media">' + media + reactionBarHTML(o.id) +
           imgEditBtn("occasion", o.id) +
           imgSizeHint("occasion") +
           cardCtrls("occasion", o.id, o.hidden) +
@@ -3457,7 +3540,7 @@
         /* ایموجی نہیں — صاف SVG دکان کا نشان (ہر ڈیلر کارڈ پر تصویر لگائیں) */
         : '<span class="dlr-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.6-5h14.8L21 9M4.5 9v10.5h15V9M4.5 9a2.9 2.9 0 0 0 5.8 0 2.9 2.9 0 0 0 5.8 0 2.9 2.9 0 0 0 5.4 0M9.8 19.5V14.2h4.4v5.3"/></svg></span>';
       return '<article class="dlr-card' + cardHiddenClass(d) + '" data-did="' + esc(d.id) + '" data-ordkey="' + esc(d.id) + '">' +
-        '<div class="dlr-media">' + media +
+        '<div class="dlr-media">' + media + reactionBarHTML(d.id) +
           imgEditBtn("dealer", d.id) +
           imgSizeHint("dealer") +
           cardCtrls("dealer", d.id, d.hidden) +
@@ -3617,7 +3700,7 @@
             : (contactHidden ? '👁️ رابطہ دکھائیں' : '🙈 رابطہ چھپائیں')) + '</button>'
         : '';
       return '<article class="elec-card' + cardHiddenClass(w) + '" data-eid="' + esc(w.id) + '" data-ordkey="' + esc(w.id) + '">' +
-        '<div class="elec-media">' + media + imgEditBtn("electrician", w.id) +
+        '<div class="elec-media">' + media + reactionBarHTML(w.id) + imgEditBtn("electrician", w.id) +
           imgSizeHint("electrician") +
           cardCtrls("electrician", w.id, w.hidden) + '</div>' +
         '<div class="elec-body">' +
@@ -4171,6 +4254,33 @@
     return changedProds;
   }
 
+  /* زمرہ جات کے پیشہ ورانہ ویکٹر آئیکنز (ایموجی نہیں) — اردو/انگریزی دونوں میں یکساں */
+  var CAT_ICONS = {
+    fan: '<circle cx="12" cy="12" r="1.8"/><path d="M12 10c-1.5-3.5-1-6.5 1-7.5 2-1 3.5 1.5 2 4.5"/><path d="M14 12c3.5-1.5 6.5-1 7.5 1 1 2-1.5 3.5-4.5 2"/><path d="M12 14c1.5 3.5 1 6.5-1 7.5-2 1-3.5-1.5-2-4.5"/><path d="M10 12c-3.5 1.5-6.5 1-7.5-1-1-2 1.5-3.5 4.5-2"/>',
+    light: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    wiring: '<rect x="2" y="5" width="4" height="6" rx="1"/><rect x="18" y="5" width="4" height="6" rx="1"/><path d="M6 8h4a4 4 0 0 1 4 4v2M18 8h-3a3 3 0 0 0-3 3v3M14 17h3"/>',
+    appliances: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M7 7h2M16 7h1"/>',
+    switches: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h3M14 9v6M17.5 9v6"/>',
+    cooling: '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><path d="M9 5l3 3 3-3M9 19l3-3 3 3"/>',
+    holder: '<path d="M9 3h6M10 3v4l-2 3v3a4 4 0 0 0 8 0v-3l-2-3V3"/><path d="M8 17h8"/>',
+    chandelier: '<path d="M12 2v3M6 5h12M8 5v5M12 5v6M16 5v5"/><path d="M6 10a2 2 0 1 0 4 0M10 11a2 2 0 1 0 4 0M14 10a2 2 0 1 0 4 0"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>'
+  };
+  function categoryIconSvg(c) {
+    var s = String((c && c.name) || "") + " " + String((c && c.id) || "");
+    var t = s.toLowerCase();
+    var p = CAT_ICONS.bolt;
+    if (/chandelier|فانوس|جھومر|fanoos/.test(t)) p = CAT_ICONS.chandelier;
+    else if (/holder|ہولڈر/.test(t)) p = CAT_ICONS.holder;
+    else if (/fan|پنکھ/.test(t)) p = CAT_ICONS.fan;
+    else if (/cool|کولنگ|سرد|ac|snow/.test(t)) p = CAT_ICONS.cooling;
+    else if (/light|لائٹ|بلب|bulb/.test(t)) p = CAT_ICONS.light;
+    else if (/wir|وائر|تار|cable/.test(t)) p = CAT_ICONS.wiring;
+    else if (/switch|سوئچ|پلگ|plug|outlet/.test(t)) p = CAT_ICONS.switches;
+    else if (/appliance|گھریلو|home|heater|cooker/.test(t)) p = CAT_ICONS.appliances;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg>";
+  }
+
   function renderCategories() {
     var list = getCategories();
     /* ناموں کا نقشہ تازہ کریں */
@@ -4182,11 +4292,11 @@
       grid.innerHTML = list.map(function (c, i) {
         var icon = c.image
           ? '<span class="cat-icon cat-has-img"><img src="' + esc(c.image) + '" alt="' + esc(c.name) +
-            '" data-fb="' + esc(c.icon || "⚡") + '" loading="lazy"></span>'
-          : '<span class="cat-icon" data-ed="catI' + (i + 1) + '">' + esc(c.icon) + '</span>';
+            '" loading="lazy"></span>'
+          : '<span class="cat-icon cat-svg-icon" data-ed="catI' + (i + 1) + '">' + categoryIconSvg(c) + '</span>';
         return '<div class="category-card" data-cat="' + esc(c.id) + '" data-ordkey="' + esc(c.id) +
           '" role="button" tabindex="0">' +
-          icon + imgEditBtn("category", c.id) +
+          icon + reactionBarHTML(c.id) + imgEditBtn("category", c.id) +
           imgSizeHint("category") +
           categoryCardCtrls(c.id) +
           '<span class="cat-name" data-ed="cat' + (i + 1) + '">' + esc(c.name) + '</span>' +
@@ -7935,6 +8045,7 @@
       } catch (eLb) {}
       updateHoursText();
       updateOccNav();
+      try { refreshReactionLabels(); } catch (eRl) {}
       renderFestivalList();
       renderAllProducts(); /* پٹیاں/تاریخ/ریعائت نئی زبان میں درست لکھی جائیں */
       renderElectricians();
